@@ -29,6 +29,7 @@ const AuthenticatedUser = () => {
         <Outlet />
       </main>
       <MobileNav />
+      
     </div>
   )
 }

@@ -28,7 +28,7 @@ const Stores = () => {
         type="button"
         aria-label="Scroll to previous items"
         onClick={() => scrollCarousel(-1)}
-        className='w-10 h-10 bg-zinc-800 text-zinc-300 rounded-full grid place-items-center hover:bg-zinc-700'
+        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
       >
         <ChevronLeft />
       </button>
@@ -36,7 +36,7 @@ const Stores = () => {
         type="button"
         aria-label="Scroll to next items"
         onClick={() => scrollCarousel(1)}
-        className='w-10 h-10 bg-zinc-800 text-zinc-300 rounded-full grid place-items-center hover:bg-zinc-700'
+        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
       >
         <ChevronRight />
       </button>

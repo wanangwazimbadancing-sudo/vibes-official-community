@@ -31,7 +31,7 @@ const LiveTrade = () => {
 
   return (
 <>
-<div id='LiveTrade' className="flex items-center justify-between mt-10 ml-4 mr-4 mx-auto">
+<div id='LiveTrade' className="flex items-center justify-between mt-10 ml-4 mr-4 mx-auto ">
     <p className='font-semibold'>Live Trade</p>
 
     <span className='flex gap-2'>
@@ -39,7 +39,7 @@ const LiveTrade = () => {
         type="button"
         aria-label="Scroll to previous items"
         onClick={() => scrollCarousel(-1)}
-        className='w-10 h-10 bg-zinc-800 text-zinc-300 rounded-full grid place-items-center hover:bg-zinc-700'
+        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
       >
         <ChevronLeft />
       </button>
@@ -47,11 +47,12 @@ const LiveTrade = () => {
         type="button"
         aria-label="Scroll to next items"
         onClick={() => scrollCarousel(1)}
-        className='w-10 h-10 bg-zinc-800 text-zinc-300 rounded-full grid place-items-center hover:bg-zinc-700'
+        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
       >
         <ChevronRight />
       </button>
     </span>
+
 </div>
 
  <div
@@ -73,7 +74,7 @@ const LiveTrade = () => {
         <span className="relative z-10 w-fit rounded-full bg-red-600 px-3 py-1 text-xs font-semibold tracking-wide">
           LIVE
         </span>
-        <div className="relative z-10 mt-auto rounded-lg bg-white/20 backdrop-blur-xl p-3">
+        <div className="relative z-10 mt-auto rounded-lg bg-black/95 p-3">
           <p className="font-semibold">{host}</p>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-white/90">
             <Eye size={16} aria-hidden="true" />
