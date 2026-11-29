@@ -7,7 +7,7 @@ const AuthNavTop = () => {
                 
                 
                 {/*------------------ logo ----------------- */}
-                <Link to='/auth' className='logo' >Ontrib</Link>
+                <Link to='/auth' className='logo' >OnTrib</Link>
                 
                 
                 {/* -------------------- right items ----------------- */}

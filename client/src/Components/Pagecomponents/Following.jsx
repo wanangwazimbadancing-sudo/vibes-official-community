@@ -32,12 +32,14 @@ const Following = () => {
     <section id="Following" className="mt-5 mb-7" aria-label="Following">
       <div className="mx-4 mb-3 flex items-center justify-between">
         <h2 className="font-semibold text-zinc-100">Following</h2>
+
+
         <div className="flex gap-1">
           <button
             type="button"
             aria-label="Scroll to previous followed people"
             onClick={() => scrollCarousel(-1)}
-            className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            className="hidden lg:grid  h-8 w-8 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
           >
             <ChevronLeft size={18} />
           </button>
@@ -45,12 +47,19 @@ const Following = () => {
             type="button"
             aria-label="Scroll to next followed people"
             onClick={() => scrollCarousel(1)}
-            className="grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            className="hidden lg:grid  h-8 w-8 place-items-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
           >
             <ChevronRight size={18} />
           </button>
         </div>
+
       </div>
+
+
+
+
+
+
 
       <div
         ref={carouselRef}

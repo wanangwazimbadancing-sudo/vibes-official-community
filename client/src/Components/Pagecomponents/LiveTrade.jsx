@@ -39,7 +39,7 @@ const LiveTrade = () => {
         type="button"
         aria-label="Scroll to previous items"
         onClick={() => scrollCarousel(-1)}
-        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
+        className='hidden lg:grid w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
       >
         <ChevronLeft />
       </button>
@@ -47,7 +47,7 @@ const LiveTrade = () => {
         type="button"
         aria-label="Scroll to next items"
         onClick={() => scrollCarousel(1)}
-        className='w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md grid place-items-center'
+        className='hidden lg:grid w-9 h-9  hover:bg-zinc-800 text-zinc-300 rounded-md  place-items-center'
       >
         <ChevronRight />
       </button>
@@ -71,7 +71,7 @@ const LiveTrade = () => {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-black/25" aria-hidden="true" />
-        <span className="relative z-10 w-fit rounded-full bg-red-600 px-3 py-1 text-xs font-semibold tracking-wide">
+        <span className="relative z-10 w-fit rounded-full bg-[#ff0000] px-3 py-1 text-xs font-semibold tracking-wide">
           LIVE
         </span>
         <div className="relative z-10 mt-auto rounded-lg bg-black/95 p-3">
