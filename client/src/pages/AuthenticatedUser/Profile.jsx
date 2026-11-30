@@ -16,7 +16,7 @@ const Profile = () => {
 
       <section
         aria-label="Provider profile"
-        className="flex flex-col gap-6 rounded-[28px] bg-[#f5f5f5] p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
+        className="mb-8 flex flex-col gap-6 rounded-[28px] bg-[#f5f5f5] p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-5">
@@ -78,7 +78,7 @@ const Profile = () => {
         </div>
       </section>
 
-      <div className="mt-8 border-b border-[#e5e7eb] dark:border-[#27272a]">
+      <div className="sticky top-0 z-50 border-b border-[#e5e7eb] bg-white/95 backdrop-blur-md dark:border-[#27272a] dark:bg-[#09090b]/95">
         <div className="flex gap-6 overflow-x-auto" role="tablist" aria-label="Profile sections">
           {tabs.map((tab) => (
             <button
