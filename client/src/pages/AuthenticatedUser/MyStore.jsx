@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { MoreHorizontal, Pin, Search,} from "lucide-react"
+import { MoreHorizontal, Pin,} from "lucide-react"
 import aboutImage from "../../assets/About.jpg"
 import desktopImage from "../../assets/Photos/Desktop.jpg"
 import homeImage from "../../assets/Photos/Home.jpg"
@@ -17,11 +17,7 @@ const mediaItems = [
 ]
 
 const MyStore = () => {
-  const [search, setSearch] = useState("")
   const [selectedItems, setSelectedItems] = useState(() => new Set())
-  const filteredItems = mediaItems.filter((item) =>
-    item.title.toLowerCase().includes(search.trim().toLowerCase()),
-  )
 
   const toggleSelection = (id) => {
     setSelectedItems((currentItems) => {
@@ -38,24 +34,8 @@ const MyStore = () => {
   return (
     <section className="min-h-screen  px-4 pb-24 pt-7 text-[#8f8f8f] sm:px-8">
       <div className="mx-auto max-w-[750px]">
-        <label className="fixed top-0 z-20 mx-auto flex h-11 w-full min-w-0 max-w-[565px] items-center gap-2 rounded-sm bg-zinc-900 px-3 sm:gap-3 sm:px-5">
-          <Search className="shrink-0" size={19} aria-hidden="true" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search"
-            aria-label="Search your store"
-            className="min-w-0 flex-1 bg-transparent text-sm text-[#8f8f8f] outline-none placeholder:text-[#8f8f8f]"
-          />
-        </label>
-
-        
-
-        {filteredItems.length > 0 ? (
-          <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {filteredItems.map((item) => {
-              const isSelected = selectedItems.has(item.id)
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            {mediaItems.map((item) => {
 
               return (
                 <article
@@ -69,9 +49,6 @@ const MyStore = () => {
                   />
                   <button
                     type="button"
-                    onClick={() => toggleSelection(item.id)}
-                    aria-label={`${isSelected ? "Deselect" : "Select"} ${item.title}`}
-                    aria-pressed={isSelected}
                     className="absolute right-3 top-3 grid size-8 place-items-center  text-white "
                   >
                    <MoreHorizontal size={18}  /> 
@@ -79,12 +56,7 @@ const MyStore = () => {
                 </article>
               )
             })}
-          </div>
-        ) : (
-          <p className="py-16 text-center text-sm text-zinc-500">
-            No items match “{search}”.
-          </p>
-        )}
+        </div>
       </div>
 
 
