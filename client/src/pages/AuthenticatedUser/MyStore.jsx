@@ -38,7 +38,7 @@ const MyStore = () => {
   return (
     <section className="min-h-screen  px-4 pb-24 pt-7 text-[#8f8f8f] sm:px-8">
       <div className="mx-auto max-w-[750px]">
-        <label className="sticky top-0 z-20 mx-auto flex h-11 w-full min-w-0 max-w-[565px] items-center gap-2 rounded-sm bg-zinc-900 px-3 sm:gap-3 sm:px-5">
+        <label className="fixed top-0 z-20 mx-auto flex h-11 w-full min-w-0 max-w-[565px] items-center gap-2 rounded-sm bg-zinc-900 px-3 sm:gap-3 sm:px-5">
           <Search className="shrink-0" size={19} aria-hidden="true" />
           <input
             type="search"
@@ -53,14 +53,14 @@ const MyStore = () => {
         
 
         {filteredItems.length > 0 ? (
-          <div className="mt-7 grid grid-cols-2 gap-2 lg:grid-cols-3">
+          <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-3">
             {filteredItems.map((item) => {
               const isSelected = selectedItems.has(item.id)
 
               return (
                 <article
                   key={item.id}
-                  className="relative overflow-hidden rounded-md bg-zinc-100"
+                  className="relative overflow-hidden rounded-xl bg-zinc-100"
                 >
                   <img
                     src={item.image}

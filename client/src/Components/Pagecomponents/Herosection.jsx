@@ -25,7 +25,7 @@ const Herosection = () => {
     return (
             <section
                 aria-label="main Hero"
-                className="mx-auto mt-5 grid w-[calc(100%-32px)] max-w-[1100px] grid-cols-1 gap-3 lg:h-[min(54vh,520px)] lg:min-h-[350px]"
+                className="main-hero mx-auto mt-5 grid w-[calc(100%-32px)] max-w-[1100px] grid-cols-1 gap-3 lg:h-[min(54vh,520px)] lg:min-h-[350px]"
             >
                 <article
                     className="relative flex h-[300px] items-center overflow-hidden  sm:h-[420px] lg:h-full lg:min-h-0 rounded-xl "
@@ -35,13 +35,14 @@ const Herosection = () => {
                     {heroSlides.map(({background, title, description}, index) => (
                         <div
                             key={title}
-                            className={`absolute inset-0 transition-opacity duration-700  ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                            data-slide-index={index}
+                            className={`hero-slide absolute inset-0 transition-opacity duration-700  ${activeSlide === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
                             style={{ backgroundColor: background }}
                             aria-hidden={activeSlide !== index}
                         >
 
                             <div
-                                className="absolute inset-0 z-[5] "
+                                className="hero-slide-overlay absolute inset-0 z-[5] "
                                 aria-hidden="true"
                                 style={{
                                     backgroundImage: `linear-gradient(to right, ${background} 0%, ${background} 22%, ${hexToRgba(background, 0.96)} 38%, ${hexToRgba(background, 0.72)} 52%, ${hexToRgba(background, 0.18)} 72%, ${hexToRgba(background, 0)} 100%)`,
@@ -59,7 +60,7 @@ const Herosection = () => {
                                 </p>
                                 <Link
                                     to="/join"
-                                    className="mt-7 inline-flex min-h-11 max-w-30 items-center justify-center  bg-black px-3 text-base font-medium text-white shadow-md backdrop-blur-[12px]"
+                                    className="hero-cta mt-7 inline-flex min-h-11 max-w-30 items-center justify-center bg-black px-3 text-base font-medium text-white shadow-md backdrop-blur-[12px]"
                                 >
                                     Join Now
                                 </Link>

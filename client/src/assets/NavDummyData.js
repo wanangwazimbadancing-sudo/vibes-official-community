@@ -1,4 +1,4 @@
-import { ShoppingBag, Radio, Workflow, UserCircle,ScissorsLineDashedIcon,Home } from "lucide-react"
+import { ShoppingBag, Radio,  UserCircle,ScissorsLineDashedIcon,Home } from "lucide-react"
 
 
 
@@ -7,7 +7,6 @@ export const navigationItems = [
   { label: "videoclip", icon: ScissorsLineDashedIcon, to: "/auth/clipping" },
   { label: "Stream", icon: Radio, to: "/auth/stream" },
   { label: "Store", icon: ShoppingBag, to: "/auth/store" },
-  { label: "Automation", icon: Workflow, to: "/auth/automation" },
 ]
 
 

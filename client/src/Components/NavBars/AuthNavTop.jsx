@@ -1,4 +1,4 @@
-import {Plus, Search} from 'lucide-react'
+import {Plus, Search, User} from 'lucide-react'
 import { Link } from 'react-router-dom'
 const AuthNavTop = () => {
   return (
@@ -12,7 +12,7 @@ const AuthNavTop = () => {
                 
                 {/* -------------------- right items ----------------- */}
 
-                  <span className="flex w-[40vw] max-w-[600px]   h-10 gap-4 text-zinc-400 items-center justify-center">
+                  <span className="flex w-[40vw] max-w-[430px]   h-10 gap-4 text-zinc-400 items-center justify-center">
                   
 
 
@@ -28,10 +28,22 @@ const AuthNavTop = () => {
 
                      <Search size={20} strokeWidth={1}  className='flex lg:hidden text-zinc-200'/>
 
-                     <button className=' w-23 h-8.5 flex justify-evenly items-center bg-zinc-800 rounded-sm px-2 text-zinc-500  transition-all duration-300'>
-                      <p className='text-md'>create</p>
+                     <button className='hidden  w-8 h-8 lg:flex justify-evenly items-center bg-zinc-800 rounded-full px-2   transition-all duration-300'>
                       <Plus size={20} strokeWidth={1.2}/>
                      </button>
+
+ <Link
+        to="/auth/profile"
+        title={ "Profile"}
+        aria-current={location.pathname === "/auth/profile" ? "page" : undefined}
+        className={`flex h-10 items-center rounded-sm transition-colors  ${
+          location.pathname === "/auth/profile"
+            ? "bg-zinc-900 text-gray-400"
+            : "text-[#575757] hover:bg-zinc-900"
+        }`}
+      >
+        <User size={21} strokeWidth={1.8} aria-hidden="true" />
+      </Link>
 
 
                   </span>

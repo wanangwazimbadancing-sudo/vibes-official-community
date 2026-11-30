@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
-import {PanelLeft, User} from "lucide-react"
+import {PanelLeft} from "lucide-react"
 import {navigationItems} from "../../assets/NavDummyData"
 
 
@@ -66,21 +66,7 @@ const SideBar = ({ expanded = true, onExpandedChange }) => {
           )
         })}
       </nav>
-      <Link
-        to="/auth/profile"
-        title={!isExpanded ? "Profile" : undefined}
-        aria-current={location.pathname === "/auth/profile" ? "page" : undefined}
-        className={`flex h-10 items-center rounded-sm transition-colors ${
-          isExpanded ? "gap-3 px-3" : "justify-center"
-        } ${
-          location.pathname === "/auth/profile"
-            ? "bg-zinc-900 text-gray-400"
-            : "text-[#575757] hover:bg-zinc-900"
-        }`}
-      >
-        <User size={21} strokeWidth={1.8} aria-hidden="true" />
-        {isExpanded && <span className="text-[15px]">Profile</span>}
-      </Link>
+
     </aside>
   )
 }
