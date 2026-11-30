@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react"
-import { Outlet } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
 import SideBar from "../.././Components/NavBars/SideBar"
 import MobileNav from "../.././Components/NavBars/MobileNav"
 import AuthNavTop from "../.././Components/NavBars/AuthNavTop"
 
 const AuthenticatedUser = () => {
   const [sidebarExpanded, setSidebarExpanded] = useState(true)
+  const { pathname } = useLocation()
+  const showTopNav = pathname === "/auth" || pathname === "/auth/"
 
   useEffect(() => {
     const collapseOnSmallScreen = () => {
@@ -28,8 +30,7 @@ const AuthenticatedUser = () => {
       </div>
       <main className="relative z-10 min-w-0 flex-1 pb-[82px] md:pb-0">
         
-  
-    <AuthNavTop />
+        {showTopNav && <AuthNavTop />}
         <Outlet />
       </main>
       <MobileNav />

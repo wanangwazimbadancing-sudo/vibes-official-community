@@ -1,6 +1,5 @@
 import FAQ from "../Components/LandingPageComponents/FAQ"
 import Herosection from "../Components/Pagecomponents/Herosection"
-import NavBar from "../Components/NavBars/NavBar"
 import Testimonial from "../Components/LandingPageComponents/Testimonial"
 import CallToAction from "../Components/LandingPageComponents/CallToAction"
 import About from "../Components/LandingPageComponents/About"
@@ -13,22 +12,15 @@ const LandingPage = () => {
 
 
   return (
-<>
-
-
-           
-            <NavBar />
-            <Herosection />
-            <About />
-            <Testimonial />
-            <FAQ />
-            <Features />
-            <CallToAction />
-            
-            <Footer />
-            
-
-</>
+    <main className="mx-auto w-full max-w-[1170px] border-x border-[#d4d4d8] dark:border-[#27272a]">
+      <Herosection />
+      <About />
+      <Testimonial />
+      <FAQ />
+      <Features />
+      <CallToAction />
+      <Footer />
+    </main>
   )
 }
 

@@ -15,7 +15,7 @@ return (
                         </div>
 
                         </div>
-                        <p className="text-sm font-medium text-gray-200">Supported connections </p>
+                        <p className="text-sm font-medium text-white">Supported connections </p>
                     </div>
                 </div>
                 <div className="text-sm text-zinc-400 max-w-lg">
