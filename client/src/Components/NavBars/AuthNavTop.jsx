@@ -12,7 +12,7 @@ const AuthNavTop = () => {
                 
                 {/* -------------------- right items ----------------- */}
 
-                  <span className="flex w-[40vw] max-w-[430px]   h-10 gap-4 text-zinc-400 items-center justify-center">
+                  <span className="flex w-[40vw] max-w-[430px]   h-10 gap-4 text-zinc-400 items-center justify-end">
                   
 
 
@@ -36,7 +36,7 @@ const AuthNavTop = () => {
         to="/auth/profile"
         title={ "Profile"}
         aria-current={location.pathname === "/auth/profile" ? "page" : undefined}
-        className={`flex h-10 items-center rounded-sm transition-colors  ${
+        className={`hidden md:flex h-10 items-center rounded-sm transition-colors  ${
           location.pathname === "/auth/profile"
             ? "bg-zinc-900 text-gray-400"
             : "text-[#575757] hover:bg-zinc-900"
