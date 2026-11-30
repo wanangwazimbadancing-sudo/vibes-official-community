@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronLeft, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react"
+import { ArrowLeft, ArrowUpDown, ChevronLeft, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react"
 import { Link } from "react-router-dom"
 import aboutImage from "../../assets/About.jpg"
 import desktopImage from "../../assets/Photos/Desktop.jpg"
@@ -39,23 +39,25 @@ const MyStore = ({ showNavigation = true }) => {
   })
 
   return (
-    <section className="min-h-screen px-4 pb-24 pt-7 text-[#8f8f8f] sm:px-8">
-      <div className="mx-auto max-w-[750px]">
+    <section className="min-h-screen px-4 pb-24 text-[#8f8f8f] sm:px-8">
+      <div className="mx-auto max-w-[700px]">
         {showNavigation && (
           <nav
             aria-label="Store navigation"
-            className="sticky top-0 z-111 mb-6 flex flex-col gap-2 bg-white py-2 dark:bg-[#09090b]/95"
+            className="sticky top-0 z-111 mb-6 flex flex-col gap-5 bg-white py-2 dark:bg-[#09090b]"
           >
             <div className="flex w-full items-center gap-3">
               <Link
                 to="/auth"
                 aria-label="Back to dashboard"
-                className="grid size-10 shrink-0 place-items-center rounded-lg border border-[#e4e4e7] text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
+                className="lg:hidden md:inline dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
               >
-                <ChevronLeft size={20} aria-hidden="true" />
+                <ArrowLeft size={20} aria-hidden="true" />
               </Link>
 
-              <label className="hidden min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[#71717a] md:flex dark:border-[#3f3f46] dark:bg-[#18181b] dark:text-[#a1a1aa]">
+              <p className="lg:hidden md:inline">Store</p>
+
+              <label className="hidden  min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[#71717a] md:flex dark:border-[#3f3f46] dark:bg-[#18181b] dark:text-[#a1a1aa]">
                 <Search size={18} aria-hidden="true" />
                 <input
                   type="search"
@@ -67,8 +69,8 @@ const MyStore = ({ showNavigation = true }) => {
                 />
               </label>
 
-              <label className="hidden shrink-0 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[#52525b] md:flex dark:border-[#3f3f46] dark:bg-[#18181b] dark:text-[#d4d4d8]">
-                <SlidersHorizontal size={16} aria-hidden="true" />
+              <label className="hidden shrink-1 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[#52525b] md:flex dark:border-[#3f3f46] dark:bg-[#18181b] dark:text-[#d4d4d8]">
+                <ArrowUpDown size={16} aria-hidden="true" />
                 <select
                   value={selectedPriceRange}
                   onChange={(event) => setSelectedPriceRange(event.target.value)}
@@ -92,7 +94,7 @@ const MyStore = ({ showNavigation = true }) => {
                     setMobileSearchOpen((isOpen) => !isOpen)
                     setMobileFilterOpen(false)
                   }}
-                  className="grid size-10 place-items-center rounded-lg border border-[#e4e4e7] text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
+                  className="grid size-10 place-items-center  text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
                 >
                   <Search size={18} aria-hidden="true" />
                 </button>
@@ -104,9 +106,9 @@ const MyStore = ({ showNavigation = true }) => {
                     setMobileFilterOpen((isOpen) => !isOpen)
                     setMobileSearchOpen(false)
                   }}
-                  className="grid size-10 place-items-center rounded-lg border border-[#e4e4e7] text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
+                  className="grid size-10 place-items-center text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
                 >
-                  <SlidersHorizontal size={18} aria-hidden="true" />
+                  <ArrowUpDown size={18} aria-hidden="true" />
                 </button>
               </div>
             </div>

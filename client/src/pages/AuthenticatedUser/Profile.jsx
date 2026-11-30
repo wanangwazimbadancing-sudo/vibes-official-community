@@ -79,7 +79,7 @@ const Profile = () => {
       </section>
 
       <div className="sticky top-0 z-50 border-b border-[#e5e7eb] bg-white/95 backdrop-blur-md dark:border-[#27272a] dark:bg-[#09090b]/95">
-        <div className="flex gap-6 overflow-x-auto" role="tablist" aria-label="Profile sections">
+        <div className="flex py-4 gap-6 overflow-x-auto" role="tablist" aria-label="Profile sections">
           {tabs.map((tab) => (
             <button
               key={tab.id}
