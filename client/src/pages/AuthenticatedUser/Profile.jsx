@@ -108,7 +108,7 @@ const Profile = () => {
         className="pt-4"
       >
         {activeTab === "my-store" ? (
-          <MyStore />
+          <MyStore showNavigation={false} />
         ) : (
           <div className="rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] px-6 py-12 text-center dark:border-[#27272a] dark:bg-[#18181b]">
             <h2 className="text-lg font-semibold text-[#18181b] dark:text-[#f4f4f5]">

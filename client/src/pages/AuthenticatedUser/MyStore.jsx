@@ -25,7 +25,7 @@ const priceRanges = [
   { value: "250-plus", label: "$250+", min: 250, max: Infinity },
 ]
 
-const MyStore = () => {
+const MyStore = ({ showNavigation = true }) => {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedPriceRange, setSelectedPriceRange] = useState("all")
   const activeRange = priceRanges.find((range) => range.value === selectedPriceRange)
@@ -39,10 +39,11 @@ const MyStore = () => {
   return (
     <section className="min-h-screen px-4 pb-24 pt-7 text-[#8f8f8f] sm:px-8">
       <div className="mx-auto max-w-[750px]">
-        <nav
-          aria-label="Store navigation"
-          className="sticky top-0 z-111 mb-6 flex items-center gap-3 bg-white py-2 dark:bg-[#09090b]/95"
-        >
+        {showNavigation && (
+          <nav
+            aria-label="Store navigation"
+            className="sticky top-0 z-111 mb-6 flex items-center gap-3 bg-white py-2 dark:bg-[#09090b]/95"
+          >
           <Link
             to="/auth"
             aria-label="Back to dashboard"
@@ -78,7 +79,8 @@ const MyStore = () => {
               ))}
             </select>
           </label>
-        </nav>
+          </nav>
+        )}
 
         {filteredItems.length > 0 ? (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
