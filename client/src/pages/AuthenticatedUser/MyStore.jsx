@@ -39,12 +39,12 @@ const MyStore = ({ showNavigation = true }) => {
   })
 
   return (
-    <section className="min-h-screen px-4 pb-24 text-[#8f8f8f] sm:px-8">
+    <section className="min-h-screen px-1 pb-2 text-[#8f8f8f] sm:px-1">
       <div className="mx-auto max-w-[700px]">
         {showNavigation && (
           <nav
             aria-label="Store navigation"
-            className="sticky top-0 z-111 mb-6 flex flex-col gap-5 bg-white py-2 dark:bg-[#09090b]"
+            className="sticky top-0 z-111 mb-2 flex flex-col gap-5 bg-white py-2 dark:bg-[#09090b]"
           >
             <div className="flex w-full items-center gap-3">
               <Link
@@ -148,11 +148,11 @@ const MyStore = ({ showNavigation = true }) => {
         )}
 
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-1 lg:grid-cols-3">
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="relative overflow-hidden rounded-xl bg-[#f4f4f5] dark:bg-[#18181b]"
+                className="relative overflow-hidden  bg-[#f4f4f5] dark:bg-[#18181b]"
               >
                 <img
                   src={item.image}

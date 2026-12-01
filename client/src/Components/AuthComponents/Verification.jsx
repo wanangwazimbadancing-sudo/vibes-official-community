@@ -74,7 +74,7 @@ const Verification = () => {
                 ref={(element) => {
                   inputs.current[index] = element
                 }}
-                className="otp-input w-10 h-10 border border-zinc-700 bg-zinc-900 text-zinc-100 outline-none rounded text-center text-lg focus:border-indigo-500 transition duration-300"
+                className="otp-input w-10 h-10 border border-zinc-700 bg-zinc-900 text-zinc-100 outline-none rounded text-center text-lg focus:border-[#000]/60 dark:focus:border-[#c1c1c1]/60 transition duration-300"
                 type="text"
                 inputMode="numeric"
                 pattern="[0-9]*"
@@ -88,7 +88,7 @@ const Verification = () => {
               />
             ))}
           </div>
- {code.every(Boolean) ?( <Link to="/auth" type="submit" className="w-[100px] px-30 my-1 bg-indigo-600 py-2.5 rounded text-white active:scale-95 transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50" >Verify</Link>):(<p className="cursor-pointer text-indigo-300">resend</p>)}
+ {code.every(Boolean) ?( <Link to="/auth" type="submit" className="w-[100px] px-30 my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded  font-medium disabled:cursor-not-allowed disabled:opacity-50" >Verify</Link>):(<p title="resend" className="cursor-pointer text-[#000]/60 dark:text-[#c1c1c1]/60">resend</p>)}
         </fieldset>
       </form>
 </div>

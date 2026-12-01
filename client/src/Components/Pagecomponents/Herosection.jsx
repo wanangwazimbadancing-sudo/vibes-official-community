@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import {Menu, Plus, X} from "lucide-react"
 import videoClipImage from "../../assets/Photos/VideoClip.png";
 
 const HeroSection = () => {
@@ -17,7 +18,7 @@ const HeroSection = () => {
         <Link to="/" className="logo text-lg" aria-label="OnTrib home">
           OnTrib
         </Link>
-                        <div id="menu" className={`${mobileOpen ? 'max-md:w-full' : 'max-md:w-0'} max-md:fixed max-md:top-0 max-md:z-50 max-md:left-0 max-md:transition-all max-md:duration-300 max-md:overflow-hidden max-md:h-screen max-md:bg-white/25 max-md:backdrop-blur max-md:flex-col max-md:justify-center flex items-center gap-7 text-sm`}>
+                        <div id="menu" className={`${mobileOpen ? 'max-md:w-full' : 'max-md:w-0'} max-md:fixed max-md:top-0 max-md:z-50 max-md:left-0 max-md:transition-all max-md:duration-300 max-md:overflow-hidden max-md:h-screen bg-white dark:bg-black max-md:backdrop-blur max-md:flex-col max-md:justify-center flex items-center gap-7 text-sm`}>
                             <a href="#" onClick={() => setMobileOpen(false)} className="text-[#18181b] hover:text-[#52525b] dark:text-[#e4e4e7] dark:hover:text-[#a1a1aa]">Home</a>
                             <a href="#About" onClick={() => setMobileOpen(false)} className="text-[#18181b] hover:text-[#52525b] dark:text-[#e4e4e7] dark:hover:text-[#a1a1aa]">About</a>
                             <a href="#FAQ" onClick={() => setMobileOpen(false)} className="text-[#18181b] hover:text-[#52525b] dark:text-[#e4e4e7] dark:hover:text-[#a1a1aa]">FAQ</a>
@@ -25,18 +26,14 @@ const HeroSection = () => {
                             <a href="#Contact" onClick={() => setMobileOpen(false)} className="text-[#18181b] hover:text-[#52525b] dark:text-[#e4e4e7] dark:hover:text-[#a1a1aa]">contact</a>
 
                             <button id="close-menu" onClick={() => setMobileOpen(false)} className="md:hidden rounded-md bg-[#18181b] p-2 text-white transition hover:bg-[#27272a] dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7] aspect-square font-medium">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M18 6 6 18" /><path d="m6 6 12 12" />
-                                </svg>
+                                <X />
                             </button>
                         </div>
                         <Link to="/join" className="hidden md:flex items-center gap-2 rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-[#ffffff] transition hover:bg-[#27272a] cursor-pointer group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
                             Get Started
                         </Link>
-                        <button id="open-menu" onClick={() => setMobileOpen(true)} className="md:hidden rounded-md bg-[#18181b] p-2 text-white transition hover:bg-[#27272a] dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7] aspect-square font-medium">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 12h16" /><path d="M4 18h16" /><path d="M4 6h16" />
-                            </svg>
+                        <button id="open-menu" onClick={() => setMobileOpen(true)} className="md:hidden  p-2  transition   dark:text-white  aspect-square font-medium">
+                            <Menu />
                         </button>
                     </div>
                 </nav>

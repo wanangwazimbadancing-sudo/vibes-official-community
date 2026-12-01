@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { faqs } from "../.././assets/FAQdummyData";
+import { Minus, Plus } from "lucide-react";
 const FAQ = () => {
 const [openIndex, setOpenIndex] = useState(-1);
 
@@ -27,15 +28,11 @@ const [openIndex, setOpenIndex] = useState(-1);
                                         <span className="shrink-0">
                                             {openIndex === index ? (
                                                <div className='size-7 rounded-full bg-zinc-800 flex items-center justify-center cursor-pointer'>
-                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path d="m8.348 8.348 6.874 6.874m.001-6.874-6.875 6.874" stroke="#d4d4d8" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                                </svg>
+                                                <Minus size={20} />
                                                </div>
                                             ) : (
                                                 <div className='size-7 rounded-full bg-zinc-800 flex items-center justify-center cursor-pointer'>
-                                                    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M3.472 8.332h9.722M8.333 3.473v9.722" stroke="#d4d4d8" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                                    </svg>
+                                                    <Plus size={20} />
                                                 </div>
                                             )}
                                         </span>

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BriefcaseBusiness, Check, MapPin, MoreHorizontal, Star } from "lucide-react"
+import { BriefcaseBusiness, Check, MapPin, MoreHorizontal, Plus, Star } from "lucide-react"
 import MyStore from "./MyStore"
 
 const Profile = () => {
@@ -22,18 +22,18 @@ const Profile = () => {
           <div className="flex shrink-0 items-center gap-5">
             <div className="relative grid size-28 shrink-0 place-items-center rounded-full bg-[#dce9cf] text-3xl font-semibold text-[#34513f] sm:size-32">
               AH
-              <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full bg-[#3396e8] text-white ring-4 ring-[#f5f5f5] dark:ring-[#18181b]">
-                <Check size={17} strokeWidth={3} aria-hidden="true" />
+              <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] ring-4 ring-[#f5f5f5] dark:ring-[#18181b]">
+                <Plus size={17} strokeWidth={3} aria-hidden="true" />
               </span>
             </div>
 
             <div className="min-w-0 sm:min-w-[180px]">
               <h2 className="text-xl font-semibold text-[#18181b] dark:text-[#f4f4f5]">
-                Alex Houston
+                Wanangwa Zimba
               </h2>
               <p className="mt-1 flex items-center gap-1.5 text-sm text-[#52525b] dark:text-[#a1a1aa]">
                 <MapPin size={15} aria-hidden="true" />
-                New York, NYC
+                Mzuzu, Malawi
               </p>
             </div>
           </div>

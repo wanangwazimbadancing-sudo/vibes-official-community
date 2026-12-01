@@ -4,6 +4,10 @@ const AuthNavTop = () => {
   return (
                   <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-black text-zinc-100   p-4 items-center flex justify-between">
 
+
+                <span className="md:flex lg:hidden w-[40vw] max-w-[430px]   h-10 gap-4 text-zinc-400 items-center justify-start">
+                  <Plus className='text-10'/>
+                </span>
                 
                 
                 {/*------------------ logo ----------------- */}
@@ -39,7 +43,7 @@ const AuthNavTop = () => {
         className={`hidden md:flex h-10 items-center rounded-sm transition-colors  ${
           location.pathname === "/auth/profile"
             ? "bg-zinc-900 text-gray-400"
-            : "text-[#575757] hover:bg-zinc-900"
+            : "text-[#575757]"
         }`}
       >
         <User size={21} strokeWidth={1.8} aria-hidden="true" />
