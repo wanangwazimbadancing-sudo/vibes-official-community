@@ -19,6 +19,7 @@ import MyStore from "./pages/AuthenticatedUser/MyStore"
 import Profile from "./pages/AuthenticatedUser/Profile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
 import AdminPage from "./pages/AdminUser/AdminHome"
+import ProductView from "./Components/ProductComponents/ProductView"
 
 const App = () => {
 
@@ -78,6 +79,7 @@ const App = () => {
         <Route path="clipping" element={<VideoClipping />} />
         <Route path="stream" element={<MultiStreaming />} />
         <Route path="store" element={<MyStore />} />
+        <Route path="store/:productId" element={<ProductView />} />
         <Route path="profile" element={<Profile />} />
         <Route path="admin" element={<AdminPage />} />
       </Route>

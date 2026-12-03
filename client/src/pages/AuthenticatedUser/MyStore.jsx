@@ -1,21 +1,7 @@
 import { useState } from "react"
 import { ArrowLeft, ArrowUpDown, ChevronLeft, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react"
 import { Link } from "react-router-dom"
-import aboutImage from "../../assets/About.jpg"
-import desktopImage from "../../assets/Photos/Desktop.jpg"
-import homeImage from "../../assets/Photos/Home.jpg"
-import iPhoneImage from "../../assets/Photos/iPhone.jpg"
-import iPhonesImage from "../../assets/Photos/iPhones.jpg"
-import winnerImage from "../../assets/Photos/Winner.jpg"
-
-const mediaItems = [
-  { id: 1, title: "Modern home", image: homeImage, price: 250 },
-  { id: 2, title: "Workspace setup", image: desktopImage, price: 450 },
-  { id: 3, title: "Motivation", image: winnerImage, price: 25 },
-  { id: 4, title: "Anime artwork", image: iPhoneImage, price: 35 },
-  { id: 5, title: "Tech collection", image: iPhonesImage, price: 120 },
-  { id: 6, title: "City view", image: aboutImage, price: 75 },
-]
+import { productItems } from "../../assets/ProductDummyData"
 
 const priceRanges = [
   { value: "all", label: "Any price", min: 0, max: Infinity },
@@ -31,7 +17,7 @@ const MyStore = ({ showNavigation = true }) => {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const activeRange = priceRanges.find((range) => range.value === selectedPriceRange)
-  const filteredItems = mediaItems.filter((item) => {
+  const filteredItems = productItems.filter((item) => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.trim().toLowerCase())
     const matchesPrice = item.price >= activeRange.min && item.price < activeRange.max
 
@@ -150,9 +136,11 @@ const MyStore = ({ showNavigation = true }) => {
         {filteredItems.length > 0 ? (
           <div className="grid grid-cols-2 gap-1 lg:grid-cols-3">
             {filteredItems.map((item) => (
-              <article
+              <Link
                 key={item.id}
-                className="relative overflow-hidden rounded-lg bg-[#f4f4f5] dark:bg-[#18181b]"
+                to={`/auth/store/${item.id}`}
+                aria-label={`View ${item.title}`}
+                className="relative overflow-hidden rounded-lg bg-[#f4f4f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[#18181b]"
               >
                 <img
                   src={item.image}
@@ -169,7 +157,7 @@ const MyStore = ({ showNavigation = true }) => {
                   </div>
                   <MoreHorizontal size={18} aria-hidden="true" />
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         ) : (

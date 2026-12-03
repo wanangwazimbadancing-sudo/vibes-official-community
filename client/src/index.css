@@ -11,6 +11,18 @@
   font-size: large;
 }
 
+.product-media-frame {
+  aspect-ratio: 9 / 16;
+  max-height: 60svh;
+}
+
+@media (min-width: 768px) {
+  .product-media-frame {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+}
+
 body 
 {
 width: 100%;
