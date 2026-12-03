@@ -152,7 +152,7 @@ const MyStore = ({ showNavigation = true }) => {
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="relative overflow-hidden  bg-[#f4f4f5] dark:bg-[#18181b]"
+                className="relative overflow-hidden rounded-lg bg-[#f4f4f5] dark:bg-[#18181b]"
               >
                 <img
                   src={item.image}

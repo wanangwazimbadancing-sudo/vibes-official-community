@@ -1,24 +1,24 @@
 import {  Route, Routes } from "react-router-dom"
+import { useEffect, useState } from "react"
 
 import SignUp from "./Components/AuthComponents/SignUp"
 import Login from "./Components/AuthComponents/Login"
 import Verification from "./Components/AuthComponents/Verification"
 import PasswordReset from "./Components/AuthComponents/PasswordReset"
-import PagenotFound from "./Components/AlertComponents/PagenotFound"
 
-//------------------- Landing page -------------------//
+import PagenotFound from "./Components/AlertComponents/PagenotFound"
 
 
 import LandingPage from "./pages/LandingPage"
+
 import AuthenticatedUser from "./pages/AuthenticatedUser/AuthenticatedUser"
-import { useEffect, useState } from "react"
 import NetworkError from "./Components/AlertComponents/NetworkError"
 import VideoClipping from "./pages/AuthenticatedUser/VideoClipping"
 import MultiStreaming from "./pages/AuthenticatedUser/MultiStreaming"
 import MyStore from "./pages/AuthenticatedUser/MyStore"
-import Automations from "./pages/AuthenticatedUser/Automations"
 import Profile from "./pages/AuthenticatedUser/Profile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
+import AdminPage from "./pages/AdminUser/AdminHome"
 
 const App = () => {
 
@@ -78,8 +78,8 @@ const App = () => {
         <Route path="clipping" element={<VideoClipping />} />
         <Route path="stream" element={<MultiStreaming />} />
         <Route path="store" element={<MyStore />} />
-        <Route path="automation" element={<Automations />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="admin" element={<AdminPage />} />
       </Route>
 
         {/*------------ Auth Routes ----------------*/}
