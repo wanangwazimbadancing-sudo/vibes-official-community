@@ -20,6 +20,7 @@ import Profile from "./pages/AuthenticatedUser/Profile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
 import AdminPage from "./pages/AdminUser/AdminHome"
 import ProductView from "./Components/ProductComponents/ProductView"
+import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
 
 const App = () => {
 
@@ -80,6 +81,7 @@ const App = () => {
         <Route path="stream" element={<MultiStreaming />} />
         <Route path="store" element={<MyStore />} />
         <Route path="store/:productId" element={<ProductView />} />
+        <Route path="live/:liveId" element={<LiveTradeView />} />
         <Route path="profile" element={<Profile />} />
         <Route path="admin" element={<AdminPage />} />
       </Route>

@@ -1,17 +1,7 @@
 import { useRef } from 'react'
 import { ChevronLeft, ChevronRight, Eye } from 'lucide-react'
-import { storeData } from '../../assets/StoreDummyData'
-
-const liveTrades = [
-  { id: 1, host: 'Alex Morgan', viewers: 248 },
-  { id: 2, host: 'Jamie Lee', viewers: 132 },
-  { id: 3, host: 'Taylor Kim', viewers: 876 },
-  { id: 4, host: 'Jordan Blake', viewers: 94 },
-  { id: 5, host: 'Morgan Reed', viewers: 521 },
-  { id: 6, host: 'Casey Rivera', viewers: 307 },
-  { id: 7, host: 'Riley Chen', viewers: 116 },
-  { id: 8, host: 'Avery Brooks', viewers: 403 },
-]
+import { Link } from 'react-router-dom'
+import { liveTrades } from '../../assets/LiveTradeData'
 
 const LiveTrade = () => {
   const carouselRef = useRef(null)
@@ -59,13 +49,15 @@ const LiveTrade = () => {
    ref={carouselRef}
    className="live-trade-container flex flex-nowrap items-center mt-10 ml-4 mr-4 mx-auto gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory"
  >
-    {liveTrades.map(({ id, host, viewers }, index) => (
-      <article
+    {liveTrades.map(({ id, host, viewers, image }) => (
+      <Link
         key={id}
-        className="relative flex h-80 w-56 shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[10px] bg-zinc-900 p-4 text-white hover:border hover:border-[#acca00]"
+        to={`/auth/live/${id}`}
+        aria-label={`Watch ${host}'s live trade`}
+        className="relative flex h-80 w-56 shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[10px] bg-zinc-900 p-4 text-white hover:border hover:border-[#acca00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#acca00]"
       >
         <img
-          src={storeData[index % storeData.length].img}
+          src={image}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"
@@ -81,7 +73,7 @@ const LiveTrade = () => {
             <span>{viewers.toLocaleString()} watching</span>
           </p>
         </div>
-      </article>
+      </Link>
     ))}
  </div>
 

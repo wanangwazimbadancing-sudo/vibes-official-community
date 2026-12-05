@@ -7,13 +7,10 @@ const AuthenticatedUser = () => {
   const { pathname } = useLocation()
   const showTopNav = pathname === "/auth" || pathname === "/auth/"
 
-
-
   return (
     <div className="flex min-h-screen w-full">
       <div className="hidden shrink-0 md:block">
-        
-        <SideBar  />
+        <SideBar />
       </div>
       <main className="relative z-10 min-w-0 flex-1 pb-[82px] md:pb-0">
         
