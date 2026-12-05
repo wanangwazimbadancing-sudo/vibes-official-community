@@ -13,8 +13,8 @@ const SideBar = () => {
       <div className="flex h-12 items-center justify-center ">
 
         <button type="button" aria-label="Add" className="group relative grid size-9 place-items-center rounded-lg text-zinc-300 transition-colors">
-          <Plus size={19} strokeWidth={2} className="absolute text-black" aria-hidden="true" />
-          <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-xl bg-black px-3 py-2 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+          <Plus size={19} strokeWidth={2} className="absolute dark:text-[#fff] text-[#000]" aria-hidden="true" />
+          <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#000] dark:bg-[#fff] text-[#fff] dark:text-[#000] px-3 py-2 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
             Add
           </span>
         </button>
@@ -38,7 +38,7 @@ const SideBar = () => {
               }`}
             >
               <Icon className={ `${active  ? "font-[400]": " font-900" }`}  size={22} strokeWidth={2}  aria-hidden="true" />
-              <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-xl bg-black px-3 py-2 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+              <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#000] dark:bg-[#fff] text-[#fff] dark:text-[#000] px-3 py-2 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
                 {label}
               </span>
             </Link>

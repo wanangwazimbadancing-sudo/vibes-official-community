@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BriefcaseBusiness, Check, MapPin, MoreHorizontal, Plus, Star } from "lucide-react"
+import { BriefcaseBusiness, Check, MapPin, MoreHorizontal, Plus, Star, Users } from "lucide-react"
 import MyStore from "./MyStore"
 
 const Profile = () => {
@@ -16,7 +16,7 @@ const Profile = () => {
 
       <section
         aria-label="Provider profile"
-        className="mb-8 flex flex-col gap-6 rounded-[28px] bg-[#f5f5f5] p-5 sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
+        className="mb-8 flex flex-col gap-6  sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
       >
         <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center">
           <div className="flex shrink-0 items-center gap-5">
@@ -50,35 +50,20 @@ const Profile = () => {
             </div>
 
             <div>
-              <p className="text-sm text-[#71717a] dark:text-[#a1a1aa]">Category</p>
+              <p className="text-sm text-[#71717a] dark:text-[#a1a1aa]">Followers</p>
               <div className="mt-2 flex items-center gap-2">
-                <BriefcaseBusiness size={16} className="text-[#18181b] dark:text-[#f4f4f5]" aria-hidden="true" />
+                <Users size={16} className="text-[#18181b] dark:text-[#f4f4f5]" aria-hidden="true" />
                 <span className="text-sm font-medium text-[#18181b] dark:text-[#f4f4f5]">
-                  Cleaning Services
+                  200k followers
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 lg:ml-auto">
-          <button
-            type="button"
-            aria-label="More provider options"
-            className="grid size-10 place-items-center rounded-xl border border-[#e4e4e7] bg-white text-[#18181b] transition hover:bg-[#f4f4f5] dark:border-[#3f3f46] dark:bg-[#27272a] dark:text-[#f4f4f5] dark:hover:bg-[#3f3f46]"
-          >
-            <MoreHorizontal size={20} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
-          >
-            Follow
-          </button>
-        </div>
       </section>
 
-      <div className="sticky top-0 z-50 border-b border-[#e5e7eb] bg-white/95 backdrop-blur-md dark:border-[#27272a] dark:bg-[#09090b]/95">
+      <div className="sticky top-0 z-50  bg-[#fff]  dark:bg-[#09090b]">
         <div className="flex py-4 gap-6 overflow-x-auto" role="tablist" aria-label="Profile sections">
           {tabs.map((tab) => (
             <button

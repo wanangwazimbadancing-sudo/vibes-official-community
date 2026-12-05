@@ -1,57 +1,17 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, Bookmark, Check, ChevronRight, Copy, MoreHorizontal, Send, Star, ThumbsDown, ThumbsUp } from "lucide-react"
+import { ArrowLeft, ChevronRight,  Download, HandshakeIcon, Menu, Send, Share2, UserMinus, UserPlus, X } from "lucide-react"
 import { productItems } from "../../assets/ProductDummyData"
+import { reviewItems,productTabs,Comments} from "../../assets/ProductDummy"
 
-const reviewItems = [
-  {
-    id: 1,
-    name: "Alex Done",
-    initials: "AD",
-    date: "Yesterday",
-    rating: 5,
-    text: "Nice product. It looks exactly as described.",
-    likes: 44,
-    dislikes: 0,
-    avatarClass: "bg-violet-100 text-violet-700",
-  },
-  {
-    id: 2,
-    name: "Dansky",
-    initials: "D",
-    date: "2 days ago",
-    rating: 5,
-    text: "Excellent quality. Really pleased with it.",
-    likes: 30,
-    dislikes: 0,
-    avatarClass: "bg-sky-100 text-sky-700",
-  },
-  {
-    id: 3,
-    name: "Mizko UI",
-    initials: "M",
-    date: "4 days ago",
-    rating: 4,
-    text: "Good value and a great addition.",
-    likes: 25,
-    dislikes: 0,
-    avatarClass: "bg-emerald-100 text-emerald-700",
-  },
-]
-
-const productTabs = [
-  { id: "details", label: "Details" },
-  { id: "reviews", label: "Reviews" },
-  { id: "discussion", label: "Discussion" },
-]
 
 const ProductDetails = ({ product }) => {
-  const [comments, setComments] = useState([])
+  const [comments, setComments] = useState(Comments);
   const [commentText, setCommentText] = useState("")
   const [activeTab, setActiveTab] = useState("reviews")
   const [menuOpen, setMenuOpen] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const [copyStatus, setCopyStatus] = useState("")
+  const [joined, setJoined] = useState(false)
+  const [actionStatus, setActionStatus] = useState("")
   const relatedProducts = productItems.filter((item) => item.id !== product.id).slice(0, 4)
 
   const submitComment = (event) => {
@@ -61,18 +21,52 @@ const ProductDetails = ({ product }) => {
     if (!text) return
 
     setComments((currentComments) => [
-      { id: Date.now(), text },
       ...currentComments,
+      {
+        id: Date.now(),
+        author: "You",
+        initials: "YO",
+        avatarClass: "bg-zinc-100 text-zinc-900",
+        text,
+        time: "Just now",
+        isMine: true,
+      },
     ])
     setCommentText("")
   }
 
-  const copyProductLink = async () => {
+  const toggleCampaignMembership = () => {
+    const willJoin = !joined
+    setJoined(willJoin)
+    setActionStatus(
+      willJoin
+        ? `You joined the ${product.title} campaign.`
+        : `You left the ${product.title} campaign.`,
+    )
+    if (willJoin) {
+      setActiveTab("discussion")
+    } else if (activeTab === "discussion") {
+      setActiveTab("reviews")
+    }
+    setMenuOpen(false)
+  }
+
+  const shareProduct = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href)
-      setCopyStatus("Product link copied.")
-    } catch {
-      setCopyStatus("Could not copy the product link.")
+      if (navigator.share) {
+        await navigator.share({
+          title: product.title,
+          text: `Check out ${product.title}`,
+          url: window.location.href,
+        })
+      } else {
+        await navigator.clipboard.writeText(window.location.href)
+        setActionStatus("Product link copied.")
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        setActionStatus("Could not share this product.")
+      }
     }
     setMenuOpen(false)
   }
@@ -81,68 +75,58 @@ const ProductDetails = ({ product }) => {
     <section className="min-h-screen px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <Link
-            to="/auth/store"
-            className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-zinc-300 transition hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-            Back to store
-          </Link>
+          <Link to="/auth/store" className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-zinc-300 transition hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"><ArrowLeft size={18} aria-hidden="true" /> Back to store</Link>
 
         </div>
 
-        {copyStatus && (
-          <p role="status" className="mb-4 text-right text-sm text-zinc-400">
-            {copyStatus}
-          </p>
-        )}
+
 
         <div className="grid gap-8 md:grid-cols-2 md:items-start md:gap-8">
-          <div className="product-media-frame relative mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl bg-black md:sticky md:top-6 md:mx-0 md:h-[calc(100vh-3rem)] md:max-w-none">
+          <div className="product-media-frame relative mx-auto w-full max-w-[420px] max-h-[220px] overflow-hidden rounded-2xl bg-black md:sticky md:top-6 md:mx-0 md:h-[calc(100vh-3rem)] md:max-w-none">
             <img
               src={product.image}
               alt={product.title}
-              className="size-full object-contain"
+              className="size-full object-cover"
             />
-            <div className="absolute right-3 top-3 z-10">
-              <button
-                type="button"
-                aria-label="More product actions"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((open) => !open)}
-                className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/70 text-white shadow-lg backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <MoreHorizontal size={20} aria-hidden="true" />
-              </button>
-              {menuOpen && (
-                <div
+
+            <div className="absolute right-3 top-5 z-10 ">
+                       <div
                   role="menu"
                   aria-label="Product actions"
-                  className="absolute right-0 top-full z-20 mt-2 w-52 rounded-xl border border-white/15 bg-black/90 p-1 text-white shadow-xl backdrop-blur-sm"
+                  className="absolute right-4 top-full z-20 mt-2 flex gap-2 "
                 >
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => {
-                      setSaved((isSaved) => !isSaved)
-                      setMenuOpen(false)
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-white/10"
+                    onClick={shareProduct}
+                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff] shadow-xl backdrop-blur-sm "
                   >
-                    <Bookmark size={16} aria-hidden="true" />
-                    {saved ? "Remove from saved" : "Save product"}
+                    <Share2 size={16} aria-hidden="true" />
                   </button>
+
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={copyProductLink}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-white/10"
+                    onClick={() => {
+                      toggleCampaignMembership()
+                    }}
+                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff]  shadow-xl backdrop-blur-sm"
                   >
-                    <Copy size={16} aria-hidden="true" />
-                    Copy product link
+                    {joined ? (<UserMinus size={16} aria-hidden="true" />) : (<UserPlus size={16} aria-hidden="true" />)}
                   </button>
+                  <a
+                    role="menuitem"
+                    href={product.image}
+                    download={`${product.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    onClick={() => {
+                      setActionStatus(`${product.title} download started.`)
+                      setMenuOpen(false)
+                    }}
+                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff]   shadow-xl backdrop-blur-sm "
+                  >
+                    <Download size={16} aria-hidden="true" />
+                  </a>
                 </div>
-              )}
             </div>
           </div>
 
@@ -158,15 +142,14 @@ const ProductDetails = ({ product }) => {
                 ${product.price.toFixed(2)}
               </p>
 
-              {saved && (
-                <p className="mt-4 inline-flex items-center gap-2 text-sm text-emerald-400">
-                  <Check size={16} aria-hidden="true" />
-                  Saved to your products
+              {joined && (
+                <p className="mt-4 grid place-items-center w-[60px] h-[25px]  text-sm bg-[#844d00]  text-[#fff]">
+                  joined
                 </p>
               )}
             </section>
 
-            <div role="tablist" aria-label="Product information" className="mt-8 flex gap-7 border-b border-zinc-300">
+            <div role="tablist" aria-label="Product information" className="mt-8 flex gap-7 border-b border-[#d2d1d1]">
               {productTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -174,9 +157,11 @@ const ProductDetails = ({ product }) => {
                   type="button"
                   role="tab"
                   aria-selected={activeTab === tab.id}
+                  aria-disabled={tab.id === "discussion" && !joined}
+                  aria-label={tab.id === "discussion" && !joined ? "Discussion (join the campaign to unlock)" : undefined}
                   aria-controls={`${tab.id}-panel`}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`-mb-px border-b-2 px-0.5 pb-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500 ${
+                  className={`-mb-px border-b-2 px-0.5 pb-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 ${
                     activeTab === tab.id
                       ? "border-zinc-100 text-zinc-100"
                       : "border-transparent text-zinc-400 hover:text-zinc-100"
@@ -210,12 +195,7 @@ const ProductDetails = ({ product }) => {
 
             {activeTab === "reviews" && (
               <section id="reviews-panel" role="tabpanel" aria-labelledby="reviews-tab" tabIndex={0} className="pt-6">
-                <div className="mb-5">
-                  <h2 className="text-lg font-semibold text-zinc-100">Review List</h2>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Showing 1-{reviewItems.length} of {reviewItems.length} results
-                  </p>
-                </div>
+                  <h2 className="text-lg font-semibold text-zinc-100 mb-5">Review List</h2>
 
                 <div className="divide-y divide-zinc-200">
                   {reviewItems.map((review) => (
@@ -232,33 +212,11 @@ const ProductDetails = ({ product }) => {
                             <p className="text-sm font-semibold text-zinc-100">{review.name}</p>
                             <span className="text-xs text-zinc-400">{review.date}</span>
                           </div>
-                          <div className="mt-1 flex gap-0.5" role="img" aria-label={`${review.rating} out of 5 stars`}>
-                            {Array.from({ length: 5 }, (_, index) => (
-                              <Star
-                                key={index}
-                                size={13}
-                                aria-hidden="true"
-                                className={index < review.rating ? "fill-amber-400 text-amber-400" : "text-zinc-300"}
-                              />
-                            ))}
-                          </div>
+
                           <p className="mt-2 text-sm leading-6 text-zinc-300">{review.text}</p>
                           <div className="mt-3 flex items-center gap-4 text-xs text-zinc-500">
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab("discussion")}
-                              className="transition hover:text-zinc-100"
-                            >
-                              Reply
-                            </button>
-                            <span className="inline-flex items-center gap-1">
-                              <ThumbsUp size={13} aria-hidden="true" />
-                              {review.likes}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <ThumbsDown size={13} aria-hidden="true" />
-                              {review.dislikes}
-                            </span>
+                            <button type="button" onClick={() => setActiveTab("discussion")}> Reply </button>
+
                           </div>
                         </div>
                       </div>
@@ -268,44 +226,91 @@ const ProductDetails = ({ product }) => {
               </section>
             )}
 
-            {activeTab === "discussion" && (
+            {activeTab === "discussion" && !joined && (
+              <section id="discussion-panel" role="tabpanel" aria-labelledby="discussion-tab" tabIndex={0} className="mt-6  p-4">
+                <h2 className="font-semibold text-zinc-100">Join the campaign to join the discussion</h2>
+                <p className="mt-1 text-sm leading-6 text-zinc-400">
+                  Campaign members can take part in the product discussion.
+                </p>
+                <button
+                  type="button"
+                  onClick={toggleCampaignMembership}
+                  className="mt-4 inline-flex h-10 items-center justify-center gap-2 bg-[#000] dark:bg-[#fff] text-[#fff] dark:text-[#000] px-4 text-sm font-medium"
+                >
+                  <HandshakeIcon size={16} aria-hidden="true" />
+                  Join campaign
+                </button>
+              </section>
+            )}
+
+            {activeTab === "discussion" && joined && (
               <section id="discussion-panel" role="tabpanel" aria-labelledby="discussion-tab" tabIndex={0} className="pt-6">
-                <div className="mb-5 flex items-baseline gap-2">
-                  <h2 className="text-lg font-semibold text-zinc-100">Discussion</h2>
-                  <span className="text-sm text-zinc-500">{comments.length}</span>
-                </div>
+                <div className="overflow-hidden ">
+                  <header className="flex items-center justify-between  px-4 py-4">
+                    <div>
+                      <h2 className="text-sm font-semibold text-zinc-100">Campaign chat</h2>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                        <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                        {comments.length + 8} members active
+                      </p>
+                    </div>
+                  </header>
 
-                <form onSubmit={submitComment} className="flex flex-col gap-3">
-                  <label htmlFor="product-comment" className="sr-only">
-                    Write a comment
-                  </label>
-                  <textarea
-                    id="product-comment"
-                    value={commentText}
-                    onChange={(event) => setCommentText(event.target.value)}
-                    placeholder="Add a comment..."
-                    rows={3}
-                    className="min-h-24 w-full resize-y rounded-xl border border-zinc-300 bg-zinc-950 px-4 py-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-zinc-600"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!commentText.trim()}
-                    className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Send size={16} aria-hidden="true" />
-                    Post comment
-                  </button>
-                </form>
+                  <div aria-live="polite" className="max-h-[360px] space-y-5 overflow-y-auto px-4 py-5">
+                    {comments.map((comment) => (
+                      <article key={comment.id} className={`flex gap-3 ${comment.isMine ? "flex-row-reverse" : ""}`}>
+                        <div
+                          aria-hidden="true"
+                          className={`grid size-8 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${comment.avatarClass}`}
+                        >
+                          {comment.initials}
+                        </div>
+                        <div className={`max-w-[78%] ${comment.isMine ? "items-end text-right" : ""}`}>
+                          <div className={`mb-1.5 flex items-baseline gap-2 ${comment.isMine ? "justify-end" : ""}`}>
+                            <p className="text-xs font-semibold text-zinc-200">{comment.author}</p>
+                            <time className="text-[10px] text-zinc-500">{comment.time}</time>
+                          </div>
+                          <p className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-left text-sm leading-6 ${
+                            comment.isMine
+                              ? "rounded-br-md bg-zinc-100 text-zinc-900"
+                              : "rounded-bl-md border border-zinc-800 bg-zinc-900 text-zinc-200"
+                          }`}>
+                            {comment.text}
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
 
-                <div className="mt-6 space-y-4">
-                  {comments.length > 0 ? comments.map((comment) => (
-                    <article key={comment.id} className="border-b border-zinc-200 py-4">
-                      <p className="text-sm font-semibold text-zinc-100">You</p>
-                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{comment.text}</p>
-                    </article>
-                  )) : (
-                    <p className="py-2 text-sm text-zinc-500">No comments yet. Start the conversation.</p>
-                  )}
+                  <form onSubmit={submitComment} className="border-t border-zinc-800 p-3">
+                    <div className="flex items-end gap-2 rounded-xl  bg-zinc-900 px-3 py-2 focus-within:border-zinc-500">
+                      <textarea
+                        id="product-comment"
+                        value={commentText}
+                        onChange={(event) => setCommentText(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault()
+                            if (commentText.trim()) {
+                              event.currentTarget.form?.requestSubmit()
+                            }
+                          }
+                        }}
+                        placeholder="Write a message..."
+                        aria-label="Chat message"
+                        rows="1"
+                        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!commentText.trim()}
+                        aria-label="Send message"
+                        className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-900 transition  disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <Send size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </section>
             )}
