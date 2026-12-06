@@ -49,17 +49,25 @@ const LiveTrade = () => {
    ref={carouselRef}
    className="live-trade-container flex flex-nowrap items-center mt-10 ml-4 mr-4 mx-auto gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory"
  >
-    {liveTrades.map(({ id, host, viewers, image }) => (
+    {liveTrades.map(({ id, host, viewers, video }) => (
       <Link
         key={id}
         to={`/auth/live/${id}`}
         aria-label={`Watch ${host}'s live trade`}
+        onMouseEnter={(event) => event.currentTarget.querySelector('video')?.play()}
+        onMouseLeave={(event) => {
+          const video = event.currentTarget.querySelector('video')
+          video?.pause()
+          if (video) video.currentTime = 0
+        }}
         className="relative flex h-80 w-56 shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[10px] bg-zinc-900 p-4 text-white hover:border hover:border-[#acca00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#acca00]"
       >
-        <img
-          src={image}
-          alt=""
+        <video
+          src={video}
           aria-hidden="true"
+          muted
+          loop
+          playsInline
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-black/25" aria-hidden="true" />

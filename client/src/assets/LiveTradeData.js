@@ -1,5 +1,9 @@
 import { productItems } from './ProductDummyData'
-import { storeData } from './StoreDummyData'
+import clothesVideo from './Lives/Clothes.mp4'
+import gameVideo from './Lives/Game.mp4'
+import studioVideo from './Lives/Studio.mp4'
+
+const liveVideos = [clothesVideo, gameVideo, studioVideo]
 
 const productIdsByLive = [
   [1, 2],
@@ -30,7 +34,7 @@ export const liveTrades = liveTradeHosts.map((trade, index) => {
   return {
     id: index + 1,
     ...trade,
-    image: storeData[index % storeData.length].img,
+    video: liveVideos[index % liveVideos.length],
     productIds,
     featuredProductId: products[0]?.id,
   }

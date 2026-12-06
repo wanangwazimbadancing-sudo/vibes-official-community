@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, Maximize, MessageCircle, Minus, Minimize, Package, Plus, Send } from 'lucide-react'
+import { ArrowLeft, Eye, Maximize, MessageCircle, Minus, Minimize, Package, Plus, Send, X } from 'lucide-react'
 import { productItems } from '../../assets/ProductDummyData'
 import { liveTrades } from '../../assets/LiveTradeData'
 
@@ -31,6 +31,7 @@ const LiveTradeView = () => {
   const [featuredProductSelection, setFeaturedProductSelection] = useState(null)
   const [priceOverrides, setPriceOverrides] = useState({})
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [isChatOpen, setIsChatOpen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState('')
   const videoFrameRef = useRef(null)
   const chatMessagesRef = useRef(null)
@@ -111,51 +112,31 @@ const LiveTradeView = () => {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 px-3 py-4 text-zinc-100 sm:px-6 sm:py-6">
+    <main className="min-h-screen bg-zinc-950 p-0 text-zinc-100">
       <div className="mx-auto max-w-[1600px]">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <Link to="/auth" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 transition hover:text-zinc-100">
-              <ArrowLeft size={16} aria-hidden="true" />
-              All live trades
-            </Link>
-          </div>
-          <div className="flex items-center gap-3 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm">
-            <span className="flex items-center gap-2 font-semibold text-rose-400">
-              <span className="size-2 rounded-full bg-rose-500" aria-hidden="true" />
-              LIVE
-            </span>
-            <span className="h-4 border-l border-zinc-700" aria-hidden="true" />
-            <span className="flex items-center gap-1.5 text-zinc-300">
-              <Eye size={16} aria-hidden="true" />
-              {liveTrade.viewers.toLocaleString()}
-            </span>
-          </div>
-        </header>
-
         <div
           ref={videoFrameRef}
-          className={`grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start ${
-            isFullscreen
-              ? 'h-screen w-screen grid-rows-[minmax(0,1fr)_minmax(180px,40vh)] gap-2 overflow-hidden bg-black p-2 sm:p-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1'
-              : ''
-          }`}
+          className={isFullscreen
+            ? 'fixed inset-0 z-50 grid h-screen w-screen grid-cols-1 grid-rows-1 gap-0 overflow-hidden bg-black p-0'
+            : 'relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'}
         >
         <section
           aria-label="Live video preview"
           className={`relative overflow-hidden bg-zinc-900 ${
             isFullscreen
-              ? 'h-full min-h-0 w-full max-h-none aspect-auto'
-              : '-mx-3 aspect-[9/16] max-h-[calc(100dvh-120px)] w-[calc(100%+1.5rem)] sm:-mx-6 sm:w-[calc(100%+3rem)] lg:mx-0 lg:aspect-video lg:max-h-[min(70vh,760px)] lg:w-full lg:rounded-xl'
+              ? 'absolute inset-0 h-full min-h-0 w-full max-h-none aspect-auto'
+              : 'aspect-[9/16] max-h-[calc(100dvh-120px)] w-full lg:aspect-video lg:max-h-[min(70vh,760px)] lg:rounded-xl'
           }`}
         >
-          <img
-            src={liveTrade.image}
-            alt=""
+          <video
+            src={liveTrade.video}
             aria-hidden="true"
-            className="absolute inset-0 size-full object-cover opacity-65"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 size-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75" aria-hidden="true" />
 
           <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-3">
@@ -171,6 +152,18 @@ const LiveTradeView = () => {
               <span className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold tracking-wide text-white">
                 LIVE
               </span>
+              <button
+                type="button"
+                onClick={() => setIsChatOpen((open) => !open)}
+                aria-label={isChatOpen ? 'Hide live chat' : 'Show live chat'}
+                aria-expanded={isChatOpen}
+                aria-controls="live-chat-panel"
+                className={`grid size-9 place-items-center rounded-lg border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  isFullscreen ? '' : 'lg:hidden'
+                }`}
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={toggleFullscreen}
@@ -278,11 +271,16 @@ const LiveTradeView = () => {
         </section>
 
         <section
+            id="live-chat-panel"
             aria-labelledby="live-chat-heading"
-            className={`flex min-h-0 flex-col overflow-hidden border border-zinc-800 bg-zinc-900/90 ${
+            className={`min-h-0 flex-col overflow-hidden border border-zinc-800 bg-zinc-900/90 ${
               isFullscreen
-                ? 'h-full rounded-xl'
-                : 'h-[420px] rounded-xl lg:h-[min(70vh,760px)]'
+                ? isChatOpen
+                  ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl sm:inset-y-4 sm:left-auto sm:right-4 sm:h-auto sm:w-[360px]'
+                  : 'hidden'
+                : isChatOpen
+                  ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:static lg:inset-auto lg:z-auto lg:h-[min(70vh,760px)]'
+                  : 'hidden lg:flex lg:h-[min(70vh,760px)] lg:rounded-xl'
             }`}
           >
             <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-4">
@@ -293,9 +291,19 @@ const LiveTradeView = () => {
                 </h2>
                 <p className="mt-1 text-xs text-zinc-400">Chat with your viewers</p>
               </div>
-              <span className="text-sm text-zinc-400">
-                {liveTrade.viewers.toLocaleString()} watching
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-zinc-400">
+                  {liveTrade.viewers.toLocaleString()} watching
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsChatOpen(false)}
+                  aria-label="Close live chat"
+                  className="grid size-8 place-items-center rounded-md text-zinc-300 hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 lg:hidden"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
             </header>
 
             <div ref={chatMessagesRef} aria-live="polite" className="flex-1 space-y-4 overflow-y-auto p-4">
@@ -353,12 +361,20 @@ const LiveTradeView = () => {
                 key={trade.id}
                 to={`/auth/live/${trade.id}`}
                 aria-label={`Watch ${trade.host}'s live trade`}
+                onMouseEnter={(event) => event.currentTarget.querySelector('video')?.play()}
+                onMouseLeave={(event) => {
+                  const video = event.currentTarget.querySelector('video')
+                  video?.pause()
+                  if (video) video.currentTime = 0
+                }}
                 className="group relative h-56 w-40 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 transition hover:border-lime-400/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 sm:h-64 sm:w-48"
               >
-                <img
-                  src={trade.image}
-                  alt=""
+                <video
+                  src={trade.video}
                   aria-hidden="true"
+                  muted
+                  loop
+                  playsInline
                   className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/20" aria-hidden="true" />
