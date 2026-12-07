@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Eye, Maximize, MessageCircle, Minus, Minimize, Package, Plus, Send, X } from 'lucide-react'
-import { productItems } from '../../assets/ProductDummyData'
-import { liveTrades } from '../../assets/LiveTradeData'
+import { productItems} from '../../assets/ProductDummyData'
+import { liveTrades,initialMessages} from '../../assets/LiveTradeData'
 
-const initialMessages = [
-  { id: 1, author: 'lexfinds', text: 'Love this! 😍', color: 'bg-violet-500' },
-  { id: 2, author: 'mikecollects', text: 'Is it oversized?', color: 'bg-rose-500' },
-  { id: 3, author: 'sarahh.lee', text: 'Those details are beautiful!', color: 'bg-amber-500' },
-]
 
 const LiveTradeView = () => {
   const { liveId } = useParams()
@@ -139,16 +134,16 @@ const LiveTradeView = () => {
 
           <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <div className="grid size-10 place-items-center rounded-full bg-zinc-100 text-zinc-900">
+              <div className="grid size-10 place-items-center rounded-full bg-[#f1f1f1] text-[#000]">
                 <span className="text-sm font-bold">{liveTrade.host.slice(0, 1)}</span>
               </div>
               <div>
                 <p className="font-semibold text-white">{liveTrade.host}</p>
-                <p className="text-xs text-white/75">Live now</p>
+                <p className="text-xs text-white/75">{liveTrade.viewers.toLocaleString()} watching</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold tracking-wide text-white">
+              <span className="rounded-full bg-[#f00] px-3 py-1 text-xs font-semibold tracking-wide text-white">
                 LIVE
               </span>
               <button
@@ -177,11 +172,14 @@ const LiveTradeView = () => {
             </div>
           </div>
 
+          {/* ---------------- error handling fullscreen ---------------- */}
           {fullscreenError && (
             <p role="alert" className="absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
               {fullscreenError}
             </p>
           )}
+
+  {/*------------------ features section -------------- */}
 
           <section
             aria-labelledby="products-heading"
@@ -191,11 +189,11 @@ const LiveTradeView = () => {
               <div>
                 <h2 id="products-heading" className="flex items-center gap-2 text-sm font-semibold text-white sm:text-base">
                   <Package size={18} aria-hidden="true" />
-                  Products in this live
+                  Products in this live - {liveProducts.length} items
                 </h2>
                 <p className="mt-1 text-xs text-white/70">Feature a product and adjust its price.</p>
               </div>
-              <span className="shrink-0 text-xs text-white/70">{liveProducts.length} items</span>
+              <span className="shrink-0 text-xs text-white/70"></span>
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-1 sm:gap-3">
@@ -203,13 +201,17 @@ const LiveTradeView = () => {
                 const isFeatured = product.id === featuredProductId
                 const priceInCents = getPriceInCents(product)
 
+
+            //  featured product cards 
+
+
                 return (
                   <article
                     key={product.id}
                     className={`flex w-[min(82vw,320px)] shrink-0 items-center gap-2 rounded-xl border p-2.5 backdrop-blur-md sm:gap-3 sm:p-3 ${
                       isFeatured
-                        ? 'border-lime-400/70 bg-zinc-950/85'
-                        : 'border-white/15 bg-zinc-950/70'
+                        ? 'border-lime-400/70 '
+                        : 'border-white/15'
                     }`}
                   >
                     <img
@@ -227,24 +229,24 @@ const LiveTradeView = () => {
                             onClick={() => adjustPrice(product, -100)}
                             disabled={priceInCents === 0}
                             aria-label={`Decrease ${product.title} price by $1`}
-                            className="grid size-7 place-items-center rounded-md bg-zinc-800 text-zinc-100 transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="grid size-7 place-items-center rounded-md bg-zinc-800  transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <Minus size={14} aria-hidden="true" />
                           </button>
-                          <span aria-live="polite" className="min-w-[58px] text-center text-sm text-zinc-200">
+                          <span aria-live="polite" className="min-w-[58px] text-center text-sm text-[#f1f1f1]">
                             ${(priceInCents / 100).toFixed(2)}
                           </span>
                           <button
                             type="button"
                             onClick={() => adjustPrice(product, 100)}
                             aria-label={`Increase ${product.title} price by $1`}
-                            className="grid size-7 place-items-center rounded-md bg-zinc-800 text-zinc-100 transition-colors hover:bg-zinc-700"
+                            className="grid size-7 place-items-center rounded-md bg-zinc-800  transition-colors hover:bg-zinc-700"
                           >
                             <Plus size={14} aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
-                        <p className="mt-1 text-sm text-zinc-300">${(priceInCents / 100).toFixed(2)}</p>
+                        <p className="mt-1 text-sm text-[#f1f1f1]">${(priceInCents / 100).toFixed(2)}</p>
                       )}
                     </div>
                     <button
@@ -269,10 +271,12 @@ const LiveTradeView = () => {
           </section>
         </section>
 
+              {/* ------------------- comment section ---------- */}
+
         <section
             id="live-chat-panel"
             aria-labelledby="live-chat-heading"
-            className={`min-h-0 flex-col overflow-hidden border border-zinc-800 bg-zinc-900/90 ${
+            className={`min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#000]  ${
               isFullscreen
                 ? isChatOpen
                   ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl sm:inset-y-4 sm:left-auto sm:right-4 sm:h-auto sm:w-[360px]'
@@ -282,7 +286,9 @@ const LiveTradeView = () => {
                   : 'hidden lg:flex lg:h-[min(70vh,760px)] lg:rounded-xl'
             }`}
           >
-            <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-4">
+
+
+            <header className="flex items-center justify-between px-4 py-4">
               <div>
                 <h2 id="live-chat-heading" className="flex items-center gap-2 font-semibold">
                   <MessageCircle size={18} aria-hidden="true" />
@@ -298,7 +304,7 @@ const LiveTradeView = () => {
                   type="button"
                   onClick={() => setIsChatOpen(false)}
                   aria-label="Close live chat"
-                  className="grid size-8 place-items-center rounded-md text-zinc-300 hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 lg:hidden"
+                  className="grid size-8 place-items-center  text-zinc-300"
                 >
                   <X size={18} aria-hidden="true" />
                 </button>
@@ -322,8 +328,8 @@ const LiveTradeView = () => {
               ))}
             </div>
 
-            <form onSubmit={sendMessage} className="border-t border-zinc-800 p-3">
-              <div className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 focus-within:border-zinc-500">
+            <form onSubmit={sendMessage} className=" p-3">
+              <div className="flex items-center gap-2 rounded-full bg-zinc-800  px-3 py-2 focus-within:border-zinc-500">
                 <input
                   type="text"
                   value={messageText}
@@ -336,7 +342,7 @@ const LiveTradeView = () => {
                   type="submit"
                   disabled={!messageText.trim()}
                   aria-label="Send message"
-                  className="grid size-9 shrink-0 place-items-center rounded-lg bg-lime-400 text-zinc-950 transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000] text-[#fff]  disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Send size={16} aria-hidden="true" />
                 </button>

@@ -39,3 +39,9 @@ export const liveTrades = liveTradeHosts.map((trade, index) => {
     featuredProductId: products[0]?.id,
   }
 })
+
+export const initialMessages = [
+  { id: 1, author: 'lexfinds', text: 'Love this! 😍', color: 'bg-violet-800' },
+  { id: 2, author: 'mikecollects', text: 'Is it oversized?', color: 'bg-rose-500' },
+  { id: 3, author: 'sarahh.lee', text: 'Those details are beautiful!', color: 'bg-amber-500' },
+]
