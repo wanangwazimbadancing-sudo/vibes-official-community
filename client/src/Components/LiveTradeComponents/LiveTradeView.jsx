@@ -112,7 +112,7 @@ const LiveTradeView = () => {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-0 text-zinc-100">
+    <main className="min-h-screen bg-zinc-950 p-4 text-zinc-100">
       <div className="mx-auto max-w-[1600px]">
         <div
           ref={videoFrameRef}
@@ -132,7 +132,6 @@ const LiveTradeView = () => {
             src={liveTrade.video}
             aria-hidden="true"
             autoPlay
-            muted
             loop
             playsInline
             className="absolute inset-0 size-full object-cover"
@@ -378,9 +377,7 @@ const LiveTradeView = () => {
                   className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/20" aria-hidden="true" />
-                <span className="absolute left-3 top-3 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white">
-                  LIVE
-                </span>
+
                 <div className="absolute inset-x-0 bottom-0 p-3 text-white">
                   <p className="truncate text-sm font-semibold">{trade.host}</p>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-white/75">
