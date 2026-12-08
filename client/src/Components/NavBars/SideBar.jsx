@@ -1,10 +1,10 @@
 import { Link, useLocation } from "react-router-dom"
-import {Plus} from "lucide-react"
+import {Plus, Search} from "lucide-react"
 import {navigationItems} from "../../assets/NavDummyData"
 import Following from "../Pagecomponents/Following"
 
 
-const SideBar = () => {
+const SideBar = ({ onOpenSearch, isSearchOpen }) => {
 
   const location = useLocation();
 
@@ -21,6 +21,20 @@ const SideBar = () => {
       </div>
 
       <nav className="mt-8 flex flex-1 flex-col gap-2" aria-label="App navigation">
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Search Vibes"
+          aria-haspopup="dialog"
+          aria-expanded={isSearchOpen}
+          className="group relative flex h-10 items-center justify-center rounded-sm transition-colors hover:bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"
+        >
+          <Search size={22} strokeWidth={2} aria-hidden="true" />
+          <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#000] px-3 py-2 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
+            Search
+          </span>
+        </button>
+
         {navigationItems.map(({ label, icon: Icon, to }) => {
           const active = location.pathname === to
 

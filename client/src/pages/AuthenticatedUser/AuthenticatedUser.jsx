@@ -1,23 +1,31 @@
+import { useCallback, useState } from "react"
 import { Outlet, useLocation } from "react-router-dom"
 import SideBar from "../.././Components/NavBars/SideBar"
 import MobileNav from "../.././Components/NavBars/MobileNav"
 import AuthNavTop from "../.././Components/NavBars/AuthNavTop"
+import SearchPage from "../../Components/ProductComponents/SearchPage"
 
 const AuthenticatedUser = () => {
   const { pathname } = useLocation()
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const showTopNav = pathname === "/auth" || pathname === "/auth/"
+  const openSearch = useCallback(() => setIsSearchOpen(true), [])
+  const closeSearch = useCallback(() => setIsSearchOpen(false), [])
 
   return (
     <div className="flex min-h-screen w-full">
       <div className="hidden shrink-0 md:block">
-        <SideBar />
+        <SideBar onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
       </div>
       <main className="relative z-10 min-w-0 flex-1 pb-[82px] md:pb-0">
         
-        {showTopNav && <AuthNavTop />}
+        {showTopNav && (
+          <AuthNavTop onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
+        )}
         <Outlet />
       </main>
-      <MobileNav />
+      <MobileNav onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
+      <SearchPage isOpen={isSearchOpen} onClose={closeSearch} />
       
     </div>
   )

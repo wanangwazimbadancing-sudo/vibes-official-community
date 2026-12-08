@@ -1,20 +1,18 @@
-import { ShoppingBag, Radio,  UserCircle,ScissorsLineDashedIcon,Home, Store } from "lucide-react"
+import { ShoppingBag, Radio,  UserCircle,Home } from "lucide-react"
 
 
 
 export const navigationItems = [
   { label: "Home", icon: Home, to: "/auth" },
-  { label: "videoclip", icon: ScissorsLineDashedIcon, to: "/auth/clipping" },
   { label: "Stream", icon: Radio, to: "/auth/stream" },
-  { label: "Stores", icon: Store, to: "/auth/store" },
+  { label: "Stores", icon: ShoppingBag, to: "/auth/store" },
 ]
 
 
 
 export const mobileNavigationItems = [
   { label: "Home", icon: Home, to: "/auth" },
-  { label: "Store", icon: Store, to: "/auth/store" },
-  { label: "videoclip", icon: ScissorsLineDashedIcon, to: "/auth/clipping" },
+  { label: "Store", icon: ShoppingBag, to: "/auth/store" },
   { label: "Stream", icon: Radio, to: "/auth/stream" },
   { label: "Profile", icon: UserCircle, to: "/auth/profile" },
 ]

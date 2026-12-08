@@ -6,7 +6,6 @@
    }
 
 .logo {
- font-family: "Playwrite FR Trad", cursive;
   font-weight: 600;
   font-style: normal;
   font-size: large;
@@ -17,7 +16,17 @@
   max-height: 60svh;
 }
 
+::-webkit-scrollbar{
+   width: 5px;
+  
+}
 
+::-webkit-scrollbar-thumb{
+  
+  background-color: #adadada0;
+  border-radius: 20px;
+  margin: 2px;
+}
 
 @media (min-width: 768px) {
   .product-media-frame {

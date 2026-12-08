@@ -1,17 +1,16 @@
-import { Search, ShoppingBag, ShoppingBasket, ShoppingCart, User} from 'lucide-react'
-import { Link } from 'react-router-dom'
-const AuthNavTop = () => {
+import {Plus,  ShoppingBag,User} from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+
+const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
+  const location = useLocation()
+
   return (
-                  <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-black text-zinc-100   p-4 items-center flex justify-between">
+                  <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-black text-zinc-100 border-b border-[#f1f1f1] dark:border-[#333]  p-4 items-center flex justify-between">
 
 
-                <span className="md:flex lg:hidden w-[40vw] max-w-[430px]   h-10 gap-4 text-zinc-400 items-end justify-start">
-                  <ShoppingBasket strokeWidth='1.3' size={20}/>
-                </span>
-                
                 
                 {/*------------------ logo ----------------- */}
-                <Link to='/auth' className='logo' >Home</Link>
+                <Link to='/auth'  >Home</Link>
                 
                 
                 {/* -------------------- right items ----------------- */}
@@ -21,16 +20,18 @@ const AuthNavTop = () => {
 
 
 
-                     <div className=" hidden lg:flex bg-zinc-800/60 items-center text-sm  h-9  px-2  rounded-sm">
-            
-                     <input className="p-2  w-[300px] h-full outline-none  bg-transparent" type="text" placeholder="Search" />
-            
-                     <Search size={18} strokeWidth={1.5} className='text-zinc-600' />
-            
-                     </div>
 
 
-                     <Search strokeWidth='1.3' size={20}  className='flex lg:hidden text-zinc-200'/>
+                     <button
+                       type="button"
+                       onClick={onOpenSearch}
+                       aria-label="Search Vibes"
+                       aria-haspopup="dialog"
+                       aria-expanded={isSearchOpen}
+                       className="grid size-9 place-items-center text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-400 lg:hidden"
+                     >
+                       <Plus strokeWidth="1.3" size={20} aria-hidden="true" />
+                     </button>
 
                     <ShoppingBag className='hidden lg:flex' strokeWidth='1.3' size={20}/>
 

@@ -1,10 +1,8 @@
-import { useMemo, useState } from "react";
 import {
   CircleAlert,
   Clock3,
   DollarSign,
   MoreHorizontal,
-  Search,
   Users,
 } from "lucide-react";
 
@@ -32,13 +30,6 @@ const ACTIVE_USER_DATA = [
 ];
 
 const AdminPage = () => {
-  const [query, setQuery] = useState("");
-
-  const filteredUsers = useMemo(() => {
-    const value = query.trim().toLowerCase();
-    return USERS.filter((user) => `${user.name} ${user.email} ${user.plan} ${user.status}`.toLowerCase().includes(value));
-  }, [query]);
-
   return (
     <main className="min-h-full bg-[#fff] px-5 py-6 text-[#25282b] sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1240px]">
@@ -51,7 +42,6 @@ const AdminPage = () => {
 
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div><h1 className="text-3xl font-bold tracking-tight">Users</h1><p className="mt-1 text-xs text-slate-500">Monitor engagement, account health, subscriptions, and net revenue across your user base.</p></div>
-          <label className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-400"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search users</span><input className="w-36 bg-transparent outline-none placeholder:text-slate-400" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search users" /></label>
         </div>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -79,9 +69,9 @@ const AdminPage = () => {
         </section>
 
         <section className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div><p className="text-[9px] font-semibold tracking-wider text-slate-400">USER DIRECTORY</p><p className="mt-0.5 text-xs text-slate-500">{filteredUsers.length} users shown</p></div><button type="button" className="text-slate-400" aria-label="More user directory options"><MoreHorizontal className="h-4 w-4" /></button></div>
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div><p className="text-[9px] font-semibold tracking-wider text-slate-400">USER DIRECTORY</p><p className="mt-0.5 text-xs text-slate-500">{USERS.length} users shown</p></div><button type="button" className="text-slate-400" aria-label="More user directory options"><MoreHorizontal className="h-4 w-4" /></button></div>
           <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-[10px]"><thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-400"><tr><th className="px-4 py-2.5 font-semibold">User</th><th className="px-3 py-2.5 font-semibold">Plan</th><th className="px-3 py-2.5 font-semibold">Time spent</th><th className="px-3 py-2.5 font-semibold">Last active</th><th className="px-4 py-2.5 font-semibold">Status</th></tr></thead>
-            <tbody>{filteredUsers.map((user) => <tr key={user.email} className="border-t border-slate-100 hover:bg-slate-50"><td className="px-4 py-3"><strong className="block font-semibold text-slate-800">{user.name}</strong><span className="text-[9px] text-slate-400">{user.email}</span></td><td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.plan === "Premium" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{user.plan}</span></td><td className="px-3 py-3 font-semibold text-slate-700">{user.time}</td><td className="px-3 py-3 text-slate-500">{user.lastActive}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{user.status}</span></td></tr>)}</tbody>
+            <tbody>{USERS.map((user) => <tr key={user.email} className="border-t border-slate-100 hover:bg-slate-50"><td className="px-4 py-3"><strong className="block font-semibold text-slate-800">{user.name}</strong><span className="text-[9px] text-slate-400">{user.email}</span></td><td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.plan === "Premium" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{user.plan}</span></td><td className="px-3 py-3 font-semibold text-slate-700">{user.time}</td><td className="px-3 py-3 text-slate-500">{user.lastActive}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{user.status}</span></td></tr>)}</tbody>
           </table></div>
         </section>
       </div>
