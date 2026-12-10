@@ -1,58 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
-import { ArrowLeft, Eye, Maximize, MessageCircle, Minus, Minimize, Package, Pause, Play, Plus, Send, Volume2, VolumeX, X } from 'lucide-react'
-import { productItems} from '../../assets/ProductDummyData'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, Eye, Heart, Maximize, MessageCircle, Minimize, Pause, Play,SendHorizonal, Smile, Volume2, VolumeX, X } from 'lucide-react'
 import { liveTrades,initialMessages} from '../../assets/LiveTradeData'
 
 
 const LiveTradeView = () => {
   const { liveId } = useParams()
-  const { state } = useLocation()
   const liveTrade = liveTrades.find((trade) => String(trade.id) === liveId)
-  const isHost = state?.isHost === true
-  const liveProducts = liveTrade
-    ? productItems.filter((product) => liveTrade.productIds.includes(product.id))
-    : []
   const relatedLiveTrades = liveTrade
     ? liveTrades
       .filter((trade) => trade.id !== liveTrade.id)
-      .sort((first, second) => {
-        const firstSharedProducts = first.productIds.filter((id) => liveTrade.productIds.includes(id)).length
-        const secondSharedProducts = second.productIds.filter((id) => liveTrade.productIds.includes(id)).length
-        return secondSharedProducts - firstSharedProducts
-      })
       .slice(0, 6)
     : []
   const [messages, setMessages] = useState(initialMessages)
   const [messageText, setMessageText] = useState('')
-  const [featuredProductSelection, setFeaturedProductSelection] = useState(null)
-  const [priceOverrides, setPriceOverrides] = useState({})
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState('')
   const [playbackError, setPlaybackError] = useState('')
   const [isMuted, setIsMuted] = useState(true)
   const [isVideoPlaying, setIsVideoPlaying] = useState(true)
+  const [isPlaybackControlVisible, setIsPlaybackControlVisible] = useState(true)
   const videoFrameRef = useRef(null)
   const liveVideoRef = useRef(null)
   const chatMessagesRef = useRef(null)
-  const featuredProductId = featuredProductSelection && featuredProductSelection.liveId === liveTrade?.id
-    ? featuredProductSelection.productId
-    : liveTrade?.featuredProductId
-  const displayedProducts = isHost
-    ? liveProducts
-    : liveProducts.filter((product) => product.id === featuredProductId)
-  const getPriceInCents = (product) => (
-    priceOverrides[`${liveTrade.id}:${product.id}`] ?? Math.round(product.price * 100)
-  )
-
-  const adjustPrice = (product, adjustment) => {
-    const priceKey = `${liveTrade.id}:${product.id}`
-    setPriceOverrides((currentPrices) => ({
-      ...currentPrices,
-      [priceKey]: Math.max(0, (currentPrices[priceKey] ?? Math.round(product.price * 100)) + adjustment),
-    }))
-  }
+  const playbackControlTimeoutRef = useRef(null)
 
   useEffect(() => {
     const syncFullscreenState = () => {
@@ -73,6 +45,21 @@ const LiveTradeView = () => {
     }
   }, [messages])
 
+  useEffect(() => () => {
+    if (playbackControlTimeoutRef.current) {
+      clearTimeout(playbackControlTimeoutRef.current)
+    }
+  }, [])
+
+  const revealPlaybackControl = () => {
+    setIsPlaybackControlVisible(true)
+    clearTimeout(playbackControlTimeoutRef.current)
+    playbackControlTimeoutRef.current = setTimeout(() => {
+      setIsPlaybackControlVisible(false)
+      playbackControlTimeoutRef.current = null
+    }, 5000)
+  }
+
   const toggleFullscreen = async () => {
     setFullscreenError('')
 
@@ -91,6 +78,7 @@ const LiveTradeView = () => {
     const video = liveVideoRef.current
     if (!video) return
 
+    revealPlaybackControl()
     setPlaybackError('')
     if (video.paused) {
       try {
@@ -142,6 +130,8 @@ const LiveTradeView = () => {
         >
         <section
           aria-label="Live video preview"
+          onPointerMove={revealPlaybackControl}
+          onPointerDown={revealPlaybackControl}
           className={`relative overflow-hidden bg-zinc-900 ${
             isFullscreen
               ? 'absolute inset-0 h-full min-h-0 w-full max-h-none aspect-auto'
@@ -171,57 +161,63 @@ const LiveTradeView = () => {
                 <p className="text-xs text-white/75">{liveTrade.viewers.toLocaleString()} watching</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center">
               <span className="rounded-full bg-[#f00] px-3 py-1 text-xs font-semibold tracking-wide text-white">
                 LIVE
               </span>
-              <button
-                type="button"
-                onClick={() => setIsMuted((muted) => !muted)}
-                aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                aria-pressed={!isMuted}
-                title={isMuted ? 'Unmute video' : 'Mute video'}
-                className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {isMuted
-                  ? <VolumeX size={18} aria-hidden="true" />
-                  : <Volume2 size={18} aria-hidden="true" />}
-              </button>
-              <button
-                type="button"
-                onClick={toggleVideoPlayback}
-                aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
-                title={isVideoPlaying ? 'Pause video' : 'Play video'}
-                className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {isVideoPlaying
-                  ? <Pause size={18} aria-hidden="true" />
-                  : <Play size={18} aria-hidden="true" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsChatOpen((open) => !open)}
-                aria-label={isChatOpen ? 'Hide live chat' : 'Show live chat'}
-                aria-expanded={isChatOpen}
-                aria-controls="live-chat-panel"
-                className={`grid size-9 place-items-center rounded-lg border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                  isFullscreen ? '' : 'lg:hidden'
-                }`}
-              >
-                <MessageCircle size={18} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
-                title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-                className="grid size-9 place-items-center rounded-lg border border-white/15 bg-black/50 text-white backdrop-blur transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {isFullscreen
-                  ? <Minimize size={18} aria-hidden="true" />
-                  : <Maximize size={18} aria-hidden="true" />}
-              </button>
             </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleVideoPlayback}
+            aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
+            title={isVideoPlaying ? 'Pause video' : 'Play video'}
+            aria-hidden={!isPlaybackControlVisible}
+            tabIndex={isPlaybackControlVisible ? 0 : -1}
+            className={`absolute left-1/2 top-1/2 z-20 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/45 text-white transition-opacity duration-300 ${
+              isPlaybackControlVisible ? 'visible opacity-100' : 'invisible pointer-events-none opacity-0'
+            }`}
+          >
+            {isVideoPlaying
+              ? <Pause size={24} fill="#ffffffbc" stroke='none' aria-hidden="true" />
+              : <Play size={24} fill="#ffffffbc" stroke='none' aria-hidden="true" />}
+          </button>
+
+          <div className="absolute right-3 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-3 sm:right-4">
+            <button
+              type="button"
+              onClick={() => setIsMuted((muted) => !muted)}
+              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+              aria-pressed={!isMuted}
+              title={isMuted ? 'Unmute video' : 'Mute video'}
+              className="grid size-11 place-items-center "
+            >
+              {isMuted
+                ? <VolumeX size={24} fill="#fff" stroke='#fff' className="shadow-lg" aria-hidden="true" />
+                : <Volume2 size={24} fill="#fff" stroke='#fff' className="shadow-lg" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsChatOpen((open) => !open)}
+              aria-label={isChatOpen ? 'Hide live chat' : 'Show live chat'}
+              aria-expanded={isChatOpen}
+              aria-controls="live-chat-panel"
+              className="grid size-11 place-items-center  text-white  "
+            >
+              <MessageCircle fill="#fff" className="shadow-lg" size={24} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
+              title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              className="grid size-11 place-items-center text-white  "
+            >
+              {isFullscreen
+                ? <Minimize className="shadow-lg" size={24} strokeWidth="2" aria-hidden="true" />
+                : <Maximize className="shadow-lg" size={24} strokeWidth='2' aria-hidden="true" />}
+            </button>
           </div>
 
           {/* ---------------- error handling fullscreen ---------------- */}
@@ -231,107 +227,6 @@ const LiveTradeView = () => {
             </p>
           )}
 
-  {/*------------------ features section -------------- */}
-
-          <section
-            aria-labelledby="products-heading"
-            className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/95 via-black/85 to-transparent px-3 pb-3 pt-10 sm:px-5 sm:pb-5 sm:pt-12"
-          >
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <div>
-                <h2 id="products-heading" className="flex items-center gap-2 text-sm font-semibold text-white sm:text-base">
-                  <Package size={18} aria-hidden="true" />
-                  {isHost ? 'Featured products' : 'Featured product'} - {displayedProducts.length} items
-                </h2>
-                <p className="mt-1 text-xs text-white/70">
-                  {isHost ? 'Feature products and adjust their prices.' : 'Find a product you like and place an order.'}
-                </p>
-              </div>
-              <span className="shrink-0 text-xs text-white/70"></span>
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-1 sm:gap-3">
-              {displayedProducts.map((product) => {
-                const isFeatured = product.id === featuredProductId
-                const priceInCents = getPriceInCents(product)
-
-
-            //  featured product cards 
-
-
-                return (
-                  <article
-                    key={product.id}
-                    className={`flex w-[min(82vw,320px)] shrink-0 items-center gap-2 rounded-xl border p-2.5 backdrop-blur-md sm:gap-3 sm:p-3 ${
-                      isFeatured
-                        ? 'border-lime-400/70 '
-                        : 'border-white/15'
-                    }`}
-                  >
-                    <img
-                      src={product.image}
-                      alt=""
-                      aria-hidden="true"
-                      className="size-12 shrink-0 rounded-lg object-cover sm:size-14"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-white">{product.title}</p>
-                      {isHost && isFeatured ? (
-                        <div className="mt-1 flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => adjustPrice(product, -100)}
-                            disabled={priceInCents === 0}
-                            aria-label={`Decrease ${product.title} price by $1`}
-                            className="grid size-7 place-items-center rounded-md bg-zinc-800  transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <Minus size={14} aria-hidden="true" />
-                          </button>
-                          <span aria-live="polite" className="min-w-[58px] text-center text-sm text-[#f1f1f1]">
-                            ${(priceInCents / 100).toFixed(2)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => adjustPrice(product, 100)}
-                            aria-label={`Increase ${product.title} price by $1`}
-                            className="grid size-7 place-items-center rounded-md bg-zinc-800  transition-colors hover:bg-zinc-700"
-                          >
-                            <Plus size={14} aria-hidden="true" />
-                          </button>
-                        </div>
-                      ) : (
-                        <p className="mt-1 text-sm text-[#f1f1f1]">${(priceInCents / 100).toFixed(2)}</p>
-                      )}
-                    </div>
-                    {isHost ? (
-                      <button
-                        type="button"
-                        onClick={() => setFeaturedProductSelection({
-                          liveId: liveTrade.id,
-                          productId: product.id,
-                        })}
-                        aria-pressed={isFeatured}
-                        className={`shrink-0 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 sm:px-3 ${
-                          isFeatured
-                            ? 'bg-lime-400 text-zinc-950'
-                            : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
-                        }`}
-                      >
-                        {isFeatured ? 'Featured' : 'Feature'}
-                      </button>
-                    ) : (
-                      <Link
-                        to={`/auth/store/${product.id}`}
-                        className="shrink-0 rounded-lg bg-lime-400 px-2.5 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-lime-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 sm:px-3"
-                      >
-                        Place order
-                      </Link>
-                    )}
-                  </article>
-                )
-              })}
-            </div>
-          </section>
         </section>
 
               {/* ------------------- comment section ---------- */}
@@ -342,7 +237,7 @@ const LiveTradeView = () => {
             className={`min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#000]  ${
               isFullscreen
                 ? isChatOpen
-                  ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl sm:inset-y-4 sm:left-auto sm:right-4 sm:h-auto sm:w-[360px]'
+                  ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl sm:inset-y-0 sm:left-auto sm:right-4 sm:h-auto sm:w-[350px]'
                   : 'hidden'
                 : isChatOpen
                   ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:static lg:inset-auto lg:z-auto lg:h-[min(70vh,760px)]'
@@ -357,11 +252,10 @@ const LiveTradeView = () => {
                   <MessageCircle size={18} aria-hidden="true" />
                   Live chat
                 </h2>
-                <p className="mt-1 text-xs text-zinc-400">Chat with your viewers</p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-zinc-400">
-                  {liveTrade.viewers.toLocaleString()} watching
+                  {liveTrade.viewers.toLocaleString()} comments
                 </span>
                 <button
                   type="button"
@@ -392,7 +286,8 @@ const LiveTradeView = () => {
             </div>
 
             <form onSubmit={sendMessage} className=" p-3">
-              <div className="flex items-center gap-2 rounded-full bg-zinc-800  px-3 py-2 focus-within:border-zinc-500">
+              <div className="flex items-center gap-2 rounded-md bg-zinc-800  px-3 py-2 focus-within:border-zinc-500">
+                <Smile />
                 <input
                   type="text"
                   value={messageText}
@@ -405,11 +300,14 @@ const LiveTradeView = () => {
                   type="submit"
                   disabled={!messageText.trim()}
                   aria-label="Send message"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-[#000] text-[#fff]  disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-9 shrink-0 place-items-center"
                 >
-                  <Send size={16} aria-hidden="true" />
+                 {messageText ? (<SendHorizonal  aria-hidden="true" />):(<Heart />)}
                 </button>
+
               </div>
+
+            <button aria-label="purchase item" className="grid w-full max-w-[335px] rounded-md bg-[#000] text-[#fff] my-3 p-2" > Purchase Item </button>
             </form>
         </section>
 
@@ -420,7 +318,7 @@ const LiveTradeView = () => {
             <h2 id="related-live-trades-heading" className="text-lg font-semibold">
               Related live trades
             </h2>
-            <p className="mt-1 text-sm text-zinc-400">More live streams featuring similar products.</p>
+            <p className="mt-1 text-sm text-zinc-400">More live streams to watch.</p>
           </div>
 
           <div className="live-trade-container flex gap-4 overflow-x-auto pb-3">

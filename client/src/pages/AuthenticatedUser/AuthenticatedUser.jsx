@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom"
 import SideBar from "../.././Components/NavBars/SideBar"
 import MobileNav from "../.././Components/NavBars/MobileNav"
 import AuthNavTop from "../.././Components/NavBars/AuthNavTop"
-import SearchPage from "../../Components/ProductComponents/SearchPage"
+import SearchPage from "../../Components/Pagecomponents/SearchPage"
 
 const AuthenticatedUser = () => {
   const { pathname } = useLocation()

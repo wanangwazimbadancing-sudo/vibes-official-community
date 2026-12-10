@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BriefcaseBusiness, Check, MapPin, MoreHorizontal, Plus, Star, Users } from "lucide-react"
+import {  MapPin,  Plus, Star, Users } from "lucide-react"
 import MyStore from "./MyStore"
 
 const Profile = () => {

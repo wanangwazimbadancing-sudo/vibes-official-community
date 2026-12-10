@@ -1,20 +1,8 @@
-import { productItems } from './ProductDummyData'
 import clothesVideo from './Lives/Clothes.mp4'
 import gameVideo from './Lives/Game.mp4'
 import studioVideo from './Lives/Studio.mp4'
 
 const liveVideos = [clothesVideo, gameVideo, studioVideo]
-
-const productIdsByLive = [
-  [1, 2],
-  [3, 4],
-  [2, 6],
-  [1, 5],
-  [3, 6],
-  [4, 5],
-  [1, 4],
-  [2, 3],
-]
 
 const liveTradeHosts = [
   { host: 'Alex Morgan', viewers: 248 },
@@ -28,15 +16,10 @@ const liveTradeHosts = [
 ]
 
 export const liveTrades = liveTradeHosts.map((trade, index) => {
-  const productIds = productIdsByLive[index]
-  const products = productItems.filter((product) => productIds.includes(product.id))
-
   return {
     id: index + 1,
     ...trade,
     video: liveVideos[index % liveVideos.length],
-    productIds,
-    featuredProductId: products[0]?.id,
   }
 })
 
