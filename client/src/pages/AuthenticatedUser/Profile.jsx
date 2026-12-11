@@ -1,6 +1,8 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import {  MapPin,  Plus, Star, Users } from "lucide-react"
 import MyStore from "./MyStore"
+
+const UserAnalytics = lazy(() => import("./UserAnalytics"))
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("my-store")
@@ -94,6 +96,10 @@ const Profile = () => {
       >
         {activeTab === "my-store" ? (
           <MyStore showNavigation={false} />
+        ) : activeTab === "analytics" ? (
+          <Suspense fallback={<p className="py-8 text-sm text-zinc-400">Loading analytics...</p>}>
+            <UserAnalytics />
+          </Suspense>
         ) : (
           <div className="rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] px-6 py-12 text-center dark:border-[#27272a] dark:bg-[#18181b]">
             <h2 className="text-lg font-semibold text-[#18181b] dark:text-[#f4f4f5]">

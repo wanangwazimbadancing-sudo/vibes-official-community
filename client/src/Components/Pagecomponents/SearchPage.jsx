@@ -25,7 +25,7 @@ const searchItems = [
     keywords: "live trade stream",
     to: `/auth/live/${trade.id}`,
   })),
-  ...mobileNavigationItems.map((page) => ({
+  ...mobileNavigationItems.filter(({ to }) => to).map((page) => ({
     id: `page-${page.to}`,
     category: "Pages",
     title: page.label,
@@ -117,7 +117,7 @@ const SearchPage = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#fff]/1 shadow-lg  backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -127,9 +127,9 @@ const SearchPage = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="platform-search-heading"
-        className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
+        className="h-full w-full max-w-xl overflow-y-auto rounded-2xl  bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
       >
-        <div className="flex items-center justify-between gap-4 px-5 pt-5">
+        <div className="flex items-center justify-between gap-4 px-5">
           <div>
             <h2 id="platform-search-heading" className="text-lg font-semibold">
               Search items

@@ -1,82 +1,333 @@
+import { useState } from "react"
 import {
-  CircleAlert,
-  Clock3,
+  BadgeCheck,
   DollarSign,
-  MoreHorizontal,
+  Flag,
+  ShoppingBag,
   Users,
-} from "lucide-react";
+  UsersRound,
+} from "lucide-react"
 
-const USERS = [
-  { name: "Amina Yusuf", email: "amina.yusuf@example.com", plan: "Premium", time: "18h 42m", lastActive: "Just now", status: "Active" },
-  { name: "Brian Otieno", email: "brian.otieno@example.com", plan: "Free", time: "9h 15m", lastActive: "4 min ago", status: "Active" },
-  { name: "Chloe Martin", email: "chloe.martin@example.com", plan: "Premium", time: "14h 08m", lastActive: "12 min ago", status: "Active" },
-  { name: "Daniel Kimani", email: "daniel.kimani@example.com", plan: "Free", time: "3h 51m", lastActive: "1 hr ago", status: "Away" },
-  { name: "Fatima Noor", email: "fatima.noor@example.com", plan: "Premium", time: "22h 34m", lastActive: "2 hr ago", status: "Active" },
-];
+const metrics = [
+  {
+    label: "Total users",
+    value: "2,486",
+    detail: "Registered accounts",
+    icon: Users,
+    tone: "text-[#82aaff] bg-[#82aaff]/10",
+  },
+  {
+    label: "Reported users",
+    value: "18",
+    detail: "Reports to review",
+    icon: Flag,
+    tone: "text-[#ff8c8c] bg-[#ff8c8c]/10",
+  },
+  {
+    label: "Verification pending",
+    value: "42",
+    detail: "Awaiting verification",
+    icon: BadgeCheck,
+    tone: "text-[#e5d64d] bg-[#e5d64d]/10",
+  },
+  {
+    label: "Total revenue",
+    value: "$86,420.75",
+    detail: "All-time platform revenue",
+    icon: DollarSign,
+    tone: "text-[#65d6a1] bg-[#65d6a1]/10",
+  },
+]
 
-const METRICS = [
-  { label: "TIME SPENT", value: "18,426 hrs", detail: "+12.8% vs last month", color: "text-slate-900", icon: Clock3 },
-  { label: "DAILY ACTIVE USERS", value: "2,847", detail: "+8.4% vs yesterday", color: "text-slate-900", icon: Users },
-  { label: "REPORTED USERS", value: "126", detail: "18 need review", color: "text-red-600", icon: CircleAlert },
-  { label: "PREMIUM USERS", value: "1,204", detail: "42 new this month", color: "text-slate-900", icon: Users },
-  { label: "TOTAL NET REVENUE", value: "$84,620", detail: "+16.2% vs last month", color: "text-emerald-700", icon: DollarSign },
-];
+const topSalesUsers = [
+  { name: "Amara Banda", handle: "@amarabanda", sales: 428 },
+  { name: "Tapiwa Phiri", handle: "@tapiwaphiri", sales: 391 },
+  { name: "Lydia Kamanga", handle: "@lydiakamanga", sales: 356 },
+  { name: "Chisomo Nkhoma", handle: "@chisomon", sales: 329 },
+  { name: "Madalitso Tembo", handle: "@madalitsot", sales: 302 },
+  { name: "Thoko Mbewe", handle: "@thokombewe", sales: 281 },
+  { name: "Peter Gondwe", handle: "@petergondwe", sales: 263 },
+  { name: "Grace Zulu", handle: "@gracezulu", sales: 247 },
+  { name: "Blessings Chirwa", handle: "@blessingsc", sales: 226 },
+  { name: "Memory Jere", handle: "@memoryjere", sales: 204 },
+]
 
-const ACTIVE_USER_DATA = [
-  ["Sep 4", 1280], ["Sep 5", 1480], ["Sep 6", 1360], ["Sep 7", 1710],
-  ["Sep 8", 1590], ["Sep 9", 1790], ["Sep 10", 1680], ["Sep 11", 2050],
-  ["Sep 12", 1940], ["Sep 13", 2160], ["Sep 14", 2330], ["Sep 15", 2210],
-  ["Sep 16", 2560], ["Today", 2847],
-];
+const topMembersUsers = [
+  { name: "Tapiwa Phiri", handle: "@tapiwaphiri", members: 12480 },
+  { name: "Amara Banda", handle: "@amarabanda", members: 10920 },
+  { name: "Peter Gondwe", handle: "@petergondwe", members: 9860 },
+  { name: "Grace Zulu", handle: "@gracezulu", members: 8740 },
+  { name: "Chisomo Nkhoma", handle: "@chisomon", members: 7630 },
+  { name: "Madalitso Tembo", handle: "@madalitsot", members: 6810 },
+  { name: "Memory Jere", handle: "@memoryjere", members: 5920 },
+  { name: "Lydia Kamanga", handle: "@lydiakamanga", members: 5170 },
+  { name: "Blessings Chirwa", handle: "@blessingsc", members: 4630 },
+  { name: "Thoko Mbewe", handle: "@thokombewe", members: 3980 },
+]
 
-const AdminPage = () => {
+const userDirectory = topSalesUsers.map((user) => ({
+  ...user,
+  members: topMembersUsers.find((member) => member.handle === user.handle)?.members ?? 0,
+}))
+
+const reportedUsers = [
+  { name: "Daniel Moyo", handle: "@danielmoyo", reason: "Spam", reports: 12 },
+  { name: "Ruth Chirwa", handle: "@ruthchirwa", reason: "Impersonation", reports: 9 },
+  { name: "Kelvin Zulu", handle: "@kelvinzulu", reason: "Harassment", reports: 7 },
+  { name: "Esther Phiri", handle: "@estherphiri", reason: "Fraudulent content", reports: 5 },
+  { name: "Joseph Banda", handle: "@josephbanda", reason: "Spam", reports: 4 },
+]
+
+const pendingVerifications = [
+  { name: "Martha Ngoma", handle: "@marthangoma", submitted: "Today" },
+  { name: "Patrick Chirwa", handle: "@patrickchirwa", submitted: "Today" },
+  { name: "Loveness Zimba", handle: "@lovenessz", submitted: "Yesterday" },
+  { name: "Austin Mbewe", handle: "@austinmbewe", submitted: "Yesterday" },
+  { name: "Rachael Jere", handle: "@rachaeljere", submitted: "2 days ago" },
+]
+
+const tabs = [
+  { id: "users", label: "Users", icon: Users, count: "2,486" },
+  { id: "top-users", label: "Top users", icon: UsersRound },
+  { id: "reported-users", label: "Reported users", icon: Flag, count: "18" },
+  { id: "pending-verification", label: "Pending verification", icon: BadgeCheck, count: "42" },
+]
+
+const Leaderboard = ({ title, description, icon: Icon, users, metric, format }) => {
+  const maximum = users[0][metric]
+
   return (
-    <main className="min-h-full bg-[#fff] px-5 py-6 text-[#25282b] sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-[1240px]">
-        <header className="sticky top-0 py-3 bg-[#fff] dark:bg-[#000] flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 ">
-          <div className="flex items-center gap-3 text-[11px] text-slate-500">
-            <span className="font-bold text-slate-900">Ontrib Admin</span><span>/</span><span>Users</span>
+    <section
+      className="min-w-0 rounded-2xl border border-zinc-800 bg-[#121214] p-4 sm:p-5"
+      aria-label={title}
+    >
+      <header className="mb-5 flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-800 text-zinc-200">
+          <Icon size={19} aria-hidden="true" />
+        </span>
+        <div>
+          <h2 className="font-semibold text-zinc-100">{title}</h2>
+          <p className="mt-0.5 text-xs text-zinc-500">{description}</p>
+        </div>
+      </header>
+
+      <ol className="space-y-4">
+        {users.map((user, index) => (
+          <li key={user.handle} className="flex min-w-0 items-center gap-3">
+            <span className="w-5 shrink-0 text-right text-xs tabular-nums text-zinc-500">
+              {index + 1}
+            </span>
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-800 text-xs font-medium text-zinc-300"
+              aria-hidden="true"
+            >
+              {user.name
+                .split(" ")
+                .map((part) => part[0])
+                .join("")}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-zinc-200">{user.name}</p>
+                  <p className="truncate text-xs text-zinc-500">{user.handle}</p>
+                </div>
+                <span className="shrink-0 text-sm font-medium tabular-nums text-zinc-200">
+                  {format(user[metric])}
+                </span>
+              </div>
+              <div
+                className="mt-2 h-1 overflow-hidden rounded-full bg-zinc-800"
+                role="img"
+                aria-label={`${Math.round((user[metric] / maximum) * 100)}% of top-ranked user`}
+              >
+                <div
+                  className="h-full rounded-full bg-[#82aaff]"
+                  style={{ width: `${(user[metric] / maximum) * 100}%` }}
+                />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+const UserTable = ({ title, description, users, columns }) => (
+  <section className="overflow-hidden rounded-2xl  bg-[#121214]">
+    <header className="border-b border-zinc-800 px-4 py-4 sm:px-5">
+      <h2 className="font-semibold text-zinc-100">{title}</h2>
+      <p className="mt-1 text-xs text-zinc-500">{description}</p>
+    </header>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[560px] text-left text-sm">
+        <thead className="bg-zinc-900/70 text-xs text-zinc-500">
+          <tr>
+            <th scope="col" className="px-4 py-3 font-medium sm:px-5">User</th>
+            {columns.map((column) => (
+              <th key={column.label} scope="col" className="px-4 py-3 font-medium sm:px-5">
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.handle} className="border-t border-zinc-800">
+              <td className="px-4 py-3 sm:px-5">
+                <p className="font-medium text-zinc-200">{user.name}</p>
+                <p className="mt-0.5 text-xs text-zinc-500">{user.handle}</p>
+              </td>
+              {columns.map((column) => (
+                <td key={column.label} className="px-4 py-3 text-zinc-300 sm:px-5">
+                  {column.render(user)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)
+
+const AdminHome = () => {
+  const [activeTab, setActiveTab] = useState("users")
+
+  return (
+    <main className="min-h-screen px-4 py-6 text-zinc-100 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm text-zinc-400">Platform overview</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Admin dashboard
+            </h1>
           </div>
-          <button type="button" className="rounded-md bg-slate-900 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-slate-700">Export report</button>
+          <span className="rounded-full  bg-zinc-900 px-3 py-1.5 text-xs text-zinc-400 my-10">
+            Sample data
+          </span>
         </header>
 
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="text-3xl font-bold tracking-tight">Users</h1><p className="mt-1 text-xs text-slate-500">Monitor engagement, account health, subscriptions, and net revenue across your user base.</p></div>
-        </div>
-
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {METRICS.map(({ label, value, detail, color, icon: Icon }) => (
-            <article key={label} className="rounded-xl border border-slate-200 bg-white p-4 ">
-              <div className="flex items-center justify-between"><p className="text-[9px] font-semibold tracking-wider text-slate-400">{label}</p><Icon className="h-3.5 w-3.5 text-slate-300" /></div>
-              <strong className={`mt-2 block text-xl ${color}`}>{value}</strong>
-              <p className="mt-1 text-[10px] text-amber-600">{detail}</p>
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform metrics">
+          {metrics.map(({ label, value, detail, icon: Icon, tone }) => (
+            <article
+              key={label}
+              className="min-w-0 rounded-2xl border border-zinc-800 bg-[#121214] p-4 sm:p-5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="truncate text-sm text-zinc-400">{label}</p>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${tone}`}>
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-4 truncate text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+                {value}
+              </p>
+              <p className="mt-2 text-xs text-zinc-500">{detail}</p>
             </article>
           ))}
         </section>
 
-        <section className="mt-3 grid gap-3 lg:grid-cols-[1.65fr_1fr]">
-          <article className="rounded-xl border border-slate-200 bg-white p-4 ">
-            <div className="flex items-center justify-between"><div><p className="text-[9px] font-semibold tracking-wider text-slate-400">DAILY ACTIVE USERS · LAST 14 DAYS</p><div className="mt-1 flex items-center gap-2 text-[10px] text-slate-500"><span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-800" />peak 2,847 active users today</div></div><span className="text-xs font-semibold text-slate-700">DAILY</span></div>
-            <div className="mt-5 flex h-44 gap-2">
-              <div className="flex flex-col justify-between pb-5 pr-2 text-[9px] text-slate-400"><span>3,000</span><span>2,000</span><span>1,000</span><span>0</span></div>
-              <div className="relative flex min-w-0 flex-1 items-end gap-1.5 border-b border-slate-100 px-1 pt-6">
-                <div className="pointer-events-none absolute inset-x-0 top-0 flex h-[calc(100%-20px)] flex-col justify-between"><span className="border-t border-dashed border-slate-100" /><span className="border-t border-dashed border-slate-100" /><span className="border-t border-dashed border-slate-100" /><span /></div>
-                {ACTIVE_USER_DATA.map(([day, count], index) => <div key={day} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"><span className="mb-1 text-[8px] font-semibold text-slate-500">{count.toLocaleString()}</span><span className={`daily-active-bar w-full rounded-t ${index === ACTIVE_USER_DATA.length - 1 ? "bg-slate-700" : "bg-slate-900"}`} style={{ height: `${(count / 3000) * 100}%`, animationDelay: `${index * 45}ms` }} /><span className="absolute -bottom-4 text-[8px] text-slate-400">{day}</span></div>)}
-              </div>
-            </div>
-          </article>
-          <article className="rounded-xl border border-slate-200 bg-white p-4 "><div className="flex justify-between"><p className="text-[9px] font-semibold tracking-wider text-slate-400">USER MIX</p><span className="text-[9px] text-slate-400">TOTAL</span></div><div className="mt-3 space-y-3">{[["Premium users", "1,204", "w-[76%]"], ["Free users", "4,982", "w-[100%]"], ["Reported users", "126", "w-[12%]"]].map(([label, amount, width]) => <div key={label}><div className="flex justify-between text-[10px]"><span>{label}</span><strong>{amount}</strong></div><div className="mt-1 h-1.5 rounded-full bg-slate-100"><span className={`block h-full rounded-full bg-slate-900 ${width}`} /></div></div>)}</div></article>
-        </section>
+        <section aria-label="Admin sections">
+          <div
+            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-[#121214]"
+            role="tablist"
+            aria-label="Admin dashboard sections"
+          >
+            {tabs.map(({ id, label, icon: Icon, count }) => (
+              <button
+                key={id}
+                id={`${id}-tab`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === id}
+                aria-controls="admin-tab-panel"
+                onClick={() => setActiveTab(id)}
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3  text-sm transition-colors ${
+                  activeTab === id
+                    ? "border-[#82aaff] text-zinc-100"
+                    : "border-transparent text-zinc-500 hover:text-zinc-200"
+                }`}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {label}
+                {count && (
+                  <span className="rounded-full bg-zinc-800 px-1.5 py-0.5 text-[10px] tabular-nums text-zinc-400">
+                    {count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
 
-        <section className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div><p className="text-[9px] font-semibold tracking-wider text-slate-400">USER DIRECTORY</p><p className="mt-0.5 text-xs text-slate-500">{USERS.length} users shown</p></div><button type="button" className="text-slate-400" aria-label="More user directory options"><MoreHorizontal className="h-4 w-4" /></button></div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-[10px]"><thead className="bg-slate-50 text-[9px] uppercase tracking-wider text-slate-400"><tr><th className="px-4 py-2.5 font-semibold">User</th><th className="px-3 py-2.5 font-semibold">Plan</th><th className="px-3 py-2.5 font-semibold">Time spent</th><th className="px-3 py-2.5 font-semibold">Last active</th><th className="px-4 py-2.5 font-semibold">Status</th></tr></thead>
-            <tbody>{USERS.map((user) => <tr key={user.email} className="border-t border-slate-100 hover:bg-slate-50"><td className="px-4 py-3"><strong className="block font-semibold text-slate-800">{user.name}</strong><span className="text-[9px] text-slate-400">{user.email}</span></td><td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.plan === "Premium" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{user.plan}</span></td><td className="px-3 py-3 font-semibold text-slate-700">{user.time}</td><td className="px-3 py-3 text-slate-500">{user.lastActive}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-[9px] ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{user.status}</span></td></tr>)}</tbody>
-          </table></div>
+          <div
+            id="admin-tab-panel"
+            role="tabpanel"
+            aria-labelledby={`${activeTab}-tab`}
+            className="pt-4"
+          >
+            {activeTab === "users" && (
+              <UserTable
+                title="User directory"
+                description="Showing 10 sample accounts"
+                users={userDirectory}
+                columns={[
+                  { label: "Completed sales", render: (user) => user.sales.toLocaleString() },
+                  { label: "Members", render: (user) => user.members.toLocaleString() },
+                ]}
+              />
+            )}
+
+            {activeTab === "top-users" && (
+              <section className="grid items-start gap-4 xl:grid-cols-2" aria-label="User leaderboards">
+                <Leaderboard
+                  title="Top users by sales"
+                  description="Ranked by completed sales"
+                  icon={ShoppingBag}
+                  users={topSalesUsers}
+                  metric="sales"
+                  format={(value) => `${value.toLocaleString()} sales`}
+                />
+                <Leaderboard
+                  title="Top users by members"
+                  description="Ranked by community membership"
+                  icon={UsersRound}
+                  users={topMembersUsers}
+                  metric="members"
+                  format={(value) => value.toLocaleString()}
+                />
+              </section>
+            )}
+
+            {activeTab === "reported-users" && (
+              <UserTable
+                title="Reported users"
+                description="Showing 5 sample users from 18 reported accounts"
+                users={reportedUsers}
+                columns={[
+                  { label: "Report reason", render: (user) => user.reason },
+                  { label: "Reports", render: (user) => user.reports.toLocaleString() },
+                ]}
+              />
+            )}
+
+            {activeTab === "pending-verification" && (
+              <UserTable
+                title="Pending verification"
+                description="Showing 5 sample requests from 42 pending verifications"
+                users={pendingVerifications}
+                columns={[
+                  { label: "Submitted", render: (user) => user.submitted },
+                ]}
+              />
+            )}
+          </div>
         </section>
       </div>
     </main>
-  );
-};
+  )
+}
 
-export default AdminPage;
+export default AdminHome

@@ -35,7 +35,7 @@ const searchItems = [
     keywords: "live trade stream",
     to: `/auth/live/${trade.id}`,
   })),
-  ...mobileNavigationItems.map((page) => ({
+  ...mobileNavigationItems.filter(({ to }) => to).map((page) => ({
     id: `page-${page.to}`,
     category: "Pages",
     title: page.label,
@@ -117,17 +117,13 @@ const SearchPage = ({ isOpen, onClose }) => {
     rememberSearch(query)
   }
 
-  const resultIcon = (category) => {
-    if (category === "Stores") return <Store size={18} aria-hidden="true" />
-    if (category === "Live") return <Radio size={18} aria-hidden="true" />
-    return <Compass size={18} aria-hidden="true" />
-  }
+ 
 
   if (!isOpen) return null
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:p-0"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

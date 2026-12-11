@@ -1,27 +1,10 @@
 import { useState } from "react"
-import {
-  ArrowLeft,
-  ArrowUpDown,
-  Eye,
-  LayoutGrid,
-  List,
-  MoreHorizontal,
-  SlidersHorizontal,
-  X,
+import {ArrowLeft,ArrowUpDown,LayoutGrid,List,MoreHorizontal,SlidersHorizontal,X,
 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { productItems } from "../../assets/ProductDummyData"
+import{maximumCatalogPrice,priceRanges} from "../../assets/StoreDummyData"
 
-const maximumCatalogPrice = 500
-
-const priceRanges = [
-  { value: "all", label: "Any price", min: 0, max: maximumCatalogPrice },
-  { value: "under-50", label: "Under $50", min: 0, max: 49 },
-  { value: "50-99", label: "$50 - $99", min: 50, max: 99 },
-  { value: "100-249", label: "$100 - $249", min: 100, max: 249 },
-  { value: "250-plus", label: "$250+", min: 250, max: maximumCatalogPrice },
-  { value: "custom", label: "Custom range", min: 0, max: maximumCatalogPrice },
-]
 
 const categories = [...new Set(productItems.map((item) => item.category))]
 
@@ -90,7 +73,7 @@ const MyStore = ({ showNavigation = true }) => {
   }
 
   return (
-    <section className="min-h-screen px-1 pb-2 text-[#8f8f8f] sm:px-1 md:bg-white md:text-neutral-900">
+    <section className="min-h-screen px-1 pb-2 text-[#8f8f8f] sm:px-1 md:bg-white md:text-neutral-900 dark:md:bg-[#09090b] dark:md:text-neutral-100">
       <div className="mx-auto max-w-[700px] md:hidden">
         {showNavigation && (
           <nav
@@ -179,12 +162,12 @@ const MyStore = ({ showNavigation = true }) => {
         <div className="grid gap-6 md:grid-cols-[170px_minmax(0,1fr)] lg:grid-cols-[210px_minmax(0,1fr)]">
           <aside className="sticky top-4 self-start  p-5" aria-label="Product filters">
             <div className="mb-5 flex items-center justify-between ">
-              <h1 className="text-base font-semibold text-neutral-900">Filters</h1>
+              <h1 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">Filters</h1>
               {activeFilters.length > 0 && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-neutral-500 hover:text-neutral-900"
+                  className="text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                 >
                   Reset
                 </button>
@@ -192,15 +175,15 @@ const MyStore = ({ showNavigation = true }) => {
             </div>
 
             <fieldset className=" pb-5">
-              <legend className="mb-3 text-sm font-medium text-neutral-800">Category</legend>
+              <legend className="mb-3 text-sm font-medium text-neutral-800 dark:text-neutral-200">Category</legend>
               <div className="space-y-2.5">
                 {categories.map((category) => (
-                  <label key={category} className="flex cursor-pointer items-center gap-2 text-xs text-neutral-600">
+                  <label key={category} className="flex cursor-pointer items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
                     <input
                       type="checkbox"
                       checked={selectedCategories.includes(category)}
                       onChange={() => toggleCategory(category)}
-                      className="size-3.5 accent-neutral-900"
+                      className="size-3.5 accent-neutral-900 dark:accent-neutral-200"
                     />
                     <span>{category}</span>
                   </label>
@@ -209,10 +192,10 @@ const MyStore = ({ showNavigation = true }) => {
             </fieldset>
 
             <fieldset className=" py-5">
-              <legend className="mb-3 text-sm font-medium text-neutral-800">Price</legend>
+              <legend className="mb-3 text-sm font-medium text-neutral-800 dark:text-neutral-200">Price</legend>
               <div className="space-y-4">
-                <label className="block text-xs text-neutral-500">
-                  Minimum: <span className="font-medium text-neutral-800">${minimumPrice}</span>
+                <label className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  Minimum: <span className="font-medium text-neutral-800 dark:text-neutral-200">${minimumPrice}</span>
                   <input
                     type="range"
                     min="0"
@@ -221,11 +204,11 @@ const MyStore = ({ showNavigation = true }) => {
                     value={minimumPrice}
                     onChange={(event) => setMinimumPrice(Math.min(Number(event.target.value), maximumPrice))}
                     aria-label="Minimum product price"
-                    className="mt-2 block w-full accent-neutral-900"
+                    className="mt-2 block w-full accent-neutral-900 dark:accent-neutral-200"
                   />
                 </label>
-                <label className="block text-xs text-neutral-500">
-                  Maximum: <span className="font-medium text-neutral-800">${maximumPrice}</span>
+                <label className="block text-xs text-neutral-500 dark:text-neutral-400">
+                  Maximum: <span className="font-medium text-neutral-800 dark:text-neutral-200">${maximumPrice}</span>
                   <input
                     type="range"
                     min="0"
@@ -234,10 +217,10 @@ const MyStore = ({ showNavigation = true }) => {
                     value={maximumPrice}
                     onChange={(event) => setMaximumPrice(Math.max(Number(event.target.value), minimumPrice))}
                     aria-label="Maximum product price"
-                    className="mt-2 block w-full accent-neutral-900"
+                    className="mt-2 block w-full accent-neutral-900 dark:accent-neutral-200"
                   />
                 </label>
-                <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
                   <span>${minimumPrice.toFixed(2)}</span>
                   <span>${maximumPrice.toFixed(2)}</span>
                 </div>
@@ -248,10 +231,10 @@ const MyStore = ({ showNavigation = true }) => {
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-md text-neutral-500" aria-live="polite">
+              <p className="text-md text-neutral-500 dark:text-neutral-400" aria-live="polite">
                 Store
               </p>
-              <div className="flex items-center gap-2 text-xs text-neutral-500">
+              <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
 
 
                 <button
@@ -259,7 +242,7 @@ const MyStore = ({ showNavigation = true }) => {
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
                   aria-pressed={viewMode === "grid"}
-                  className={`grid size-8 place-items-center rounded-md ${viewMode === "grid" ? "bg-neutral-100 text-neutral-900" : "text-neutral-500 hover:bg-neutral-100"}`}
+                  className={`grid size-8 place-items-center rounded-md ${viewMode === "grid" ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100" : "text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
                 >
                   <LayoutGrid size={16} aria-hidden="true" />
                 </button>
@@ -268,7 +251,7 @@ const MyStore = ({ showNavigation = true }) => {
                   onClick={() => setViewMode("list")}
                   aria-label="List view"
                   aria-pressed={viewMode === "list"}
-                  className={`grid size-8 place-items-center rounded-md ${viewMode === "list" ? "bg-neutral-100 text-neutral-900" : "text-neutral-500 hover:bg-neutral-100"}`}
+                  className={`grid size-8 place-items-center rounded-md ${viewMode === "list" ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100" : "text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
                 >
                   <List size={17} aria-hidden="true" />
                 </button>
@@ -281,7 +264,7 @@ const MyStore = ({ showNavigation = true }) => {
                   key={filter.id}
                   type="button"
                   onClick={() => removeFilter(filter.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                 >
                   {filter.label}
                   <X size={12} aria-hidden="true" />
@@ -291,7 +274,7 @@ const MyStore = ({ showNavigation = true }) => {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-neutral-600 underline underline-offset-2 hover:text-neutral-900"
+                  className="text-xs text-neutral-600 underline underline-offset-2 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                 >
                   Clear all
                 </button>
@@ -302,8 +285,8 @@ const MyStore = ({ showNavigation = true }) => {
               <ul className={viewMode === "grid" ? "grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3" : "grid grid-cols-1 gap-4"}>
                 {filteredItems.map((item) => (
                   <li key={item.id} className="min-w-0">
-                    <article className={viewMode === "list" ? "group flex gap-4 rounded-xl border border-neutral-200 bg-white p-3" : "group min-w-0"}>
-                      <div className={viewMode === "list" ? "relative w-40 shrink-0 overflow-hidden rounded-lg bg-neutral-100" : "relative overflow-hidden rounded-xl bg-neutral-100"}>
+                    <article className={viewMode === "list" ? "group flex gap-4 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900" : "group min-w-0"}>
+                      <div className={viewMode === "list" ? "relative w-40 shrink-0 overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-900" : "relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"}>
                         <Link to={`/auth/store/${item.id}`} aria-label={`View ${item.title}`}>
                           <img
                             src={item.image}
@@ -313,29 +296,29 @@ const MyStore = ({ showNavigation = true }) => {
                         </Link>
                       </div>
                       <div className={viewMode === "list" ? "min-w-0 flex-1 py-1" : "pt-2.5"}>
-                        <p className="text-[11px] text-neutral-500">{item.category}</p>
+                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{item.category}</p>
                         <Link
                           to={`/auth/store/${item.id}`}
-                          className="mt-1 block truncate text-sm font-medium text-neutral-900 hover:underline"
+                          className="mt-1 block truncate text-sm font-medium text-neutral-900 hover:underline dark:text-neutral-100"
                         >
                           {item.title}
                         </Link>
-                        <p className="mt-1 text-sm font-semibold text-neutral-900">
+                        <p className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                           ${item.price.toFixed(2)}
                         </p>
                         {viewMode === "list" && (
-                          <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-500">
+                          <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
                             {item.description}
                           </p>
                         )}
-                        <p className="mt-1 text-[11px] text-neutral-500">{item.format}</p>
+                        <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{item.format}</p>
                       </div>
                     </article>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="rounded-xl border border-neutral-200 px-4 py-10 text-center text-sm text-neutral-500">
+              <p className="rounded-xl border border-neutral-200 px-4 py-10 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
                 No products match these filters.
               </p>
             )}

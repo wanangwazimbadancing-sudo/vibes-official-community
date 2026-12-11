@@ -17,7 +17,7 @@ const AuthenticatedUser = () => {
       <div className="hidden shrink-0 md:block">
         <SideBar onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
       </div>
-      <main className="relative z-10 min-w-0 flex-1 pb-[82px] md:pb-0">
+      <main className="relative z-10 min-w-0 flex-1 md:pb-0">
         
         {showTopNav && (
           <AuthNavTop onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />

@@ -21,10 +21,8 @@ const LiveTrade = () => {
 
   return (
 <>
-<div id='LiveTrade' className="flex items-center justify-between mt-10 ml-4 mr-4 mx-auto ">
-    <p className='font-semibold'>Live Trade</p>
-
-    <span className='flex gap-2'>
+<div id='LiveTrade' className="flex items-center justify-end  ml-4 mr-4 mx-auto ">
+ <span className='flex gap-2'>
       <button
         type="button"
         aria-label="Scroll to previous items"

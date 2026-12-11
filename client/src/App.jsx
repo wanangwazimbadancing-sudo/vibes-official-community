@@ -19,6 +19,8 @@ import Profile from "./pages/AuthenticatedUser/Profile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
 import AdminPage from "./pages/AdminUser/AdminHome"
 import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
+import MyStore from "./pages/AuthenticatedUser/MyStore"
+import ProductView from "./Components/ProductComponents/ProductView"
 
 const App = () => {
 
@@ -75,7 +77,8 @@ const App = () => {
       <Route path="/" element={<LandingPage /> }/>
       <Route path="/auth" element={<AuthenticatedUser />}>
         <Route index element={<DashboardHome />} />
-        <Route path="clipping" element={<VideoClipping />} />
+        <Route path="store" element={<MyStore />} />
+        <Route path="store/:productId" element={<ProductView />} />
         <Route path="stream" element={<MultiStreaming />} />
         <Route path="live/:liveId" element={<LiveTradeView />} />
         <Route path="profile" element={<Profile />} />
