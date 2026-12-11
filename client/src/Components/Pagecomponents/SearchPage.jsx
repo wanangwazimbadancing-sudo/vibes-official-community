@@ -129,7 +129,7 @@ const SearchPage = ({ isOpen, onClose }) => {
         aria-labelledby="platform-search-heading"
         className="h-full w-full max-w-xl overflow-y-auto rounded-2xl  bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
       >
-        <div className="flex items-center justify-between gap-4 px-5">
+        <div className="flex items-center justify-between gap-4 px-5 py-2">
           <div>
             <h2 id="platform-search-heading" className="text-lg font-semibold">
               Search items

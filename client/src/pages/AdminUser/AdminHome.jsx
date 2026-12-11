@@ -155,8 +155,8 @@ const Leaderboard = ({ title, description, icon: Icon, users, metric, format }) 
 }
 
 const UserTable = ({ title, description, users, columns }) => (
-  <section className="overflow-hidden rounded-2xl  bg-[#121214]">
-    <header className="border-b border-zinc-800 px-4 py-4 sm:px-5">
+  <section className="overflow-hidden">
+    <header className=" px-4 py-4 sm:px-5">
       <h2 className="font-semibold text-zinc-100">{title}</h2>
       <p className="mt-1 text-xs text-zinc-500">{description}</p>
     </header>
@@ -232,7 +232,7 @@ const AdminHome = () => {
 
         <section aria-label="Admin sections">
           <div
-            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-[#121214]"
+            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-[#000]"
             role="tablist"
             aria-label="Admin dashboard sections"
           >
@@ -247,7 +247,7 @@ const AdminHome = () => {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3  text-sm transition-colors ${
                   activeTab === id
-                    ? "border-[#82aaff] text-zinc-100"
+                    ? "border-[#fff] text-zinc-100"
                     : "border-transparent text-zinc-500 hover:text-zinc-200"
                 }`}
               >
