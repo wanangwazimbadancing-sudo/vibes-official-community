@@ -20,10 +20,10 @@ const Profile = () => {
         aria-label="Provider profile"
         className="mb-8 flex flex-col gap-6  sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center px-3 rounded-lg">
           <div className="flex shrink-0 items-center gap-5">
             <div className="relative grid size-28 shrink-0 place-items-center rounded-full bg-[#dce9cf] text-3xl font-semibold text-[#34513f] sm:size-32">
-              AH
+              wz
               <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] ring-4 ring-[#f5f5f5] dark:ring-[#18181b]">
                 <Plus size={17} strokeWidth={3} aria-hidden="true" />
               </span>
