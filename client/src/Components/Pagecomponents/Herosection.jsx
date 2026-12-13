@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {Menu, Plus, X} from "lucide-react"
-import videoClipImage from "../../assets/Photos/VideoClip.png";
+import {Menu, X} from "lucide-react"
+import videoClipImage from "../../assets/Photos/VideoClip.svg";
 
 const HeroSection = () => {
     const [mobileOpen, setMobileOpen] = useState(false);

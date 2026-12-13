@@ -13,6 +13,10 @@
   font-size: large;
 }
 
+button,input{ 
+  outline: none;
+}
+
 .product-media-frame {
   aspect-ratio: 9 / 16;
   max-height: 60svh;
@@ -100,3 +104,30 @@ color-scheme: dark;
                     .animate-scroll-up-3 {
                         animation: scroll-up 20s linear infinite; 
                     }
+
+.live-chat-reaction-heart {
+  animation: live-chat-heart-float 1.4s ease-out forwards;
+}
+
+@keyframes live-chat-heart-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.45);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -22px) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--heart-drift)), -160px) scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-chat-reaction-heart {
+    animation-duration: 1ms;
+  }
+}

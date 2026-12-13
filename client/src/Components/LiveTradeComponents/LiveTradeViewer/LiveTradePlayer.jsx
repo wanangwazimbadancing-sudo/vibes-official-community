@@ -92,7 +92,7 @@ const LiveTradePlayer = ({
       ref={videoSectionRef}
       aria-label="Live video preview"
       tabIndex={0}
-      className={`relative overflow-hidden bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 ${
+      className={`relative overflow-hidden bg-zinc-900  outline-none ${
         isFullscreen
           ? 'absolute inset-0 h-full min-h-0 w-full max-h-none aspect-auto'
           : 'aspect-[9/16] max-h-[calc(100dvh-120px)] w-full lg:aspect-video lg:max-h-[min(70vh,760px)] lg:rounded-xl'
@@ -121,7 +121,13 @@ const LiveTradePlayer = ({
           <div className="grid size-10 place-items-center rounded-full bg-[#f1f1f1] text-[#000]">
             <span className="text-sm font-bold">{liveTrade.host.slice(0, 1)}</span>
           </div>
-          <p className="font-semibold text-white">{liveTrade.host}</p>
+<div className='flex flex-col'>
+            <p className="font-semibold text-white">{liveTrade.host}</p>
+          
+          <span className="inline-flex items-center gap-1.5  px-3 py-1 text-xs text-white">
+            {viewerCount.toLocaleString()} watching
+          </span>
+</div>
         </div>
         <div className="flex items-center gap-2">
           <span aria-label="Live now" className="inline-flex items-center gap-2 rounded-full bg-[#f00] px-3 py-1 text-xs font-semibold tracking-wide text-white">
@@ -130,10 +136,6 @@ const LiveTradePlayer = ({
               <span className="relative inline-flex size-2 rounded-full bg-white" />
             </span>
             LIVE
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white">
-            <Eye size={14} aria-hidden="true" />
-            {viewerCount.toLocaleString()} watching
           </span>
         </div>
       </div>

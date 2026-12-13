@@ -1,4 +1,4 @@
-import img from "../../assets/About.jpg"
+import img from "../../assets/About.svg"
 const About = () => {
 return (
         <div className='w-full flex justify-center'>

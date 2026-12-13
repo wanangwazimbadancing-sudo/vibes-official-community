@@ -5,6 +5,8 @@ import { initialMessages } from '../../../assets/LiveTradeData'
 const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
   const [messages, setMessages] = useState(initialMessages)
   const [messageText, setMessageText] = useState('')
+  const [floatingReactions, setFloatingReactions] = useState([])
+  const reactionIdRef = useRef(0)
   const chatMessagesRef = useRef(null)
 
   useEffect(() => {
@@ -30,11 +32,21 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
     setMessageText('')
   }
 
+  const sendHeartReaction = () => {
+    const driftOffsets = [-28, 0, 28]
+    const newReactions = driftOffsets.map((drift, index) => ({
+      id: ++reactionIdRef.current,
+      drift,
+      delay: index * 90,
+    }))
+    setFloatingReactions((currentReactions) => [...currentReactions, ...newReactions])
+  }
+
   return (
     <section
       id="live-chat-panel"
       aria-labelledby="live-chat-heading"
-      className={`min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#000] ${
+      className={`relative min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#000] ${
         isFullscreen
           ? isChatOpen
             ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl sm:inset-y-0 sm:left-auto sm:right-4 sm:h-auto sm:w-[350px]'
@@ -81,6 +93,25 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
         ))}
       </div>
 
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-20 right-7 z-20 h-44 w-12">
+        {floatingReactions.map((reaction) => (
+          <Heart
+            key={reaction.id}
+            fill="currentColor"
+            className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-6 text-rose-500"
+            style={{
+              '--heart-drift': `${reaction.drift}px`,
+              animationDelay: `${reaction.delay}ms`,
+            }}
+            onAnimationEnd={() => {
+              setFloatingReactions((currentReactions) => (
+                currentReactions.filter(({ id }) => id !== reaction.id)
+              ))
+            }}
+          />
+        ))}
+      </div>
+
       <form onSubmit={sendMessage} className="p-3">
         <div className="flex items-center gap-2 rounded-md bg-zinc-800 px-3 py-2 focus-within:border-zinc-500">
           <Smile aria-hidden="true" />
@@ -93,12 +124,14 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
             className="min-w-0 flex-1 bg-transparent py-1 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
           />
           <button
-            type="submit"
-            disabled={!messageText.trim()}
-            aria-label="Send message"
-            className="grid size-9 shrink-0 place-items-center"
+            type={messageText.trim() ? 'submit' : 'button'}
+            onClick={messageText.trim() ? undefined : sendHeartReaction}
+            aria-label={messageText.trim() ? 'Send message' : 'Send heart reaction'}
+            className="grid size-9 shrink-0 place-items-center text-zinc-400 transition-colors hover:text-rose-400"
           >
-            {messageText ? <SendHorizonal aria-hidden="true" /> : <Heart aria-hidden="true" />}
+            {messageText
+              ? <SendHorizonal aria-hidden="true" />
+              : <Heart aria-hidden="true" />}
           </button>
         </div>
         <button
