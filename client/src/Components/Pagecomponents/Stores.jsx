@@ -1,75 +1,28 @@
-import { useRef } from 'react'
-import { ChevronLeft, ChevronRight, Heart, MoreHorizontal } from 'lucide-react'
 import { storeData } from '../../assets/StoreDummyData'
 
 const Stores = () => {
-  const carouselRef = useRef(null)
-
-  const scrollCarousel = (direction) => {
-    const carousel = carouselRef.current
-    const firstCard = carousel?.firstElementChild
-
-    if (!carousel || !firstCard) return
-
-    const gap = Number.parseFloat(window.getComputedStyle(carousel).columnGap) || 0
-    carousel.scrollBy({
-      left: direction * (firstCard.getBoundingClientRect().width + gap),
-      behavior: 'smooth',
-    })
-  }
-
   return (
-<>
-<div id='Store' className="flex items-center justify-between my-10 ml-4 mr-4 mx-auto">
-    <p className='font-semibold'>Stores</p>
-
-    <span className='flex gap-2'>
-      <button
-        type="button"
-        aria-label="Scroll to previous items"
-        onClick={() => scrollCarousel(-1)}
-        className='hidden lg:grid  w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md  place-items-center'
-      >
-        <ChevronLeft />
-      </button>
-      <button
-        type="button"
-        aria-label="Scroll to next items"
-        onClick={() => scrollCarousel(1)}
-        className='hidden lg:grid w-9 h-9 hover:bg-zinc-800 text-zinc-300 rounded-md  place-items-center'
-      >
-        <ChevronRight />
-      </button>
-    </span>
-</div>
-
- <div
-   ref={carouselRef}
-   className="live-trade-container flex flex-nowrap items-center mt-10 ml-4 mr-4 mx-auto gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory"
- >
-                {storeData.map((store) => (
-                  <div
-                    key={store.id}
-                    className="relative h-80 w-56 shrink-0 snap-start overflow-hidden rounded-[10px] bg-zinc-800 hover:border hover:border-[#acca00]"
-                  >
-                    <img
-                      src={store.img}
-                      alt={store.name}
-                      className="h-full w-full object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/60 to-transparent px-3 pb-3 pt-8 text-white"
-                    >
-                      <Heart size={20} strokeWidth={1.8} />
-                      <MoreHorizontal size={22} strokeWidth={2} />
-                    </div>
-                  </div>
-                ))}
-
+    <section id="Store" className="mx-auto my-6 w-full max-w-[1600px] px-4 sm:px-6">
+      <h2 className="mb-5 text-xl font-semibold text-zinc-100">Stores</h2>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+        {storeData.map((store) => (
+          <article key={store.id} className="min-w-0 overflow-hidden rounded-lg">
+            <div className="aspect-video overflow-hidden rounded-lg bg-zinc-900">
+              <img
+                src={store.img}
+                alt={store.name}
+                className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+              />
             </div>
-
-</>
+            <div className="mt-3">
+              <h3 className="truncate font-semibold text-zinc-100">{store.name}</h3>
+              <p className="mt-1 text-sm text-zinc-400">{store.location}</p>
+              <p className="mt-2 line-clamp-2 text-sm text-zinc-300">{store.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 

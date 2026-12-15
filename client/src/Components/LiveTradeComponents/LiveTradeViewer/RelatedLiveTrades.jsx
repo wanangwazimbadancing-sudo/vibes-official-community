@@ -7,7 +7,7 @@ const RelatedLiveTrades = ({ trades }) => (
       <h2 id="related-live-trades-heading" className="text-lg font-semibold">Related live trades</h2>
     </div>
 
-    <div className="live-trade-container flex gap-4 overflow-x-auto pb-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {trades.map((trade) => (
         <Link
           key={trade.id}
@@ -15,27 +15,51 @@ const RelatedLiveTrades = ({ trades }) => (
           aria-label={`Watch ${trade.host}'s live trade`}
           onMouseEnter={(event) => event.currentTarget.querySelector('video')?.play()}
           onMouseLeave={(event) => {
-            const video = event.currentTarget.querySelector('video')
-            video?.pause()
-            if (video) video.currentTime = 0
+            const preview = event.currentTarget.querySelector('video')
+            preview?.pause()
+            if (preview) preview.currentTime = 0
           }}
-          className="group relative h-56 w-40 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 transition hover:border-lime-400/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 sm:h-64 sm:w-48"
+          className="group min-w-0 rounded-lg text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
         >
-          <video
-            src={trade.video}
-            aria-hidden="true"
-            muted
-            loop
-            playsInline
-            className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/20" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-            <p className="truncate text-sm font-semibold">{trade.host}</p>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-white/75">
-              <Eye size={14} aria-hidden="true" />
-              {trade.viewers.toLocaleString()} watching
-            </p>
+          <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-900">
+            <video
+              src={trade.video}
+              aria-hidden="true"
+              muted
+              loop
+              playsInline
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" aria-hidden="true" />
+            <span className="absolute left-3 top-3 rounded-md bg-red-600 px-2 py-1 text-xs font-bold leading-none">
+              LIVE
+            </span>
+            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-sm font-medium">
+              <Eye size={15} aria-hidden="true" />
+              {trade.viewers.toLocaleString()} viewers
+            </span>
+          </div>
+          <div className="mt-3 flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#222] text-sm font-semibold"
+            >
+              {trade.host.split(' ').map((part) => part[0]).join('')}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate font-semibold">
+                Live trade with {trade.host}
+              </h3>
+              <p className="mt-1 text-sm text-zinc-400">{trade.host}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <span className="inline-flex rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200">
+                  Live trade
+                </span>
+                <span className="inline-flex rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200">
+                  {trade.language}
+                </span>
+              </div>
+            </div>
           </div>
         </Link>
       ))}

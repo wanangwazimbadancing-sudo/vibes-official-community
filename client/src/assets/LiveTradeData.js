@@ -5,14 +5,14 @@ import studioVideo from './Lives/Studio.mp4'
 const liveVideos = [clothesVideo, gameVideo, studioVideo]
 
 const liveTradeHosts = [
-  { host: 'Alex Morgan', viewers: 248 },
-  { host: 'Jamie Lee', viewers: 132 },
-  { host: 'Taylor Kim', viewers: 876 },
-  { host: 'Jordan Blake', viewers: 94 },
-  { host: 'Morgan Reed', viewers: 521 },
-  { host: 'Casey Rivera', viewers: 307 },
-  { host: 'Riley Chen', viewers: 116 },
-  { host: 'Avery Brooks', viewers: 403 },
+  { host: 'Wanangwa zimba', viewers: 248, language: 'English' },
+  { host: 'Wanangwa omega zimba', viewers: 132, language: 'English' },
+  { host: 'Happy zimba', viewers: 876, language: 'English' },
+  { host: 'J cole', viewers: 94, language: 'English' },
+  { host: 'Morgan Reed', viewers: 521, language: 'English' },
+  { host: 'Casey Rivera', viewers: 307, language: 'English' },
+  { host: 'Riley Chen', viewers: 116, language: 'English' },
+  { host: 'Avery Brooks', viewers: 403, language: 'English' },
 ]
 
 export const liveTrades = liveTradeHosts.map((trade, index) => {
@@ -24,7 +24,7 @@ export const liveTrades = liveTradeHosts.map((trade, index) => {
 })
 
 export const initialMessages = [
-  { id: 1, author: 'lexfinds', text: 'Love this! 😍', color: 'bg-violet-800' },
-  { id: 2, author: 'mikecollects', text: 'Is it oversized?', color: 'bg-rose-500' },
-  { id: 3, author: 'sarahh.lee', text: 'Those details are beautiful!', color: 'bg-amber-500' },
+  { id: 1, author: 'wanangwa', text: 'Love this! 😍', },
+  { id: 2, author: 'omega', text: 'Is it oversized?',},
+  { id: 3, author: 'zimba', text: 'Those details are beautiful!', },
 ]

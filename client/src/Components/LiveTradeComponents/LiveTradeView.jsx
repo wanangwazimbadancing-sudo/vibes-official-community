@@ -25,7 +25,8 @@ const LiveTradeView = () => {
 
   useEffect(() => {
     const syncFullscreenState = () => {
-      setIsFullscreen(document.fullscreenElement === videoFrameRef.current)
+      const fullscreen = document.fullscreenElement === videoFrameRef.current
+      setIsFullscreen(fullscreen)
     }
 
     document.addEventListener('fullscreenchange', syncFullscreenState)
