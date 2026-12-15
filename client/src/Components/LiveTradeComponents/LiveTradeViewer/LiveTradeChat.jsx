@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Heart, SendHorizonal, Smile, X } from 'lucide-react'
+import { Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 
 const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
   const [messages, setMessages] = useState(initialMessages)
   const [messageText, setMessageText] = useState('')
+  const [isOrderOpen, setIsOrderOpen] = useState(false)
+  const [orderConfirmed, setOrderConfirmed] = useState(false)
   const [floatingReactions, setFloatingReactions] = useState([])
   const reactionIdRef = useRef(0)
   const chatMessagesRef = useRef(null)
@@ -40,6 +42,16 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
       delay: index * 90,
     }))
     setFloatingReactions((currentReactions) => [...currentReactions, ...newReactions])
+  }
+
+  const openOrderConfirmation = () => {
+    setOrderConfirmed(false)
+    setIsOrderOpen(true)
+  }
+
+  const closeOrderConfirmation = () => {
+    setIsOrderOpen(false)
+    setOrderConfirmed(false)
   }
 
   return (
@@ -78,6 +90,41 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
           )}
         </div>
       </header>
+
+      {liveTrade.activeProduct && (
+        <div className="mx-3 mb-3 shrink-0 rounded-lg border border-green-800/60 bg-zinc-900 p-3">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-green-400">
+            <Pin size={14} aria-hidden="true" />
+            Pinned product
+          </div>
+          <div className="flex items-center gap-3">
+            <img
+              src={liveTrade.activeProduct.image}
+              alt=""
+              className="size-16 shrink-0 rounded-md object-cover"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-zinc-100">
+                {liveTrade.activeProduct.title}
+              </span>
+              <span className="mt-1 block truncate text-xs text-zinc-400">
+                {liveTrade.activeProduct.seller}
+              </span>
+              <span className="mt-1 block text-sm font-semibold text-green-400">
+                ${liveTrade.activeProduct.price}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={openOrderConfirmation}
+              aria-haspopup="dialog"
+              className="shrink-0 rounded-md bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+            >
+              Place an order
+            </button>
+          </div>
+        </div>
+      )}
 
       <div ref={chatMessagesRef} aria-live="polite" className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.map((message) => (
@@ -133,6 +180,63 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
           </button>
         </div>
       </form>
+
+      {isOrderOpen && liveTrade.activeProduct && (
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/80 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-confirmation-heading"
+            className="w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl"
+          >
+            {orderConfirmed ? (
+              <>
+                <h3 id="order-confirmation-heading" className="text-lg font-semibold">
+                  Demo order confirmed
+                </h3>
+                <p className="mt-2 text-sm text-zinc-300">
+                  No real order was submitted and no payment was taken.
+                </p>
+                <button
+                  type="button"
+                  onClick={closeOrderConfirmation}
+                  className="mt-5 w-full rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-600"
+                >
+                  Done
+                </button>
+              </>
+            ) : (
+              <>
+                <h3 id="order-confirmation-heading" className="text-lg font-semibold">
+                  Place an order
+                </h3>
+                <p className="mt-2 text-sm text-zinc-300">
+                  {liveTrade.activeProduct.title} - ${liveTrade.activeProduct.price}
+                </p>
+                <p className="mt-2 text-xs text-zinc-400">
+                  Demo only. This will not submit a real order or charge you.
+                </p>
+                <div className="mt-5 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeOrderConfirmation}
+                    className="rounded-md px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOrderConfirmed(true)}
+                    className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-600"
+                  >
+                    Confirm demo order
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      )}
     </section>
   )
 }

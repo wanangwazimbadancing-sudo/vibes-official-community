@@ -22,6 +22,7 @@ const LiveTradePlayer = ({
   const [shareStatus, setShareStatus] = useState('')
   const [isFollowing, setIsFollowing] = useState(false)
   const [isSubscribed, setIsSubscribed] = useState(false)
+  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
   const [isVideoPlaying, setIsVideoPlaying] = useState(true)
   const [currentTime, setCurrentTime] = useState(0)
@@ -274,12 +275,53 @@ const LiveTradePlayer = ({
             <button
               type="button"
               aria-pressed={isSubscribed}
-              onClick={() => setIsSubscribed((subscribed) => !subscribed)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold text-white transition-colors bg-green-800`}
+              aria-label={isSubscribed ? 'Subscribed' : 'Subscribe for K2500'}
+              onClick={() => setIsSubscribeModalOpen(true)}
+              disabled={isSubscribed}
+              className="rounded-full bg-green-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 disabled:cursor-default disabled:opacity-70"
             >
-              {isSubscribed ? 'Subscribed' : 'Subscribe'}
+              {isSubscribed ? 'Subscribed' : 'Subscribe K2500'}
             </button>
           </div>
+        </div>
+      )}
+      {isSubscribeModalOpen && (
+        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/75 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="subscribe-dialog-heading"
+            className="w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl"
+          >
+            <h2 id="subscribe-dialog-heading" className="text-lg font-semibold">
+              Subscribe
+            </h2>
+            <p className="mt-2 text-sm text-zinc-300">
+              Subscribe K2500 to support the content creator.
+            </p>
+            <p className="mt-2 text-xs text-zinc-500">
+              Demo only. No payment will be charged.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsSubscribeModalOpen(false)}
+                className="rounded-md px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSubscribed(true)
+                  setIsSubscribeModalOpen(false)
+                }}
+                className="rounded-md bg-green-800 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+              >
+                Confirm subscription
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>
