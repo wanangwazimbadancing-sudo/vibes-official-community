@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Heart,  SendHorizonal, Smile} from 'lucide-react'
+import { Heart, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 
-const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen,}) => {
+const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
   const [messages, setMessages] = useState(initialMessages)
   const [messageText, setMessageText] = useState('')
   const [floatingReactions, setFloatingReactions] = useState([])
@@ -51,10 +51,10 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen,}) => {
       className={`relative min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#111] shadow-sm border-1 border-[#222] ${
         isFullscreen
           ? isChatOpen
-            ? 'absolute bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:bottom-0 lg:left-auto lg:right-4 lg:top-0 lg:h-auto lg:w-full'
+            ? 'fixed bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:absolute lg:bottom-0 lg:left-auto lg:right-4 lg:top-0 lg:h-auto lg:w-[350px]'
             : 'hidden'
           : isChatOpen
-            ? 'absolute inset-x-3 bottom-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:static lg:inset-auto lg:z-auto lg:h-[min(70vh,760px)]'
+            ? 'fixed bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:static lg:inset-auto lg:z-auto lg:h-[min(70vh,760px)]'
             : 'hidden lg:flex lg:h-[min(70vh,760px)] lg:rounded-xl'
       }`}
     >
@@ -66,6 +66,16 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen,}) => {
           <span className="text-sm text-zinc-400">
             {liveTrade.viewers.toLocaleString()} comments
           </span>
+          {isChatOpen && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close comments"
+              className="grid size-8 place-items-center text-zinc-300 hover:text-white"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
 

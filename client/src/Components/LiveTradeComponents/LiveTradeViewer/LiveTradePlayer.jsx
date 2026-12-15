@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Eye, Maximize, MessageCircle, Minimize, Pause, Play, Share, User, Volume2, VolumeX } from 'lucide-react'
+import { Eye, Maximize, MessageCircle, Minimize, PanelLeft, Pause, Play, Share, User, Volume2, VolumeX } from 'lucide-react'
 
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
@@ -145,10 +145,22 @@ const LiveTradePlayer = ({
           {shareStatus}
         </p>
       )}
-                      <span aria-label="Live now" className="absolute right-4 top-4 z-30 inline-flex shrink-0 items-center gap-1.5  bg-red-600/30 px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
-
-              LIVE
-            </span>
+      <span aria-label="Live now" className="absolute left-4 top-4 z-30 inline-flex shrink-0 items-center gap-1.5 bg-red-600/30 px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
+        LIVE
+      </span>
+      {isFullscreen && (
+        <button
+          type="button"
+          onClick={onToggleChat}
+          aria-label={isChatOpen ? 'Hide comments' : 'Show comments'}
+          aria-expanded={isChatOpen}
+          aria-controls="live-chat-panel"
+          title={isChatOpen ? 'Hide comments' : 'Show comments'}
+          className="absolute right-4 top-4 z-30 grid size-10 place-items-center rounded-lg bg-black/60 text-white hover:bg-black/80"
+        >
+          <PanelLeft size={22} aria-hidden="true" />
+        </button>
+      )}
 
       <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-8 sm:px-5">
         <input
@@ -226,7 +238,17 @@ const LiveTradePlayer = ({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-
+            <button
+              type="button"
+              onClick={onToggleChat}
+              aria-label={isChatOpen ? 'Hide comments' : 'Show comments'}
+              aria-expanded={isChatOpen}
+              aria-controls="live-chat-panel"
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              Comments
+            </button>
             <button
               type="button"
               onClick={shareLiveTrade}
