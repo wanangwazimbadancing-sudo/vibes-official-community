@@ -160,7 +160,7 @@ const LiveTradePlayer = ({
           {shareStatus}
         </p>
       )}
-      <span aria-label="Live now" className="absolute left-4 top-4 z-30 inline-flex shrink-0 items-center gap-1.5 bg-red-600/30 px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
+      <span aria-label="Live now" className="absolute left-4 top-4 z-30 inline-flex shrink-0 items-center gap-1.5 bg-red-600 px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
         LIVE
       </span>
       {isFullscreen && (
