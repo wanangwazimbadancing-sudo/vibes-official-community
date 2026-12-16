@@ -1,4 +1,4 @@
-import {Crown, Gem, LogIn, Plus,  RectangleGoggles,  ShoppingBag,User} from 'lucide-react'
+import {Crown, Gem, Plus,  RectangleGoggles,User} from 'lucide-react'
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom'
 

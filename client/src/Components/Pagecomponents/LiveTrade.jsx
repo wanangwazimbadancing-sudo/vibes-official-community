@@ -4,7 +4,7 @@ import { liveTrades } from '../../assets/LiveTradeData'
 
 const LiveTrade = () => {
   return (
-    <section id="LiveTrade" className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6">
+    <section id="LiveTrade" className="mx-auto w-full max-w-[1600px] px-0 py-6 sm:px-6">
       <h1 className="mb-5 text-xl font-semibold text-zinc-100">Live now</h1>
       <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         {liveTrades.map(({ id, host, viewers, video, language }) => (
@@ -18,9 +18,10 @@ const LiveTrade = () => {
               preview?.pause()
               if (preview) preview.currentTime = 0
             }}
-            className="group min-w-0 rounded-lg text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
+           onClick={()=>scrollTo(0,0)}
+            className="group min-w-0  text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
           >
-            <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-900">
+            <div className="relative aspect-video overflow-hidden bg-zinc-900">
               <video
                 src={video}
                 aria-hidden="true"
@@ -38,7 +39,7 @@ const LiveTrade = () => {
                 {viewers.toLocaleString()} viewers
               </span>
             </div>
-            <div className="mt-3 flex items-start gap-3">
+            <div className="mt-3 ml-2 flex items-start gap-3">
               <span
                 aria-hidden="true"
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-900"

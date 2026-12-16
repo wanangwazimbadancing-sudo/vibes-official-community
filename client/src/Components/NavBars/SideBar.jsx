@@ -51,7 +51,7 @@ const SideBar = ({ onOpenSearch, isSearchOpen }) => {
                   : "hover:bg-zinc-100"
               }`}
             >
-              <Icon className={ `${active  ? "font-[400]": " font-900" }`} fill={active ? "currentColor" : "none"} size={22} strokeWidth={2}  aria-hidden="true" />
+              <Icon onClick={()=>scrollTo(0,0)} className={ `${active  ? "font-[400]": " font-900" }`} fill={active ? "currentColor" : "none"} size={22} strokeWidth={2}  aria-hidden="true" />
               <span className="pointer-events-none invisible absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-zinc-100 px-3 py-2 text-sm font-medium text-zinc-900 opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100">
                 {label}
               </span>

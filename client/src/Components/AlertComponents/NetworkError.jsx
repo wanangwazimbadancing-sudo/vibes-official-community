@@ -3,6 +3,7 @@ const NetworkError = () => {
 
 const handleRetry = () => {
   window.location.reload();
+  scrollTo(0,0);
 }
 
   return (
@@ -15,7 +16,7 @@ const handleRetry = () => {
                 <p className="text-sm ml-2 text">Oops! Your are offline.</p>
             </div>   
 
-             <button onClick={handleRetry}  className='px-4 py-1 bg-zinc-950 text-black dark:bg-[#fff] dark:text-[#000] text-sm rounded'>refresh</button>
+             <button  onClick={handleRetry}  className='px-4 py-1 bg-zinc-950 text-black dark:bg-[#fff] dark:text-[#000] text-sm rounded'>refresh</button>
         </div>
 
 

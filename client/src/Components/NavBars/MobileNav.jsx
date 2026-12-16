@@ -20,6 +20,7 @@ const MobileNav = ({ onOpenSearch}) => {
               className={`grid size-10 place-items-center rounded-xl `}
             >
               <Icon
+                onClick={()=>scrollTo(0,0)} 
                 size={25}
                 strokeWidth={active ? 2.3 : 1.4}
                 fill={active ? "currentColor" : "none"}
