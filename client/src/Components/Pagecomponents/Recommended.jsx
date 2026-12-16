@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Eye } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { liveTrades } from '../../assets/LiveTradeData'
@@ -8,6 +8,8 @@ const Recommended = () => {
   const [type, setType] = useState('lives')
   const [activeIndex, setActiveIndex] = useState(0)
   const [slideDirection, setSlideDirection] = useState('next')
+  const pointerStartX = useRef(null)
+  const swipeHandled = useRef(false)
   const recommendations = type === 'lives' ? liveTrades : storeData
   const activeItem = recommendations[activeIndex]
   const previousItem = recommendations[(activeIndex - 1 + recommendations.length) % recommendations.length]
@@ -24,6 +26,25 @@ const Recommended = () => {
 
     setSlideDirection(direction)
     setActiveIndex(index)
+  }
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    pointerStartX.current = event.clientX
+    swipeHandled.current = false
+  }
+
+  const handlePointerUp = (event) => {
+    if (pointerStartX.current === null) return
+
+    const distance = event.clientX - pointerStartX.current
+    pointerStartX.current = null
+    if (Math.abs(distance) < 45) return
+
+    const direction = distance < 0 ? 'next' : 'previous'
+    const offset = direction === 'next' ? 1 : -1
+    swipeHandled.current = true
+    selectRecommendation((activeIndex + offset + recommendations.length) % recommendations.length, direction)
   }
 
   const renderMedia = (item, isLive, className, isActive = false, aspectRatio = '10 / 13') => (
@@ -108,7 +129,19 @@ const Recommended = () => {
         </div>
       </div>
 
-      <div className="mx-auto w-full lg:hidden" style={{ maxWidth: 'min(88vw, 440px)' }}>
+      <div
+        className="mx-auto w-full touch-pan-y lg:hidden"
+        style={{ maxWidth: 'min(88vw, 440px)', touchAction: 'pan-y' }}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => { pointerStartX.current = null }}
+        onClickCapture={(event) => {
+          if (!swipeHandled.current) return
+          event.preventDefault()
+          event.stopPropagation()
+          swipeHandled.current = false
+        }}
+      >
         <div className="relative" style={{ paddingTop: '48px' }}>
           <div
             aria-hidden="true"
