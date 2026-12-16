@@ -1,20 +1,43 @@
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import AuthVideoPanel from "./AuthVideoPanel"
+import { useState } from "react"
 
 const Login = () => {
+  const [email, setEmail] = useState("")
+  const [error, setError] = useState("")
+  const navigate = useNavigate()
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+
+    const trimmedEmail = email.trim()
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!emailPattern.test(trimmedEmail)) {
+      setError("Please enter a valid email address.")
+      return
+    }
+
+    setError("")
+    navigate("/verify")
+  }
 
   return (
 <div className="flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
   <main className="flex w-full flex-col items-center justify-center px-4 py-8 lg:px-8">
   <Logo />
     <legend className="text-2xl font-bold mb-6">Login</legend>
-            <form className="text-zinc-300 max-w-[340px] mx-4 p-6 text-left text-sm">
+            <form onSubmit={handleSubmit} className="text-zinc-300 max-w-[340px] mx-4 p-6 text-left text-sm">
 
               <fieldset>
-               <label className="font-medium" htmlFor="username">UserName<sup className="text-red-600">*</sup> :</label>
-            <input id="username" className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="text" placeholder="Enter Name" required />
-            <label className="font-medium" htmlFor="email">Password<sup className="text-red-600">*</sup> :</label>
+               <label className="font-medium" htmlFor="email">Email<sup className="text-red-600">*</sup> :</label>
+            <input id="email" value={email} onChange={(event) => {
+              setEmail(event.target.value)
+              if (error) setError("")
+            }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="email" placeholder="Enter email" required />
+            {error && <p className="mb-3 text-red-400" role="alert">{error}</p>}
+            <label className="font-medium" htmlFor="password">Password<sup className="text-red-600">*</sup> :</label>
             <input id="password" className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="password" placeholder="Enter password" required />
             <div className="flex items-center justify-between">
 
