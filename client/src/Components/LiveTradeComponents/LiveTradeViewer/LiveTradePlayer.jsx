@@ -239,7 +239,7 @@ const LiveTradePlayer = ({
       </div>
       </section>
       {!isFullscreen && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4">
+        <div className="m-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#999]/30 text-[#fff]">
               <User strokeWidth={1.5} />

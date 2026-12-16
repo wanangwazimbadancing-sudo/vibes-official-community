@@ -19,9 +19,10 @@ const RelatedLiveTrades = ({ trades }) => (
             preview?.pause()
             if (preview) preview.currentTime = 0
           }}
+          onClick={()=>scrollTo(0,0)} 
           className="group min-w-0 rounded-lg text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-400"
         >
-          <div className="relative aspect-video overflow-hidden rounded-lg bg-zinc-900">
+          <div className="relative aspect-video overflow-hidden  bg-zinc-900">
             <video
               src={trade.video}
               aria-hidden="true"
@@ -39,7 +40,7 @@ const RelatedLiveTrades = ({ trades }) => (
               {trade.viewers.toLocaleString()} viewers
             </span>
           </div>
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-3 ml-2 flex items-start gap-3">
             <span
               aria-hidden="true"
               className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-900"
