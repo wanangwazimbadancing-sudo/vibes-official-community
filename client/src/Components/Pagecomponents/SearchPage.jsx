@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Compass, Radio, Search, Store, X } from "lucide-react"
+import { ChevronLeft, Compass, Radio, Store, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { mobileNavigationItems } from "../../assets/NavDummyData"
 import { liveTrades } from "../../assets/LiveTradeData"
@@ -117,7 +117,7 @@ const SearchPage = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#fff]/1 shadow-lg  backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#fff]/1  shadow-lg  backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -127,27 +127,13 @@ const SearchPage = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="platform-search-heading"
-        className="h-full w-full max-w-xl overflow-y-auto lg:rounded-2xl  bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
+        className="h-full w-full max-w-2xl  overflow-y-auto lg:rounded-2xl  bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
       >
-        <div className="flex items-center justify-between gap-4 px-5 py-2">
-          <div>
-            <h2 id="platform-search-heading" className="text-lg font-semibold">
-              Search items
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close search"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:outline-zinc-400"
-          >
-            <X size={19} aria-hidden="true" />
-          </button>
-        </div>
 
-        <form onSubmit={handleSubmit} role="search" className="px-5 pt-4">
-          <label className="flex h-11 items-center gap-3 rounded-sm bg-neutral-200 px-4 shadow-sm focus-within:border-neutral-400 dark:bg-zinc-800 dark:focus-within:border-zinc-500">
-            <Search size={18} className="shrink-0 text-neutral-500 dark:text-zinc-400" aria-hidden="true" />
+
+        <form onSubmit={handleSubmit} role="search" className="flex items-center px-5 pt-4">
+          <ChevronLeft  onClick={onClose} className="text-gray-700 mr-2" size={19} aria-hidden="true" />
+          <label className="flex w-full h-11 items-center gap-3 rounded-sm  px-4 border border-zinc-200">
             <input
               ref={inputRef}
               type="search"
