@@ -92,11 +92,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
       </header>
 
       {liveTrade.activeProduct && (
-        <div className="mx-3 mb-3 shrink-0 rounded-lg border border-green-700/50 bg-zinc-900 p-3">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-green-700">
-            <Pin size={14} aria-hidden="true" />
-            Pinned product
-          </div>
+        <div className="mx-3 mb-3 shrink-0 rounded-lg  bg-zinc-900 p-3">
           <div className="flex items-center gap-3">
             <img
               src={liveTrade.activeProduct.image}
@@ -107,10 +103,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
               <span className="block truncate text-sm font-semibold text-zinc-100">
                 {liveTrade.activeProduct.title}
               </span>
-              <span className="mt-1 block truncate text-xs text-zinc-400">
-                {liveTrade.activeProduct.seller}
-              </span>
-              <span className="mt-1 block text-sm font-semibold text-green-700">
+              <span className="mt-1 block text-sm font-black text-yellow-800">
                 ${liveTrade.activeProduct.price}
               </span>
             </span>
@@ -118,7 +111,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
               type="button"
               onClick={openOrderConfirmation}
               aria-haspopup="dialog"
-              className="shrink-0 rounded-md bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+              className="shrink-0 rounded-md bg-black px-3 py-2 text-xs font-semibold text-white "
             >
               Place an order
             </button>
@@ -143,7 +136,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
           <Heart
             key={reaction.id}
             fill="currentColor"
-            className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-6 text-green-800"
+            className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-6 text-rose-500"
             style={{
               '--heart-drift': `${reaction.drift}px`,
               animationDelay: `${reaction.delay}ms`,
@@ -176,7 +169,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
           >
             {messageText
               ? <SendHorizonal aria-hidden="true" />
-              : <Heart fill='green' stroke='green' aria-hidden="true" />}
+              : <Heart fill='#d30000' stroke='#d30000' aria-hidden="true" />}
           </button>
         </div>
       </form>

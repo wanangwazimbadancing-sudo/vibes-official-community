@@ -192,7 +192,7 @@ const LiveTradePlayer = ({
             setCurrentTime(time)
             if (liveVideoRef.current) liveVideoRef.current.currentTime = time
           }}
-          className="mb-2 h-1 w-full cursor-pointer accent-green-800 disabled:cursor-not-allowed"
+          className="mb-2 h-1 w-full cursor-pointer accent-white disabled:cursor-not-allowed"
         />
         <div className="flex items-center justify-between text-white">
           <div className="flex min-w-0 items-center gap-3">
@@ -239,9 +239,9 @@ const LiveTradePlayer = ({
       </div>
       </section>
       {!isFullscreen && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4" style={{ background: "radial-gradient(#ffffff, #ecfdf5)" }}>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#222] text-[#fff]">
+            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#999]/30 text-[#fff]">
               <User strokeWidth={1.5} />
             </div>
             <div className="min-w-0">
@@ -278,7 +278,7 @@ const LiveTradePlayer = ({
               type="button"
               aria-pressed={isFollowing}
               onClick={() => setIsFollowing((following) => !following)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isFollowing
                   ? 'bg-zinc-700 text-zinc-900 hover:bg-zinc-600'
                   : 'bg-white text-zinc-950 hover:bg-zinc-200'
@@ -292,7 +292,7 @@ const LiveTradePlayer = ({
               aria-label={isSubscribed ? 'Subscribed' : 'Subscribe for K2500'}
               onClick={() => setIsSubscribeModalOpen(true)}
               disabled={isSubscribed}
-              className="rounded-full bg-green-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 disabled:cursor-default disabled:opacity-70"
+              className="rounded-md bg-black px-3 py-1.5 text-xs font-semibold text-white transition-colors  disabled:cursor-default disabled:opacity-70"
             >
               {isSubscribed ? 'Subscribed' : 'Subscribe'}
             </button>
