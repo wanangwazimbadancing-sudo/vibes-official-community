@@ -18,11 +18,11 @@ const Following = () => {
       <div  className="overflow-y-auto overflow-x-hidden flex flex-col flex-nowrap items-start gap-2 overflow-x-auto px-2 pb-1 scroll-smooth snap-x snap-mandatory sm:gap-3">
 
         {following.map(({ id, name, image, live }) => (
-          <div key={id} className="flex w-10 shrink-0 snap-start flex-col items-center gap-[1px] sm:w-13">
-            <button type="button" aria-label={`View ${name}`} className="relative block h-10 w-10 sm:h-12 sm:w-12">
+          <div key={id} className="flex w-6 shrink-0 snap-start flex-col items-center gap-[1px] sm:w-8">
+            <button type="button" aria-label={`View ${name}`} className="relative block h-5 w-5 sm:h-9 sm:w-9">
               <span
-                className={`block h-full w-full rounded-full p-[2px] ]`}
-                style={{background:`${live ? "#f00":"#353535"}`}}
+                className={`block h-full w-full rounded-full p-[0px] ]`}
+                style={{background:`${live ? "#f00":""}`}}
               >
                 <span className="block h-full w-full rounded-full border-2 border-[#fff] p-[2px]">
                   <img
@@ -33,7 +33,7 @@ const Following = () => {
                 </span>
               </span>
               {live && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1 rounded-sm border-2 border-[#09090b] bg-red-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1 rounded-sm  bg-red-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
                   LIVE
                 </span>
               )}

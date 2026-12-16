@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, Compass, Radio, Store, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Compass, Radio, Store, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { mobileNavigationItems } from "../../assets/NavDummyData"
 import { liveTrades } from "../../assets/LiveTradeData"
@@ -117,7 +117,7 @@ const SearchPage = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#fff]/1  shadow-lg  backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#fff]/1  sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -127,7 +127,7 @@ const SearchPage = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="platform-search-heading"
-        className="h-full w-full max-w-2xl  overflow-y-auto lg:rounded-2xl  bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
+        className="h-full w-full max-w-2xl  overflow-y-auto lg:rounded-2xl shadow-lg border border-zinc-200   bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
       >
 
 
@@ -218,7 +218,7 @@ const SearchPage = ({ isOpen, onClose }) => {
                         {item.description}
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs text-neutral-400 dark:text-zinc-500">{item.category}</span>
+                    <ChevronRight size={18} aria-hidden="true" className="text-neutral-400 dark:text-zinc-500" />
                   </Link>
                 </li>
               ))}

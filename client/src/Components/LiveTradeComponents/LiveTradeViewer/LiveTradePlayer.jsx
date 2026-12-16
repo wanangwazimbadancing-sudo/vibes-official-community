@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Eye, Maximize, MessageCircle, Minimize, PanelLeft, Pause, Play, Share, User, Volume2, VolumeX } from 'lucide-react'
+import { AlignRight, Eye, Maximize, MessageCircle, Minimize, PanelLeft, Pause, Play, Share, User, Volume2, VolumeX } from 'lucide-react'
 
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
@@ -171,9 +171,9 @@ const LiveTradePlayer = ({
           aria-expanded={isChatOpen}
           aria-controls="live-chat-panel"
           title={isChatOpen ? 'Hide comments' : 'Show comments'}
-          className="absolute right-4 top-4 z-30 grid size-10 place-items-center rounded-lg bg-black/60 text-white hover:bg-black/80"
+          className="absolute right-4 top-4 z-30 grid size-10 place-items-center rounded-lg bg-black text-white "
         >
-          <PanelLeft size={22} aria-hidden="true" />
+          <AlignRight size={22} aria-hidden="true" />
         </button>
       )}
 

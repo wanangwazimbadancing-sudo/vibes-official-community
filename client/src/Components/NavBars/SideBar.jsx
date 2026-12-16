@@ -9,7 +9,7 @@ const SideBar = ({ onOpenSearch, isSearchOpen }) => {
   const location = useLocation();
 
   return (
-    <aside className="sticky top-0 z-20 flex gap-5 h-screen shrink-0 flex-col bg-white px-3 pt-5 text-zinc-900 border-r border-zinc-200 transition-[width] duration-300 w-[80px]" aria-label="Primary navigation">
+    <aside className="sticky top-0 z-20 flex gap-5 h-screen shrink-0 flex-col bg-white px-3 pt-5 text-zinc-900 border-r border-zinc-200 transition-[width] duration-300 w-[60px]" aria-label="Primary navigation">
       <div className="flex h-12 items-center justify-center ">
 
         <button type="button" aria-label="Add" className="group relative grid size-9 place-items-center rounded-lg text-zinc-300 transition-colors">
