@@ -5,7 +5,7 @@ import { liveTrades } from '../../assets/LiveTradeData'
 const LiveTrade = () => {
   return (
     <section id="LiveTrade" className="mx-auto w-full max-w-[1600px] px-0 py-6 sm:px-6">
-      <h1 className="mb-5 text-xl font-semibold text-zinc-100">Live now</h1>
+      <h1 className="mb-5 ml-3 text-xl font-semibold text-zinc-100">Live now</h1>
       <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         {liveTrades.map(({ id, host, viewers, video, language }) => (
           <Link
