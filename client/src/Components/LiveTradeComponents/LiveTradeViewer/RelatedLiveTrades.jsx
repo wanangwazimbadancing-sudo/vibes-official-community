@@ -31,10 +31,10 @@ const RelatedLiveTrades = ({ trades }) => (
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" aria-hidden="true" />
-            <span className="absolute left-3 top-3 rounded-md bg-red-600 px-2 py-1 text-xs font-bold leading-none">
+            <span className="absolute left-3 top-3 rounded-md bg-red-600 px-2 py-1 text-xs font-bold leading-none text-white">
               LIVE
             </span>
-            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-sm font-medium">
+            <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded bg-black/70 px-2 py-1 text-sm font-medium text-white">
               <Eye size={15} aria-hidden="true" />
               {trade.viewers.toLocaleString()} viewers
             </span>
@@ -42,7 +42,7 @@ const RelatedLiveTrades = ({ trades }) => (
           <div className="mt-3 flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#222] text-sm font-semibold"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-900"
             >
               {trade.host.split(' ').map((part) => part[0]).join('')}
             </span>

@@ -60,7 +60,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
       aria-labelledby="live-chat-heading"
       aria-modal={isFullscreen && isChatOpen ? 'true' : undefined}
       role={isFullscreen && isChatOpen ? 'dialog' : undefined}
-      className={`relative min-h-0 flex-col overflow-hidden bg-[#fff] dark:bg-[#111] shadow-sm border-1 border-[#222] ${
+      className={`relative min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-sm ${
         isFullscreen
           ? isChatOpen
             ? 'fixed bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:absolute lg:bottom-0 lg:left-auto lg:right-4 lg:top-0 lg:h-auto lg:w-[350px]'
@@ -83,7 +83,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
               type="button"
               onClick={onClose}
               aria-label="Close comments"
-              className="grid size-8 place-items-center text-zinc-300 hover:text-white"
+              className="grid size-8 place-items-center text-zinc-500 hover:text-zinc-900"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -92,8 +92,8 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
       </header>
 
       {liveTrade.activeProduct && (
-        <div className="mx-3 mb-3 shrink-0 rounded-lg border border-green-800/60 bg-zinc-900 p-3">
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-green-400">
+        <div className="mx-3 mb-3 shrink-0 rounded-lg border border-green-700/50 bg-zinc-900 p-3">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-green-700">
             <Pin size={14} aria-hidden="true" />
             Pinned product
           </div>
@@ -110,7 +110,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
               <span className="mt-1 block truncate text-xs text-zinc-400">
                 {liveTrade.activeProduct.seller}
               </span>
-              <span className="mt-1 block text-sm font-semibold text-green-400">
+              <span className="mt-1 block text-sm font-semibold text-green-700">
                 ${liveTrade.activeProduct.price}
               </span>
             </span>
@@ -157,7 +157,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
         ))}
       </div>
 
-      <form onSubmit={sendMessage} className="p-3 border-t border-zinc-700/30">
+      <form onSubmit={sendMessage} className="border-t border-zinc-200 p-3">
         <div className="flex items-center gap-2 rounded-md bg-zinc-800 px-3 py-2 focus-within:border-zinc-500">
           <Smile aria-hidden="true" />
           <input
@@ -166,7 +166,7 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
             onChange={(event) => setMessageText(event.target.value)}
             aria-label="Send a chat message"
             placeholder="Say something..."
-           className="min-w-0 flex-1 bg-transparent py-1 text-sm text-zinc-100 outline-none border-x-[1.5px] border-zinc-700/30 px-1.5 placeholder:text-zinc-500"
+           className="min-w-0 flex-1 border-x border-zinc-300 bg-transparent px-1.5 py-1 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
           />
           <button
             type={messageText.trim() ? 'submit' : 'button'}

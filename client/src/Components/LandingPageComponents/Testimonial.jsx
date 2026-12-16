@@ -32,8 +32,8 @@ const Testimonial = () => {
                 </div>
 
                 <div className="relative w-full max-w-6xl overflow-hidden">
-                    <div className="absolute top-0 left-0 right-0 h-32 bg-linear-to-b from-[#09090b] to-transparent z-10 pointer-events-none"></div>
-                    <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-[#09090b] to-transparent z-10 pointer-events-none"></div>
+                    <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-32 bg-linear-to-b from-white to-transparent"></div>
+                    <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-32 bg-linear-to-t from-white to-transparent"></div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 h-[600px] overflow-hidden">
                         {columns.map((col, colIndex) => (

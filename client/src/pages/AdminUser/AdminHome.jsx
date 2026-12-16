@@ -232,7 +232,7 @@ const AdminHome = () => {
 
         <section aria-label="Admin sections">
           <div
-            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-[#000]"
+            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-zinc-100"
             role="tablist"
             aria-label="Admin dashboard sections"
           >

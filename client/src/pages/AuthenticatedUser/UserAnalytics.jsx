@@ -191,7 +191,7 @@ const UserAnalytics = () => {
                   <stop offset="100%" stopColor={series.color} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid stroke="#27272a" strokeDasharray="3 6" vertical={false} />
+              <CartesianGrid stroke="#e4e4e7" strokeDasharray="3 6" vertical={false} />
               <XAxis
                 dataKey="date"
                 tick={{ fill: "#71717a", fontSize: 11 }}
@@ -210,12 +210,12 @@ const UserAnalytics = () => {
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#18181b",
-                  border: "1px solid #3f3f46",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #d4d4d8",
                   borderRadius: "10px",
-                  color: "#f4f4f5",
+                  color: "#18181b",
                 }}
-                labelStyle={{ color: "#a1a1aa" }}
+                labelStyle={{ color: "#52525b" }}
                 formatter={(value) => [series.format(value), series.label]}
               />
               <Area

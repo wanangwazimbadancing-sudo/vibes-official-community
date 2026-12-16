@@ -31,6 +31,20 @@ const LiveTradePlayer = ({
   const liveVideoRef = useRef(null)
 
   useEffect(() => {
+    if (!isSubscribeModalOpen) return undefined
+
+    const previousBodyOverflow = document.body.style.overflow
+    const previousRootOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousRootOverflow
+    }
+  }, [isSubscribeModalOpen])
+
+  useEffect(() => {
     const videoSection = videoSectionRef.current
     if (!videoSection) return undefined
 
@@ -225,13 +239,13 @@ const LiveTradePlayer = ({
       </div>
       </section>
       {!isFullscreen && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800  p-3 sm:p-4" style={{ background:" radial-gradient(black,#011b01)"}}>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4" style={{ background: "radial-gradient(#ffffff, #ecfdf5)" }}>
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#222] text-[#fff]">
               <User strokeWidth={1.5} />
             </div>
             <div className="min-w-0">
-              <p className="truncate font-semibold text-white">{liveTrade.host}</p>
+              <p className="truncate font-semibold text-zinc-900">{liveTrade.host}</p>
               <span className="inline-flex items-center gap-1.5 py-1 text-xs text-zinc-400">
                 <Eye size={14} aria-hidden="true" />
                 {viewerCount.toLocaleString()} watching
@@ -245,7 +259,7 @@ const LiveTradePlayer = ({
               aria-label={isChatOpen ? 'Hide comments' : 'Show comments'}
               aria-expanded={isChatOpen}
               aria-controls="live-chat-panel"
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-100"
             >
               <MessageCircle size={18} aria-hidden="true" />
               Comments
@@ -255,7 +269,7 @@ const LiveTradePlayer = ({
               onClick={shareLiveTrade}
               aria-label="Share live trade"
               title="Share live trade"
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+              className="inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-100"
             >
               <Share size={18} aria-hidden="true" />
               Share
@@ -266,7 +280,7 @@ const LiveTradePlayer = ({
               onClick={() => setIsFollowing((following) => !following)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isFollowing
-                  ? 'bg-zinc-700 text-white hover:bg-zinc-600'
+                  ? 'bg-zinc-700 text-zinc-900 hover:bg-zinc-600'
                   : 'bg-white text-zinc-950 hover:bg-zinc-200'
               }`}
             >
@@ -280,7 +294,7 @@ const LiveTradePlayer = ({
               disabled={isSubscribed}
               className="rounded-full bg-green-800 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 disabled:cursor-default disabled:opacity-70"
             >
-              {isSubscribed ? 'Subscribed' : 'Subscribe K2500'}
+              {isSubscribed ? 'Subscribed' : 'Subscribe'}
             </button>
           </div>
         </div>

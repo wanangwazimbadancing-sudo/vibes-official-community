@@ -5,7 +5,7 @@ const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
   const location = useLocation()
 
   return (
-                  <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-black text-zinc-100 border-b border-[#f1f1f1] dark:border-[#333]  p-4 items-center flex justify-between">
+                  <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-white text-zinc-900 border-b border-zinc-200 p-4 items-center flex justify-between">
 
 
                 
