@@ -22,6 +22,7 @@ const MobileNav = ({ onOpenSearch}) => {
               <Icon
                 size={25}
                 strokeWidth={active ? 2.3 : 1.4}
+                fill={active ? "currentColor" : "none"}
                 aria-hidden="true"
               />
             </span>
