@@ -1,8 +1,10 @@
-import {Plus,  ShoppingBag,User} from 'lucide-react'
+import {LogIn, Plus,  RectangleGoggles,  ShoppingBag,User} from 'lucide-react'
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom'
 
 const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
   const location = useLocation()
+  const[isLoggedIn, setIsLoggedIn] = useState(true);
 
   return (
                   <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-white/70 backdrop-blur-sm text-zinc-900 border-b border-zinc-200 p-4 items-center flex justify-between">
@@ -33,10 +35,10 @@ const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
                        <Plus strokeWidth="1.3" size={20} aria-hidden="true" />
                      </button>
 
-                    <ShoppingBag className='hidden lg:flex' strokeWidth='1.3' size={20}/>
+                    <RectangleGoggles className='hidden lg:flex' strokeWidth='1.3' size={20}/>
 
  <Link
-        to="/profile"
+        to={`${isLoggedIn ? "/profile" : "/login"}`}
         title={ "Profile"}
         aria-current={location.pathname === "/profile" ? "page" : undefined}
         className={`hidden md:flex h-10 items-center rounded-sm transition-colors  ${
@@ -45,7 +47,8 @@ const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
             : "text-[#575757]"
         }`}
       >
-        <User strokeWidth='1.3' size={20} aria-hidden="true" />
+       { isLoggedIn ? (<button className="bg-[#d52cff] text-white rounded-full grid place-items-center p-2"><User strokeWidth='1.3' size={20} aria-hidden="true" /></button>) : (<button type="button" className="bg-black text-white active:scale-95 transition text-sm flex items-center px-4 py-2 gap-2 rounded w-max ">  Login </button>) }
+
       </Link>
 
 
