@@ -12,14 +12,12 @@ const MobileNav = ({ onOpenSearch}) => {
       {mobileNavigationItems.map(({ label, icon: Icon, to }) => {
         const active = Boolean(to) && location.pathname === to
         const className = `flex min-w-0 flex-col items-center gap-1.5 text-[12px] leading-none transition-colors ${
-          active ? "font-semibold text-white" : "text-zinc-400"
+          active ? "font-black" : "text-zinc-300"
         }`
         const contents = (
           <>
             <span
-              className={`grid size-10 place-items-center rounded-xl ${
-                active ? "bg-zinc-800" : ""
-              }`}
+              className={`grid size-10 place-items-center rounded-xl `}
             >
               <Icon
                 size={25}
@@ -27,7 +25,7 @@ const MobileNav = ({ onOpenSearch}) => {
                 aria-hidden="true"
               />
             </span>
-            <span className="truncate">{label}</span>
+            <span className={`truncate ${active ? "font-black text-[14px]" : ""}`}>{label}</span>
           </>
         )
 
