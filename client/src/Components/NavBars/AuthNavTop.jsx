@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
   const location = useLocation()
-  const[isLoggedIn, setIsLoggedIn] = useState(true);
+  const[isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
                   <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-white/70 backdrop-blur-sm text-zinc-900 border-b border-zinc-200 p-4 items-center flex justify-between">
