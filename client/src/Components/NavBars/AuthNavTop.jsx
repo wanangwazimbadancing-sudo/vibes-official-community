@@ -10,7 +10,7 @@ const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
 
                 
                 {/*------------------ logo ----------------- */}
-                <Link to='/auth'  >Home</Link>
+                <Link to='/'  >Home</Link>
                 
                 
                 {/* -------------------- right items ----------------- */}
@@ -36,11 +36,11 @@ const AuthNavTop = ({ onOpenSearch, isSearchOpen }) => {
                     <ShoppingBag className='hidden lg:flex' strokeWidth='1.3' size={20}/>
 
  <Link
-        to="/auth/profile"
+        to="/profile"
         title={ "Profile"}
-        aria-current={location.pathname === "/auth/profile" ? "page" : undefined}
+        aria-current={location.pathname === "/profile" ? "page" : undefined}
         className={`hidden md:flex h-10 items-center rounded-sm transition-colors  ${
-          location.pathname === "/auth/profile"
+          location.pathname === "/profile"
             ? "bg-zinc-900 text-gray-400"
             : "text-[#575757]"
         }`}

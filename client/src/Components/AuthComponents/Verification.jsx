@@ -88,7 +88,7 @@ const Verification = () => {
               />
             ))}
           </div>
- {code.every(Boolean) ?( <Link to="/auth" type="submit" className="w-[100px] px-30 my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded  font-medium disabled:cursor-not-allowed disabled:opacity-50" >Verify</Link>):(<p title="resend" className="cursor-pointer text-[#000]/60 dark:text-[#c1c1c1]/60">resend</p>)}
+ {code.every(Boolean) ?( <Link to="/" type="submit" className="w-[100px] px-30 my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded  font-medium disabled:cursor-not-allowed disabled:opacity-50" >Verify</Link>):(<p title="resend" className="cursor-pointer text-[#000]/60 dark:text-[#c1c1c1]/60">resend</p>)}
         </fieldset>
       </form>
 </div>

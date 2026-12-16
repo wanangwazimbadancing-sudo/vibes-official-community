@@ -75,7 +75,7 @@ const ProductDetails = ({ product }) => {
     <section className="min-h-screen px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <Link to="/auth/store" className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-zinc-300 transition hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"><ArrowLeft size={18} aria-hidden="true" /> Back to store</Link>
+          <Link to="/store" className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-zinc-300 transition hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"><ArrowLeft size={18} aria-hidden="true" /> Back to store</Link>
 
         </div>
 
@@ -323,7 +323,7 @@ const ProductDetails = ({ product }) => {
               Related products
             </h2>
             <Link
-              to="/auth/store"
+              to="/store"
               className="inline-flex items-center gap-1 text-sm text-zinc-400 transition hover:text-zinc-100"
             >
               View store
@@ -335,7 +335,7 @@ const ProductDetails = ({ product }) => {
             {relatedProducts.map((item) => (
               <Link
                 key={item.id}
-                to={`/auth/store/${item.id}`}
+                to={`/store/${item.id}`}
                 className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 transition hover:border-zinc-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"
               >
                 <img
@@ -366,7 +366,7 @@ const ProductView = () => {
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">Product not found</h1>
           <p className="mt-2 text-sm text-zinc-400">This product may have been removed or the link is incorrect.</p>
-          <Link to="/auth/store" className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-100 underline underline-offset-4">
+          <Link to="/store" className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-100 underline underline-offset-4">
             <ArrowLeft size={16} aria-hidden="true" />
             Back to store
           </Link>

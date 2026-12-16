@@ -74,8 +74,8 @@ const App = () => {
 
 
 
-      <Route path="/" element={<LandingPage /> }/>
-      <Route path="/auth" element={<AuthenticatedUser />}>
+      <Route path="/docs" element={<LandingPage /> }/>
+      <Route path="/" element={<AuthenticatedUser />}>
         <Route index element={<DashboardHome />} />
         <Route path="store" element={<MyStore />} />
         <Route path="store/:productId" element={<ProductView />} />

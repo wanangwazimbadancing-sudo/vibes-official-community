@@ -160,7 +160,7 @@ const Recommended = () => {
           />
           <Link
             key={`${type}-${activeItem.id}`}
-            to={isLive ? `/auth/live/${activeItem.id}` : '/auth/store'}
+            to={isLive ? `/live/${activeItem.id}` : '/store'}
             aria-label={isLive ? `Watch ${activeTitle}'s live trade` : `Browse ${activeTitle}`}
             className={`group recommendation-card-enter-${slideDirection} relative z-10 block overflow-hidden rounded-2xl  px-1 shadow-lg`}
           >
@@ -179,7 +179,7 @@ const Recommended = () => {
           style={{ width: 'min(82vw, 360px)' }}
         >
           <Link
-            to={isLive ? `/auth/live/${activeItem.id}` : '/auth/store'}
+            to={isLive ? `/live/${activeItem.id}` : '/store'}
             aria-label={isLive ? `Watch ${activeTitle}'s live trade` : `Browse ${activeTitle}`}
             className="group block"
           >
@@ -187,7 +187,7 @@ const Recommended = () => {
           </Link>
           <div className="mt-4 text-center">
             <Link
-              to={isLive ? `/auth/live/${activeItem.id}` : '/auth/store'}
+              to={isLive ? `/live/${activeItem.id}` : '/store'}
               className="text-xl font-semibold text-zinc-900 hover:text-rose-700"
             >
               {activeTitle}

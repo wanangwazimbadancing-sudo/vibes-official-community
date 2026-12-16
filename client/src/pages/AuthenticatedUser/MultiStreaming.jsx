@@ -6,7 +6,7 @@ const MultiStreaming = () => {
   const navigate = useNavigate()
 
   const startStreaming = () => {
-    navigate(`/auth/live/${liveTrades[0].id}`, { state: { isHost: true } })
+    navigate(`/live/${liveTrades[0].id}`, { state: { isHost: true } })
   }
 
   return (

@@ -82,7 +82,7 @@ const MyStore = ({ showNavigation = true }) => {
           >
             <div className="flex w-full items-center gap-3">
               <Link
-                to="/auth"
+                to="/"
                 aria-label="Back to dashboard"
                 className="lg:hidden md:inline dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
               >
@@ -129,7 +129,7 @@ const MyStore = ({ showNavigation = true }) => {
             {filteredItems.map((item) => (
               <Link
                 key={item.id}
-                to={`/auth/store/${item.id}`}
+                to={`/store/${item.id}`}
                 aria-label={`View ${item.title}`}
                 className="relative overflow-hidden rounded-lg bg-[#f4f4f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[#18181b]"
               >
@@ -287,7 +287,7 @@ const MyStore = ({ showNavigation = true }) => {
                   <li key={item.id} className="min-w-0">
                     <article className={viewMode === "list" ? "group flex gap-4 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900" : "group min-w-0"}>
                       <div className={viewMode === "list" ? "relative w-40 shrink-0 overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-900" : "relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"}>
-                        <Link to={`/auth/store/${item.id}`} aria-label={`View ${item.title}`}>
+                        <Link to={`/store/${item.id}`} aria-label={`View ${item.title}`}>
                           <img
                             src={item.image}
                             alt={item.title}
@@ -298,7 +298,7 @@ const MyStore = ({ showNavigation = true }) => {
                       <div className={viewMode === "list" ? "min-w-0 flex-1 py-1" : "pt-2.5"}>
                         <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{item.category}</p>
                         <Link
-                          to={`/auth/store/${item.id}`}
+                          to={`/store/${item.id}`}
                           className="mt-1 block truncate text-sm font-medium text-neutral-900 hover:underline dark:text-neutral-100"
                         >
                           {item.title}

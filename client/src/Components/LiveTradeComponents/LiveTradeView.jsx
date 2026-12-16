@@ -67,7 +67,7 @@ const LiveTradeView = () => {
         <div>
           <h1 className="text-2xl font-semibold">Live trade not found</h1>
           <p className="mt-2 text-sm text-zinc-400">This stream may have ended or the link is incorrect.</p>
-          <Link to="/auth" className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-100 underline underline-offset-4">
+          <Link to="/" className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-100 underline underline-offset-4">
             <ArrowLeft size={16} aria-hidden="true" />
             Back to live trades
           </Link>

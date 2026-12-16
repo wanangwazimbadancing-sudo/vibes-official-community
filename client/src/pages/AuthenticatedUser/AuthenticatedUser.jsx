@@ -8,7 +8,7 @@ import SearchPage from "../../Components/Pagecomponents/SearchPage"
 const AuthenticatedUser = () => {
   const { pathname } = useLocation()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const showTopNav = pathname === "/auth" || pathname === "/auth/"
+  const showTopNav = pathname === "/"
   const openSearch = useCallback(() => setIsSearchOpen(true), [])
   const closeSearch = useCallback(() => setIsSearchOpen(false), [])
 

@@ -10,7 +10,7 @@ const LiveTrade = () => {
         {liveTrades.map(({ id, host, viewers, video, language }) => (
           <Link
             key={id}
-            to={`/auth/live/${id}`}
+            to={`/live/${id}`}
             aria-label={`Watch ${host}'s live trade`}
             onMouseEnter={(event) => event.currentTarget.querySelector('video')?.play()}
             onMouseLeave={(event) => {

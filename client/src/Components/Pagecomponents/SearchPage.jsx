@@ -15,7 +15,7 @@ const searchItems = [
     description: `${store.location} · ${store.description}`,
     keywords: store.description,
     image: store.img,
-    to: "/auth/store",
+    to: "/store",
   })),
   ...liveTrades.map((trade) => ({
     id: `live-${trade.id}`,
@@ -23,7 +23,7 @@ const searchItems = [
     title: trade.host,
     description: `${trade.viewers.toLocaleString()} watching · Live trade`,
     keywords: "live trade stream",
-    to: `/auth/live/${trade.id}`,
+    to: `/live/${trade.id}`,
   })),
   ...mobileNavigationItems.filter(({ to }) => to).map((page) => ({
     id: `page-${page.to}`,
