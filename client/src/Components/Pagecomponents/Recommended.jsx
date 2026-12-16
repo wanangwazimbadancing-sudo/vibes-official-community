@@ -145,32 +145,27 @@ const Recommended = () => {
         <div className="relative" style={{ paddingTop: '48px' }}>
           <div
             aria-hidden="true"
-            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-white shadow-sm"
+            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-black/20 shadow-sm"
             style={{ left: '12%', right: '12%', top: 0 }}
           />
           <div
             aria-hidden="true"
-            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-white shadow-sm"
+            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-black/20 backdrop-blur-sm shadow-sm"
             style={{ left: '6%', right: '6%', top: '16px' }}
           />
           <div
             aria-hidden="true"
-            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-white shadow-sm"
+            className="absolute bottom-0 rounded-2xl border border-zinc-200 bg-black/20 backdrop-blur-sm shadow-sm"
             style={{ left: 0, right: 0, top: '32px' }}
           />
           <Link
             key={`${type}-${activeItem.id}`}
             to={isLive ? `/auth/live/${activeItem.id}` : '/auth/store'}
             aria-label={isLive ? `Watch ${activeTitle}'s live trade` : `Browse ${activeTitle}`}
-            className={`group recommendation-card-enter-${slideDirection} relative z-10 block overflow-hidden rounded-2xl bg-white px-3 shadow-lg`}
+            className={`group recommendation-card-enter-${slideDirection} relative z-10 block overflow-hidden rounded-2xl  px-1 shadow-lg`}
           >
             {renderMedia(activeItem, isLive, 'shadow-lg transition-shadow group-hover:shadow-xl', true, '1.62 / 1')}
-            <div className="mt-3 text-center">
-              <span className="text-xl font-semibold text-zinc-900 group-hover:text-rose-700">
-                {activeTitle}
-              </span>
-              <p className="mt-1 text-sm text-zinc-600">{getItemSubtitle(activeItem)}</p>
-            </div>
+
           </Link>
         </div>
       </div>

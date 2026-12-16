@@ -6,7 +6,7 @@ const MobileNav = ({ onOpenSearch}) => {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-[70] grid h-[82px] grid-cols-5 items-start border-t border-zinc-800/90 bg-zinc-950 px-1 pt-3 pb-[env(safe-area-inset-bottom)]  md:hidden"
+      className="fixed inset-x-0 bottom-0 z-[70] grid h-[82px] grid-cols-5 items-start border-t border-zinc-800/90 bg-white/80 backdrop-blur-sm px-1 pt-3  md:hidden"
       aria-label="Mobile navigation"
     >
       {mobileNavigationItems.map(({ label, icon: Icon, to }) => {
