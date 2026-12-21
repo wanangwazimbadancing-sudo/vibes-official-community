@@ -7,13 +7,18 @@ import { productItems } from "../../assets/ProductDummyData"
 import { storeData } from "../../assets/StoreDummyData"
 
 const categories = ["All", "Products", "Stores", "Live", "Pages"]
+const formatProductPrice = (product) => (
+  product.currency === "TL"
+    ? `${product.price.toFixed(2)} TL`
+    : `$${product.price.toFixed(2)}`
+)
 
 const searchItems = [
   ...productItems.map((product) => ({
     id: `product-${product.id}`,
     category: "Products",
     title: product.title,
-    description: `${product.category} · $${product.price.toFixed(2)}`,
+    description: `${product.category} · ${formatProductPrice(product)}`,
     keywords: `${product.description} ${product.seller}`,
     image: product.image,
     to: `/store/${product.id}`,

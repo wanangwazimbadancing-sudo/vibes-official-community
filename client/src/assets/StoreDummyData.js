@@ -43,7 +43,7 @@ export const storeData = [
   }
 ];
 
-export const maximumCatalogPrice = 500
+export const maximumCatalogPrice = 600
 
 export const priceRanges = [
   { value: "all", label: "Any price", min: 0, max: maximumCatalogPrice },

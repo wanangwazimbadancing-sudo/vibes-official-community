@@ -1,44 +1,37 @@
 import { useState } from "react"
-import {ArrowLeft,ArrowUpDown,LayoutGrid,List,MoreHorizontal,SlidersHorizontal,X,
-} from "lucide-react"
+import {ArrowLeft,Heart,SlidersHorizontal,X} from "lucide-react"
 import { Link } from "react-router-dom"
 import { productItems } from "../../assets/ProductDummyData"
-import{maximumCatalogPrice,priceRanges} from "../../assets/StoreDummyData"
+import { maximumCatalogPrice } from "../../assets/StoreDummyData"
 
+
+const categoryLabels = {
+  "Home and lifestyle": "Home",
+  Technology: "Tech",
+  Lifestyle: "Lifestyle",
+  "Art and design": "Design",
+  Photography: "Photo",
+  Hoodie: "Hoodie",
+}
 
 const categories = [...new Set(productItems.map((item) => item.category))]
+const formatPrice = (item) => (
+  item.currency === "TL"
+    ? `${item.price.toFixed(2)} TL`
+    : `$${item.price.toFixed(2)}`
+)
 
 const MyStore = ({ showNavigation = true }) => {
+  const [selectedCategories, setSelectedCategories] = useState([])
   const [minimumPrice, setMinimumPrice] = useState(0)
   const [maximumPrice, setMaximumPrice] = useState(maximumCatalogPrice)
-  const [selectedCategories, setSelectedCategories] = useState([])
-  const [sortOrder, setSortOrder] = useState("relevance")
-  const [viewMode, setViewMode] = useState("grid")
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
+  const [likedProducts, setLikedProducts] = useState(() => new Set())
 
-  const matchingPriceRange = priceRanges.find(
-    (range) => range.min === minimumPrice && range.max === maximumPrice,
-  )
-  const priceRangeValue = matchingPriceRange?.value ?? "custom"
-  const filteredItems = productItems
-    .filter((item) => (
-      item.price >= minimumPrice
-      && item.price <= maximumPrice
-      && (selectedCategories.length === 0 || selectedCategories.includes(item.category))
-    ))
-    .sort((first, second) => {
-      if (sortOrder === "price-low") return first.price - second.price
-      if (sortOrder === "price-high") return second.price - first.price
-      if (sortOrder === "name") return first.title.localeCompare(second.title)
-      return 0
-    })
-
-  const setPriceRange = (value) => {
-    const range = priceRanges.find((item) => item.value === value)
-    if (!range) return
-    setMinimumPrice(range.min)
-    setMaximumPrice(range.max)
-  }
+  const filteredItems = productItems.filter((item) => (
+    item.price >= minimumPrice
+    && item.price <= maximumPrice
+    && (selectedCategories.length === 0 || selectedCategories.includes(item.category))
+  ))
 
   const toggleCategory = (category) => {
     setSelectedCategories((currentCategories) => (
@@ -48,282 +41,213 @@ const MyStore = ({ showNavigation = true }) => {
     ))
   }
 
-  const clearFilters = () => {
+  const toggleProductLike = (productId) => {
+    setLikedProducts((currentLikedProducts) => {
+      const nextLikedProducts = new Set(currentLikedProducts)
+      if (nextLikedProducts.has(productId)) {
+        nextLikedProducts.delete(productId)
+      } else {
+        nextLikedProducts.add(productId)
+      }
+      return nextLikedProducts
+    })
+  }
+
+  const resetFilters = () => {
     setSelectedCategories([])
     setMinimumPrice(0)
     setMaximumPrice(maximumCatalogPrice)
   }
 
   const activeFilters = [
-    ...selectedCategories.map((category) => ({ id: category, label: category })),
+    ...selectedCategories,
     ...(minimumPrice > 0 || maximumPrice < maximumCatalogPrice
-      ? [{ id: "price", label: `$${minimumPrice} - $${maximumPrice}` }]
+      ? [`Price range: ${minimumPrice} - ${maximumPrice}`]
       : []),
   ]
 
-  const removeFilter = (filterId) => {
-    if (filterId === "price") {
-      setMinimumPrice(0)
-      setMaximumPrice(maximumCatalogPrice)
-      return
-    }
-    setSelectedCategories((currentCategories) =>
-      currentCategories.filter((category) => category !== filterId),
-    )
-  }
-
   return (
-    <section className="min-h-screen px-1 pb-2 text-[#8f8f8f] sm:px-1 md:bg-white md:text-neutral-900 dark:md:bg-[#09090b] dark:md:text-neutral-100">
-      <div className="mx-auto max-w-[700px] md:hidden">
+    <section className="min-h-screen bg-[#fafafa] px-4 pb-8 pt-3 text-[#111] sm:px-6 md:bg-white">
+      <div className="mx-auto w-full max-w-[760px]">
         {showNavigation && (
           <nav
             aria-label="Store navigation"
-            className="sticky top-0 z-30 mb-2 flex flex-col gap-5 bg-white py-2 dark:bg-[#09090b]"
+            className="mb-4 flex items-center gap-3 md:hidden"
           >
-            <div className="flex w-full items-center gap-3">
-              <Link
-                to="/"
-                aria-label="Back to dashboard"
-                className="lg:hidden md:inline dark:border-[#3f3f46] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
-              >
-                <ArrowLeft size={20} aria-hidden="true" />
-              </Link>
-
-              <p className="lg:hidden md:inline">Store</p>
-
-              <div className="ml-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Toggle price filter"
-                  aria-expanded={mobileFilterOpen}
-                  onClick={() => setMobileFilterOpen((isOpen) => !isOpen)}
-                  className="grid size-10 place-items-center text-[#18181b] transition hover:bg-[#f4f4f5] dark:text-[#f4f4f5] dark:hover:bg-[#27272a]"
-                >
-                  <ArrowUpDown size={18} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            {mobileFilterOpen && (
-              <label className="flex w-full items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[#52525b] dark:border-[#3f3f46] dark:bg-[#18181b] dark:text-[#d4d4d8]">
-                <SlidersHorizontal size={16} aria-hidden="true" />
-                <select
-                  value={priceRangeValue}
-                  onChange={(event) => setPriceRange(event.target.value)}
-                  aria-label="Filter by price range"
-                  className="h-10 w-full bg-transparent text-sm text-[#18181b] outline-none dark:text-[#f4f4f5]"
-                >
-                  {priceRanges.map((range) => (
-                    <option key={range.value} value={range.value} disabled={range.value === "custom"}>
-                      {range.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <Link
+              to="/"
+              aria-label="Back to dashboard"
+              className="grid size-9 place-items-center rounded-full text-[#171717] transition hover:bg-[#ededed]"
+            >
+              <ArrowLeft size={19} aria-hidden="true" />
+            </Link>
+            <h1 className="text-base font-semibold">Store</h1>
           </nav>
         )}
 
-        {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-2 gap-1">
-            {filteredItems.map((item) => (
-              <Link
-                key={item.id}
-                to={`/store/${item.id}`}
-                aria-label={`View ${item.title}`}
-                className="relative overflow-hidden rounded-lg bg-[#f4f4f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[#18181b]"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="block aspect-[3/4] w-full object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-10 text-white"
-                >
-                  <div>
-                    <p className="text-sm font-medium">{item.title}</p>
-                    <p className="mt-1 text-sm">${item.price.toFixed(2)}</p>
-                  </div>
-                  <MoreHorizontal size={18} aria-hidden="true" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-[#e4e4e7] px-4 py-10 text-center text-sm text-[#71717a] dark:border-[#3f3f46] dark:text-[#a1a1aa]">
-            No store items match these filters.
-          </p>
-        )}
-      </div>
+        <div className="sticky top-0 z-30 -mx-2 flex items-center gap-2 border-b border-black/[0.04] bg-[#fafafa]/95 px-2 py-2 backdrop-blur md:bg-white/95">
+          <div
+            role="group"
+            aria-label="Filter products by category"
+            className="live-trade-container flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1"
+          >
+            {categories.map((category) => {
+              const isSelected = selectedCategories.includes(category)
 
-      <div className="mx-auto hidden max-w-[1600px] px-5 py-5 md:block lg:px-8">
-        <div className="grid gap-6 md:grid-cols-[170px_minmax(0,1fr)] lg:grid-cols-[210px_minmax(0,1fr)]">
-          <aside className="sticky top-4 self-start  p-5" aria-label="Product filters">
-            <div className="mb-5 flex items-center justify-between ">
-              <h1 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">Filters</h1>
-              {activeFilters.length > 0 && (
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-label={`Filter by ${category}`}
+                  aria-pressed={isSelected}
+                  title={category}
+                  onClick={() => toggleCategory(category)}
+                  className={`inline-flex h-12 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors ${
+                    isSelected
+                      ? "bg-black text-white"
+                      : "text-[#777] hover:bg-[#ededed] hover:text-black"
+                  }`}
+                >
+                  <span>{categoryLabels[category] ?? category}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <details className="group relative shrink-0">
+            <summary
+              aria-label="Price filters"
+              className="grid size-10 cursor-pointer list-none place-items-center rounded-full text-[#555] transition hover:bg-[#ededed] hover:text-black [&::-webkit-details-marker]:hidden"
+            >
+             <SlidersHorizontal size={19} aria-hidden="true" />
+            </summary>
+            <div className="absolute right-0 top-12 z-30 w-64 rounded-xl border border-[#e5e5e5] bg-white p-4 shadow-lg">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-sm font-semibold">Price range</h2>
                 <button
                   type="button"
-                  onClick={clearFilters}
-                  className="text-xs text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                  onClick={resetFilters}
+                  className="text-xs text-[#666] underline underline-offset-2 hover:text-black"
                 >
                   Reset
                 </button>
-              )}
-            </div>
-
-            <fieldset className=" pb-5">
-              <legend className="mb-3 text-sm font-medium text-neutral-800 dark:text-neutral-200">Category</legend>
-              <div className="space-y-2.5">
-                {categories.map((category) => (
-                  <label key={category} className="flex cursor-pointer items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category)}
-                      onChange={() => toggleCategory(category)}
-                      className="size-3.5 accent-neutral-900 dark:accent-neutral-200"
-                    />
-                    <span>{category}</span>
-                  </label>
-                ))}
               </div>
-            </fieldset>
-
-            <fieldset className=" py-5">
-              <legend className="mb-3 text-sm font-medium text-neutral-800 dark:text-neutral-200">Price</legend>
-              <div className="space-y-4">
-                <label className="block text-xs text-neutral-500 dark:text-neutral-400">
-                  Minimum: <span className="font-medium text-neutral-800 dark:text-neutral-200">${minimumPrice}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max={maximumCatalogPrice}
-                    step="5"
-                    value={minimumPrice}
-                    onChange={(event) => setMinimumPrice(Math.min(Number(event.target.value), maximumPrice))}
-                    aria-label="Minimum product price"
-                    className="mt-2 block w-full accent-neutral-900 dark:accent-neutral-200"
-                  />
-                </label>
-                <label className="block text-xs text-neutral-500 dark:text-neutral-400">
-                  Maximum: <span className="font-medium text-neutral-800 dark:text-neutral-200">${maximumPrice}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max={maximumCatalogPrice}
-                    step="5"
-                    value={maximumPrice}
-                    onChange={(event) => setMaximumPrice(Math.max(Number(event.target.value), minimumPrice))}
-                    aria-label="Maximum product price"
-                    className="mt-2 block w-full accent-neutral-900 dark:accent-neutral-200"
-                  />
-                </label>
-                <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-                  <span>${minimumPrice.toFixed(2)}</span>
-                  <span>${maximumPrice.toFixed(2)}</span>
-                </div>
-              </div>
-            </fieldset>
-
-          </aside>
-
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-md text-neutral-500 dark:text-neutral-400" aria-live="polite">
-                Store
-              </p>
-              <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-
-
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  aria-label="Grid view"
-                  aria-pressed={viewMode === "grid"}
-                  className={`grid size-8 place-items-center rounded-md ${viewMode === "grid" ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100" : "text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
-                >
-                  <LayoutGrid size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  aria-label="List view"
-                  aria-pressed={viewMode === "list"}
-                  className={`grid size-8 place-items-center rounded-md ${viewMode === "list" ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100" : "text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"}`}
-                >
-                  <List size={17} aria-hidden="true" />
-                </button>
-              </div>
+              <label className="block text-xs text-[#666]">
+                Minimum: <span className="font-medium text-black">{minimumPrice}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max={maximumCatalogPrice}
+                  step="5"
+                  value={minimumPrice}
+                  onChange={(event) => setMinimumPrice(Math.min(Number(event.target.value), maximumPrice))}
+                  aria-label="Minimum product price"
+                  className="mt-2 block w-full accent-black"
+                />
+              </label>
+              <label className="mt-4 block text-xs text-[#666]">
+                Maximum: <span className="font-medium text-black">{maximumPrice}</span>
+                <input
+                  type="range"
+                  min="0"
+                  max={maximumCatalogPrice}
+                  step="5"
+                  value={maximumPrice}
+                  onChange={(event) => setMaximumPrice(Math.max(Number(event.target.value), minimumPrice))}
+                  aria-label="Maximum product price"
+                  className="mt-2 block w-full accent-black"
+                />
+              </label>
             </div>
+          </details>
+        </div>
 
-            <div className="live-trade-container mt-4 flex min-h-8 flex-wrap items-center gap-2 overflow-x-auto pb-2">
-              {activeFilters.map((filter) => (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => removeFilter(filter.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                >
-                  {filter.label}
-                  <X size={12} aria-hidden="true" />
-                </button>
-              ))}
-              {activeFilters.length > 0 && (
+        <div className="mt-3 flex min-h-8 items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {activeFilters.map((filter) => (
+              <span
+                key={filter}
+                className="inline-flex items-center gap-1 rounded-full bg-[#eeeeee] px-2.5 py-1 text-[11px] text-[#555]"
+              >
+                {filter}
                 <button
                   type="button"
-                  onClick={clearFilters}
-                  className="text-xs text-neutral-600 underline underline-offset-2 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                  onClick={() => {
+                    if (filter.startsWith("Price range:")) {
+                      setMinimumPrice(0)
+                      setMaximumPrice(maximumCatalogPrice)
+                    } else {
+                      toggleCategory(filter)
+                    }
+                  }}
+                  aria-label={`Remove ${filter} filter`}
+                  className="grid size-4 place-items-center rounded-full hover:bg-[#ddd]"
                 >
-                  Clear all
+                  <X size={11} aria-hidden="true" />
                 </button>
-              )}
-            </div>
-
-            {filteredItems.length > 0 ? (
-              <ul className={viewMode === "grid" ? "grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3" : "grid grid-cols-1 gap-4"}>
-                {filteredItems.map((item) => (
-                  <li key={item.id} className="min-w-0">
-                    <article className={viewMode === "list" ? "group flex gap-4 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900" : "group min-w-0"}>
-                      <div className={viewMode === "list" ? "relative w-40 shrink-0 overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-900" : "relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"}>
-                        <Link to={`/store/${item.id}`} aria-label={`View ${item.title}`}>
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className={`w-full object-cover transition duration-300 group-hover:scale-[1.02] ${viewMode === "grid" ? "aspect-[4/3]" : "aspect-[4/3] h-full"}`}
-                          />
-                        </Link>
-                      </div>
-                      <div className={viewMode === "list" ? "min-w-0 flex-1 py-1" : "pt-2.5"}>
-                        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{item.category}</p>
-                        <Link
-                          to={`/store/${item.id}`}
-                          className="mt-1 block truncate text-sm font-medium text-neutral-900 hover:underline dark:text-neutral-100"
-                        >
-                          {item.title}
-                        </Link>
-                        <p className="mt-1 text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                          ${item.price.toFixed(2)}
-                        </p>
-                        {viewMode === "list" && (
-                          <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
-                            {item.description}
-                          </p>
-                        )}
-                        <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{item.format}</p>
-                      </div>
-                    </article>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-xl border border-neutral-200 px-4 py-10 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                No products match these filters.
-              </p>
+              </span>
+            ))}
+            {activeFilters.length > 0 && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-[11px] text-[#666] underline underline-offset-2 hover:text-black"
+              >
+                Clear all
+              </button>
             )}
           </div>
         </div>
+
+        {filteredItems.length > 0 ? (
+          <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4">
+            {filteredItems.map((item) => (
+              <li key={item.id} className="min-w-0">
+                <article className="group min-w-0">
+                  <div className="group/image relative aspect-square overflow-hidden rounded-[10px] bg-white">
+                    <Link
+                      to={`/store/${item.id}`}
+                      aria-label={`View ${item.title}, ${formatPrice(item)}`}
+                      className="block h-full w-full"
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`${likedProducts.has(item.id) ? "Unlike" : "Like"} ${item.title}`}
+                      aria-pressed={likedProducts.has(item.id)}
+                      onClick={() => toggleProductLike(item.id)}
+                      className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-md bg-white text-[#000] shadow-sm opacity-100 transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f02525] sm:opacity-0 sm:group-hover/image:opacity-100 sm:group-focus-within/image:opacity-100"
+                    >
+                      <Heart
+                        size={20}
+                        strokeWidth={1.5}
+                        fill={likedProducts.has(item.id) ? "currentColor" : "none"}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                  <Link to={`/store/${item.id}`} className="block pt-2">
+                    <h2 className="truncate text-[15px] font-medium leading-5 text-[#171717]">
+                      {item.title}
+                    </h2>
+                    <p className="mt-1 text-[15px] font-semibold leading-5 text-[#171717]">
+                      {formatPrice(item)}
+                    </p>
+                  </Link>
+                </article>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-10 rounded-xl bg-[#f5f5f5] px-4 py-10 text-center text-sm text-[#666]">
+            No products match these filters.
+          </p>
+        )}
       </div>
     </section>
   )

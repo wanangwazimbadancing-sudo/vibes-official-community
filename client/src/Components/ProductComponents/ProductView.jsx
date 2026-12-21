@@ -1,17 +1,33 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, ChevronRight,  Download, HandshakeIcon, Menu, Send, Share2, UserMinus, UserPlus, X } from "lucide-react"
+import {
+  ArrowLeft,
+  ChevronRight,
+  Download,
+  HandshakeIcon,
+  Send,
+  Share2,
+  UserMinus,
+  UserPlus,
+} from "lucide-react"
 import { productItems } from "../../assets/ProductDummyData"
-import { reviewItems,productTabs,Comments} from "../../assets/ProductDummy"
+import { Comments, productTabs, reviewItems } from "../../assets/ProductDummy"
 
+const formatPrice = (item) => (
+  item.currency === "TL"
+    ? `${item.price.toFixed(2)} TL`
+    : `$${item.price.toFixed(2)}`
+)
 
 const ProductDetails = ({ product }) => {
-  const [comments, setComments] = useState(Comments);
+  const [comments, setComments] = useState(Comments)
   const [commentText, setCommentText] = useState("")
-  const [activeTab, setActiveTab] = useState("reviews")
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState("details")
   const [joined, setJoined] = useState(false)
   const [actionStatus, setActionStatus] = useState("")
+  const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "")
+  const [isAddedToCart, setIsAddedToCart] = useState(false)
+  const hasSizes = Boolean(product.sizes?.length)
   const relatedProducts = productItems.filter((item) => item.id !== product.id).slice(0, 4)
 
   const submitComment = (event) => {
@@ -48,7 +64,6 @@ const ProductDetails = ({ product }) => {
     } else if (activeTab === "discussion") {
       setActiveTab("reviews")
     }
-    setMenuOpen(false)
   }
 
   const shareProduct = async () => {
@@ -68,88 +83,165 @@ const ProductDetails = ({ product }) => {
         setActionStatus("Could not share this product.")
       }
     }
-    setMenuOpen(false)
   }
 
-  return (
-    <section className="min-h-screen px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <Link to="/store" className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-zinc-300 transition hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"><ArrowLeft size={18} aria-hidden="true" /> Back to store</Link>
+  const downloadName = product.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
 
+  return (
+    <section className="min-h-screen bg-white px-4 py-4 text-[#171717] sm:px-6 lg:px-8 lg:py-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-4">
+          <Link
+            to="/store"
+            className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-[#737373] transition hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+            Back to store
+          </Link>
         </div>
 
-
-
-        <div className="grid gap-8 md:grid-cols-2 md:items-start md:gap-8">
-          <div className="product-media-frame relative mx-auto w-full max-w-[420px] max-h-[220px] overflow-hidden rounded-2xl bg-black md:sticky md:top-6 md:mx-0 md:h-[calc(100vh-3rem)] md:max-w-none">
-            <img
-              src={product.image}
-              alt={product.title}
-              className="size-full object-cover"
-            />
-
-            <div className="absolute right-3 top-5 z-10 ">
-                       <div
-                  role="menu"
-                  aria-label="Product actions"
-                  className="absolute right-4 top-full z-20 mt-2 flex gap-2 "
+        <div className="grid gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-10 lg:gap-14">
+          <div className="relative mx-auto w-full max-w-[500px] md:sticky md:top-6 md:self-start">
+            <div className="relative aspect-[0.88/1] overflow-hidden rounded-xl bg-[#f7f7f7]">
+              <img
+                src={product.image}
+                alt={product.title}
+                className="size-full object-contain"
+              />
+              <div className="absolute right-3 top-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={shareProduct}
+                  aria-label="Share product"
+                  className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
                 >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={shareProduct}
-                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff] shadow-xl backdrop-blur-sm "
-                  >
-                    <Share2 size={16} aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      toggleCampaignMembership()
-                    }}
-                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff]  shadow-xl backdrop-blur-sm"
-                  >
-                    {joined ? (<UserMinus size={16} aria-hidden="true" />) : (<UserPlus size={16} aria-hidden="true" />)}
-                  </button>
+                  <Share2 size={17} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleCampaignMembership}
+                  aria-label={joined ? "Leave campaign" : "Join campaign"}
+                  className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
+                >
+                  {joined
+                    ? <UserMinus size={17} aria-hidden="true" />
+                    : <UserPlus size={17} aria-hidden="true" />}
+                </button>
+                {!hasSizes && (
                   <a
-                    role="menuitem"
                     href={product.image}
-                    download={`${product.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                    onClick={() => {
-                      setActionStatus(`${product.title} download started.`)
-                      setMenuOpen(false)
-                    }}
-                    className="grid  place-items-center p-2.5 text-sm rounded-md bg-[#fff] dark:bg-[#000] text-[#000] dark:text-[#fff]   shadow-xl backdrop-blur-sm "
+                    download={downloadName}
+                    onClick={() => setActionStatus(`${product.title} download started.`)}
+                    aria-label={`Download ${product.title}`}
+                    className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
                   >
-                    <Download size={16} aria-hidden="true" />
+                    <Download size={17} aria-hidden="true" />
                   </a>
-                </div>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="min-w-0 py-1">
+          <div className="min-w-0 py-1 md:py-0">
             <section aria-labelledby="product-heading">
-              <p className="text-sm font-medium uppercase tracking-[0.16em] text-zinc-400">
-                {product.category}
-              </p>
-              <h1 id="product-heading" className="mt-3 text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
+              <h1
+                id="product-heading"
+                className="text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#111] sm:text-[32px]"
+              >
                 {product.title}
               </h1>
-              <p className="mt-4 text-2xl font-semibold text-zinc-100">
-                ${product.price.toFixed(2)}
+              <p className="mt-1 text-[15px] text-[#8b8b8b]">{product.category}</p>
+              <p className="mt-4 text-[24px] font-semibold leading-tight text-[#111]">
+                {formatPrice(product)}
               </p>
+              <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#333]">
+                {product.description}
+              </p>
+              {!hasSizes && <p className="mt-2 text-sm text-[#777]">{product.format}</p>}
 
               {joined && (
-                <p className="mt-4 grid place-items-center w-[60px] h-[25px]  text-sm bg-[#844d00]  text-[#fff]">
-                  joined
+                <p className="mt-4 inline-flex rounded-full bg-[#f2f2f2] px-3 py-1 text-xs font-medium text-[#555]">
+                  Campaign member
+                </p>
+              )}
+
+              {hasSizes && (
+                <fieldset className="mt-6">
+                  <legend className="sr-only">Choose a size</legend>
+                  <div className="flex flex-wrap gap-3">
+                    {product.sizes.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        aria-pressed={selectedSize === size}
+                        onClick={() => {
+                          setSelectedSize(size)
+                          setIsAddedToCart(false)
+                        }}
+                        className={`grid h-12 min-w-14 place-items-center border px-4 text-sm font-medium transition ${
+                          selectedSize === size
+                            ? "border-black bg-black text-white"
+                            : "border-[#ededed] bg-white text-[#171717] hover:border-[#999]"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {hasSizes ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddedToCart(true)
+                    setActionStatus(`${product.title} (${selectedSize}) added to cart.`)
+                  }}
+                  className="mt-6 flex h-12 w-full items-center justify-center rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                >
+                  {isAddedToCart ? "Added to cart" : "Add to cart"}
+                </button>
+              ) : (
+                <a
+                  href={product.image}
+                  download={downloadName}
+                  onClick={() => setActionStatus(`${product.title} download started.`)}
+                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                >
+                  <Download size={16} aria-hidden="true" />
+                  Download product
+                </a>
+              )}
+
+              {product.measurements && (
+                <section className="mt-8">
+                  <h2 className="text-base font-semibold text-[#171717]">Diehards</h2>
+                  <p className="mt-2 text-sm leading-5 text-[#333]">
+                    Measurements may vary by 1–2 cm.
+                  </p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-5 text-[#333]">
+                    {product.measurements.map(({ size, chest, length }) => (
+                      <li key={size}>
+                        {size}: {chest} cm x {length} cm
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {actionStatus && (
+                <p role="status" aria-live="polite" className="mt-3 text-sm text-[#666]">
+                  {actionStatus}
                 </p>
               )}
             </section>
 
-            <div role="tablist" aria-label="Product information" className="mt-8 flex gap-7 border-b border-[#d2d1d1]">
+            <div
+              role="tablist"
+              aria-label="Product information"
+              className="mt-8 flex gap-6 overflow-x-auto border-b border-[#e5e5e5]"
+            >
               {productTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -158,13 +250,15 @@ const ProductDetails = ({ product }) => {
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-disabled={tab.id === "discussion" && !joined}
-                  aria-label={tab.id === "discussion" && !joined ? "Discussion (join the campaign to unlock)" : undefined}
+                  aria-label={tab.id === "discussion" && !joined
+                    ? "Discussion (join the campaign to unlock)"
+                    : undefined}
                   aria-controls={`${tab.id}-panel`}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`-mb-px border-b-2 px-0.5 pb-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`-mb-px shrink-0 border-b-2 px-0.5 pb-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-black ${
                     activeTab === tab.id
-                      ? "border-zinc-100 text-zinc-100"
-                      : "border-transparent text-zinc-400 hover:text-zinc-100"
+                      ? "border-black text-black"
+                      : "border-transparent text-[#8a8a8a] hover:text-black"
                   }`}
                 >
                   {tab.label}
@@ -173,33 +267,35 @@ const ProductDetails = ({ product }) => {
             </div>
 
             {activeTab === "details" && (
-              <section id="details-panel" role="tabpanel" aria-labelledby="details-tab" tabIndex={0} className="pt-6">
-                <h2 className="text-lg font-semibold text-zinc-100">Description</h2>
-                <p className="mt-2 leading-7 text-zinc-300">{product.description}</p>
-                <dl className="mt-6 divide-y divide-zinc-800 border-y border-zinc-800">
-                  <div className="flex justify-between gap-4 py-4 text-sm">
-                    <dt className="text-zinc-400">Creator</dt>
-                    <dd className="font-medium text-zinc-100">{product.seller}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4 py-4 text-sm">
-                    <dt className="text-zinc-400">Product type</dt>
-                    <dd className="font-medium text-zinc-100">{product.format}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4 py-4 text-sm">
-                    <dt className="text-zinc-400">Category</dt>
-                    <dd className="font-medium text-zinc-100">{product.category}</dd>
-                  </div>
-                </dl>
+              <section
+                id="details-panel"
+                role="tabpanel"
+                aria-labelledby="details-tab"
+                tabIndex={0}
+                className="pt-6"
+              >
+                <h2 className="text-base font-semibold text-[#171717]">Product details</h2>
+                <p className="mt-2 text-sm leading-6 text-[#444]">{product.description}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-5 text-[#444]">
+                  <li>Creator: {product.seller}</li>
+                  <li>Format: {product.format}</li>
+                  <li>Category: {product.category}</li>
+                </ul>
               </section>
             )}
 
             {activeTab === "reviews" && (
-              <section id="reviews-panel" role="tabpanel" aria-labelledby="reviews-tab" tabIndex={0} className="pt-6">
-                  <h2 className="text-lg font-semibold text-zinc-100 mb-5">Review List</h2>
-
-                <div className="divide-y divide-zinc-200">
+              <section
+                id="reviews-panel"
+                role="tabpanel"
+                aria-labelledby="reviews-tab"
+                tabIndex={0}
+                className="pt-6"
+              >
+                <h2 className="mb-4 text-base font-semibold text-[#171717]">Reviews</h2>
+                <div className="divide-y divide-[#ededed]">
                   {reviewItems.map((review) => (
-                    <article key={review.id} className="py-5 first:pt-0 last:pb-0">
+                    <article key={review.id} className="py-4 first:pt-0 last:pb-0">
                       <div className="flex gap-3">
                         <div
                           aria-hidden="true"
@@ -209,15 +305,17 @@ const ProductDetails = ({ product }) => {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline gap-x-2">
-                            <p className="text-sm font-semibold text-zinc-100">{review.name}</p>
-                            <span className="text-xs text-zinc-400">{review.date}</span>
+                            <p className="text-sm font-semibold text-[#171717]">{review.name}</p>
+                            <span className="text-xs text-[#8a8a8a]">{review.date}</span>
                           </div>
-
-                          <p className="mt-2 text-sm leading-6 text-zinc-300">{review.text}</p>
-                          <div className="mt-3 flex items-center gap-4 text-xs text-zinc-500">
-                            <button type="button" onClick={() => setActiveTab("discussion")}> Reply </button>
-
-                          </div>
+                          <p className="mt-2 text-sm leading-6 text-[#555]">{review.text}</p>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("discussion")}
+                            className="mt-2 text-xs text-[#777] underline underline-offset-2 hover:text-black"
+                          >
+                            Reply
+                          </button>
                         </div>
                       </div>
                     </article>
@@ -227,15 +325,21 @@ const ProductDetails = ({ product }) => {
             )}
 
             {activeTab === "discussion" && !joined && (
-              <section id="discussion-panel" role="tabpanel" aria-labelledby="discussion-tab" tabIndex={0} className="mt-6  p-4">
-                <h2 className="font-semibold text-zinc-100">Join the campaign to join the discussion</h2>
-                <p className="mt-1 text-sm leading-6 text-zinc-400">
+              <section
+                id="discussion-panel"
+                role="tabpanel"
+                aria-labelledby="discussion-tab"
+                tabIndex={0}
+                className="pt-6"
+              >
+                <h2 className="font-semibold text-[#171717]">Join the campaign to join the discussion</h2>
+                <p className="mt-1 text-sm leading-6 text-[#737373]">
                   Campaign members can take part in the product discussion.
                 </p>
                 <button
                   type="button"
                   onClick={toggleCampaignMembership}
-                  className="mt-4 inline-flex h-10 items-center justify-center gap-2 bg-[#000] dark:bg-[#fff] text-[#fff] dark:text-[#000] px-4 text-sm font-medium"
+                  className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-black px-4 text-sm font-medium text-white transition hover:bg-[#292929]"
                 >
                   <HandshakeIcon size={16} aria-hidden="true" />
                   Join campaign
@@ -244,19 +348,25 @@ const ProductDetails = ({ product }) => {
             )}
 
             {activeTab === "discussion" && joined && (
-              <section id="discussion-panel" role="tabpanel" aria-labelledby="discussion-tab" tabIndex={0} className="pt-6">
-                <div className="overflow-hidden ">
-                  <header className="flex items-center justify-between  px-4 py-4">
+              <section
+                id="discussion-panel"
+                role="tabpanel"
+                aria-labelledby="discussion-tab"
+                tabIndex={0}
+                className="pt-6"
+              >
+                <div className="overflow-hidden">
+                  <header className="flex items-center justify-between py-4">
                     <div>
-                      <h2 className="text-sm font-semibold text-zinc-100">Campaign chat</h2>
-                      <p className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                      <h2 className="text-sm font-semibold text-[#171717]">Campaign chat</h2>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[#777]">
                         <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                         {comments.length + 8} members active
                       </p>
                     </div>
                   </header>
 
-                  <div aria-live="polite" className="max-h-[360px] space-y-5 overflow-y-auto px-4 py-5">
+                  <div aria-live="polite" className="max-h-[360px] space-y-5 overflow-y-auto py-4">
                     {comments.map((comment) => (
                       <article key={comment.id} className={`flex gap-3 ${comment.isMine ? "flex-row-reverse" : ""}`}>
                         <div
@@ -267,13 +377,13 @@ const ProductDetails = ({ product }) => {
                         </div>
                         <div className={`max-w-[78%] ${comment.isMine ? "items-end text-right" : ""}`}>
                           <div className={`mb-1.5 flex items-baseline gap-2 ${comment.isMine ? "justify-end" : ""}`}>
-                            <p className="text-xs font-semibold text-zinc-200">{comment.author}</p>
-                            <time className="text-[10px] text-zinc-500">{comment.time}</time>
+                            <p className="text-xs font-semibold text-[#333]">{comment.author}</p>
+                            <time className="text-[10px] text-[#888]">{comment.time}</time>
                           </div>
                           <p className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-left text-sm leading-6 ${
                             comment.isMine
-                              ? "rounded-br-md bg-zinc-100 text-zinc-900"
-                              : "rounded-bl-md border border-zinc-800 bg-zinc-900 text-zinc-200"
+                              ? "rounded-br-md bg-[#f0f0f0] text-[#222]"
+                              : "rounded-bl-md border border-[#ededed] bg-white text-[#333]"
                           }`}>
                             {comment.text}
                           </p>
@@ -282,8 +392,8 @@ const ProductDetails = ({ product }) => {
                     ))}
                   </div>
 
-                  <form onSubmit={submitComment} className="border-t border-zinc-800 p-3">
-                    <div className="flex items-end gap-2 rounded-xl  bg-zinc-900 px-3 py-2 focus-within:border-zinc-500">
+                  <form onSubmit={submitComment} className="border-t border-[#e5e5e5] py-3">
+                    <div className="flex items-end gap-2 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 focus-within:border-[#aaa]">
                       <textarea
                         id="product-comment"
                         value={commentText}
@@ -299,13 +409,13 @@ const ProductDetails = ({ product }) => {
                         placeholder="Write a message..."
                         aria-label="Chat message"
                         rows="1"
-                        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
+                        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-[#171717] outline-none placeholder:text-[#999]"
                       />
                       <button
                         type="submit"
                         disabled={!commentText.trim()}
                         aria-label="Send message"
-                        className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-zinc-100 text-zinc-900 transition  disabled:cursor-not-allowed disabled:opacity-30"
+                        className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-black text-white transition disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Send size={16} aria-hidden="true" />
                       </button>
@@ -317,14 +427,14 @@ const ProductDetails = ({ product }) => {
           </div>
         </div>
 
-        <section aria-labelledby="related-products-heading" className="mt-14 border-t border-zinc-800 pt-8">
+        <section aria-labelledby="related-products-heading" className="mt-14 border-t border-[#e5e5e5] pt-8">
           <div className="mb-5 flex items-center justify-between gap-4">
-            <h2 id="related-products-heading" className="text-xl font-semibold text-zinc-100">
+            <h2 id="related-products-heading" className="text-xl font-semibold text-[#171717]">
               Related products
             </h2>
             <Link
               to="/store"
-              className="inline-flex items-center gap-1 text-sm text-zinc-400 transition hover:text-zinc-100"
+              className="inline-flex items-center gap-1 text-sm text-[#777] transition hover:text-black"
             >
               View store
               <ChevronRight size={16} aria-hidden="true" />
@@ -336,16 +446,16 @@ const ProductDetails = ({ product }) => {
               <Link
                 key={item.id}
                 to={`/store/${item.id}`}
-                className="group overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 transition hover:border-zinc-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-500"
+                className="group min-w-0 overflow-hidden rounded-xl bg-[#f7f7f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               >
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                  className="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                 />
-                <div className="p-3">
-                  <p className="truncate text-sm font-medium text-zinc-100">{item.title}</p>
-                  <p className="mt-1 text-sm text-zinc-400">${item.price.toFixed(2)}</p>
+                <div className="bg-white py-2">
+                  <p className="truncate text-sm font-medium text-[#171717]">{item.title}</p>
+                  <p className="mt-1 text-sm text-[#555]">{formatPrice(item)}</p>
                 </div>
               </Link>
             ))}
@@ -362,11 +472,16 @@ const ProductView = () => {
 
   if (!product) {
     return (
-      <section className="grid min-h-[70vh] place-items-center px-4 text-center text-zinc-100">
+      <section className="grid min-h-[70vh] place-items-center bg-white px-4 text-center">
         <div>
-          <h1 className="text-2xl font-semibold text-zinc-100">Product not found</h1>
-          <p className="mt-2 text-sm text-zinc-400">This product may have been removed or the link is incorrect.</p>
-          <Link to="/store" className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-100 underline underline-offset-4">
+          <h1 className="text-2xl font-semibold text-[#171717]">Product not found</h1>
+          <p className="mt-2 text-sm text-[#737373]">
+            This product may have been removed or the link is incorrect.
+          </p>
+          <Link
+            to="/store"
+            className="mt-5 inline-flex items-center gap-2 text-sm text-[#171717] underline underline-offset-4"
+          >
             <ArrowLeft size={16} aria-hidden="true" />
             Back to store
           </Link>

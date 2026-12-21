@@ -8,13 +8,21 @@ import winnerImage from "./Photos/Winner.jpg"
 export const productItems = [
   {
     id: 1,
-    title: "Modern home",
+    title: "Nocturna Dollar",
     image: homeImage,
-    price: 250,
-    category: "Home and lifestyle",
-    format: "Digital download",
-    seller: "Vibes Creator",
-    description: "A curated modern home visual, ready to bring fresh inspiration to your next project.",
+    price: 549.99,
+    currency: "TL",
+    category: "Hoodie",
+    format: "Physical product",
+    seller: "Nocturna Studio",
+    description: "Nocturna Basic hoodie combines comfort with a clean, simple, and stylish design.",
+    sizes: ["S", "M", "L", "XL"],
+    measurements: [
+      { size: "XL", chest: 64, length: 76 },
+      { size: "L", chest: 62, length: 74 },
+      { size: "M", chest: 60, length: 72 },
+      { size: "S", chest: 58, length: 70 },
+    ],
   },
   {
     id: 2,
