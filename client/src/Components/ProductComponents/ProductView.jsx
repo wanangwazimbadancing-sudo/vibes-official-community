@@ -4,67 +4,25 @@ import {
   ArrowLeft,
   ChevronRight,
   Download,
-  HandshakeIcon,
-  Send,
   Share2,
-  UserMinus,
-  UserPlus,
 } from "lucide-react"
 import { productItems } from "../../assets/ProductDummyData"
-import { Comments, productTabs, reviewItems } from "../../assets/ProductDummy"
+import { productTabs, reviewItems } from "../../assets/ProductDummy"
 
 const formatPrice = (item) => (
   item.currency === "TL"
     ? `${item.price.toFixed(2)} TL`
     : `$${item.price.toFixed(2)}`
 )
+const visibleProductTabs = productTabs.filter((tab) => tab.id !== "discussion")
 
 const ProductDetails = ({ product }) => {
-  const [comments, setComments] = useState(Comments)
-  const [commentText, setCommentText] = useState("")
   const [activeTab, setActiveTab] = useState("details")
-  const [joined, setJoined] = useState(false)
   const [actionStatus, setActionStatus] = useState("")
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "")
   const [isAddedToCart, setIsAddedToCart] = useState(false)
   const hasSizes = Boolean(product.sizes?.length)
   const relatedProducts = productItems.filter((item) => item.id !== product.id).slice(0, 4)
-
-  const submitComment = (event) => {
-    event.preventDefault()
-    const text = commentText.trim()
-
-    if (!text) return
-
-    setComments((currentComments) => [
-      ...currentComments,
-      {
-        id: Date.now(),
-        author: "You",
-        initials: "YO",
-        avatarClass: "bg-zinc-100 text-zinc-900",
-        text,
-        time: "Just now",
-        isMine: true,
-      },
-    ])
-    setCommentText("")
-  }
-
-  const toggleCampaignMembership = () => {
-    const willJoin = !joined
-    setJoined(willJoin)
-    setActionStatus(
-      willJoin
-        ? `You joined the ${product.title} campaign.`
-        : `You left the ${product.title} campaign.`,
-    )
-    if (willJoin) {
-      setActiveTab("discussion")
-    } else if (activeTab === "discussion") {
-      setActiveTab("reviews")
-    }
-  }
 
   const shareProduct = async () => {
     try {
@@ -117,16 +75,6 @@ const ProductDetails = ({ product }) => {
                 >
                   <Share2 size={17} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={toggleCampaignMembership}
-                  aria-label={joined ? "Leave campaign" : "Join campaign"}
-                  className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
-                >
-                  {joined
-                    ? <UserMinus size={17} aria-hidden="true" />
-                    : <UserPlus size={17} aria-hidden="true" />}
-                </button>
                 {!hasSizes && (
                   <a
                     href={product.image}
@@ -158,12 +106,6 @@ const ProductDetails = ({ product }) => {
                 {product.description}
               </p>
               {!hasSizes && <p className="mt-2 text-sm text-[#777]">{product.format}</p>}
-
-              {joined && (
-                <p className="mt-4 inline-flex rounded-full bg-[#f2f2f2] px-3 py-1 text-xs font-medium text-[#555]">
-                  Campaign member
-                </p>
-              )}
 
               {hasSizes && (
                 <fieldset className="mt-6">
@@ -242,17 +184,13 @@ const ProductDetails = ({ product }) => {
               aria-label="Product information"
               className="mt-8 flex gap-6 overflow-x-auto border-b border-[#e5e5e5]"
             >
-              {productTabs.map((tab) => (
+              {visibleProductTabs.map((tab) => (
                 <button
                   key={tab.id}
                   id={`${tab.id}-tab`}
                   type="button"
                   role="tab"
                   aria-selected={activeTab === tab.id}
-                  aria-disabled={tab.id === "discussion" && !joined}
-                  aria-label={tab.id === "discussion" && !joined
-                    ? "Discussion (join the campaign to unlock)"
-                    : undefined}
                   aria-controls={`${tab.id}-panel`}
                   onClick={() => setActiveTab(tab.id)}
                   className={`-mb-px shrink-0 border-b-2 px-0.5 pb-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-black ${
@@ -309,118 +247,10 @@ const ProductDetails = ({ product }) => {
                             <span className="text-xs text-[#8a8a8a]">{review.date}</span>
                           </div>
                           <p className="mt-2 text-sm leading-6 text-[#555]">{review.text}</p>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab("discussion")}
-                            className="mt-2 text-xs text-[#777] underline underline-offset-2 hover:text-black"
-                          >
-                            Reply
-                          </button>
                         </div>
                       </div>
                     </article>
                   ))}
-                </div>
-              </section>
-            )}
-
-            {activeTab === "discussion" && !joined && (
-              <section
-                id="discussion-panel"
-                role="tabpanel"
-                aria-labelledby="discussion-tab"
-                tabIndex={0}
-                className="pt-6"
-              >
-                <h2 className="font-semibold text-[#171717]">Join the campaign to join the discussion</h2>
-                <p className="mt-1 text-sm leading-6 text-[#737373]">
-                  Campaign members can take part in the product discussion.
-                </p>
-                <button
-                  type="button"
-                  onClick={toggleCampaignMembership}
-                  className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-black px-4 text-sm font-medium text-white transition hover:bg-[#292929]"
-                >
-                  <HandshakeIcon size={16} aria-hidden="true" />
-                  Join campaign
-                </button>
-              </section>
-            )}
-
-            {activeTab === "discussion" && joined && (
-              <section
-                id="discussion-panel"
-                role="tabpanel"
-                aria-labelledby="discussion-tab"
-                tabIndex={0}
-                className="pt-6"
-              >
-                <div className="overflow-hidden">
-                  <header className="flex items-center justify-between py-4">
-                    <div>
-                      <h2 className="text-sm font-semibold text-[#171717]">Campaign chat</h2>
-                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[#777]">
-                        <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                        {comments.length + 8} members active
-                      </p>
-                    </div>
-                  </header>
-
-                  <div aria-live="polite" className="max-h-[360px] space-y-5 overflow-y-auto py-4">
-                    {comments.map((comment) => (
-                      <article key={comment.id} className={`flex gap-3 ${comment.isMine ? "flex-row-reverse" : ""}`}>
-                        <div
-                          aria-hidden="true"
-                          className={`grid size-8 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${comment.avatarClass}`}
-                        >
-                          {comment.initials}
-                        </div>
-                        <div className={`max-w-[78%] ${comment.isMine ? "items-end text-right" : ""}`}>
-                          <div className={`mb-1.5 flex items-baseline gap-2 ${comment.isMine ? "justify-end" : ""}`}>
-                            <p className="text-xs font-semibold text-[#333]">{comment.author}</p>
-                            <time className="text-[10px] text-[#888]">{comment.time}</time>
-                          </div>
-                          <p className={`whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-left text-sm leading-6 ${
-                            comment.isMine
-                              ? "rounded-br-md bg-[#f0f0f0] text-[#222]"
-                              : "rounded-bl-md border border-[#ededed] bg-white text-[#333]"
-                          }`}>
-                            {comment.text}
-                          </p>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-
-                  <form onSubmit={submitComment} className="border-t border-[#e5e5e5] py-3">
-                    <div className="flex items-end gap-2 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 focus-within:border-[#aaa]">
-                      <textarea
-                        id="product-comment"
-                        value={commentText}
-                        onChange={(event) => setCommentText(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" && !event.shiftKey) {
-                            event.preventDefault()
-                            if (commentText.trim()) {
-                              event.currentTarget.form?.requestSubmit()
-                            }
-                          }
-                        }}
-                        placeholder="Write a message..."
-                        aria-label="Chat message"
-                        rows="1"
-                        className="max-h-28 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-sm text-[#171717] outline-none placeholder:text-[#999]"
-                      />
-                      <button
-                        type="submit"
-                        disabled={!commentText.trim()}
-                        aria-label="Send message"
-                        className="mb-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-black text-white transition disabled:cursor-not-allowed disabled:opacity-30"
-                      >
-                        <Send size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </form>
                 </div>
               </section>
             )}
