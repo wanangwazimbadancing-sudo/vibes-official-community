@@ -127,7 +127,7 @@ const SearchPage = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="platform-search-heading"
-        className="h-full w-full max-w-2xl  overflow-y-auto lg:rounded-2xl shadow-lg border border-zinc-200   bg-white text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
+        className="h-full w-full max-w-2xl  overflow-y-auto lg:rounded-2xl shadow-lg border border-zinc-200   bg-white/95 backdrop-blur-sm text-neutral-900  dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 sm:max-h-[min(90dvh,42rem)]"
       >
 
 
@@ -210,7 +210,7 @@ const SearchPage = ({ isOpen, onClose }) => {
                       rememberSearch(query || item.title)
                       onClose()
                     }}
-                    className="flex min-w-0 items-center gap-3 rounded-xl bg-white px-3 py-2.5 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                    className="flex min-w-0 items-center gap-3 rounded-xl  px-3 py-2.5 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{item.title}</span>

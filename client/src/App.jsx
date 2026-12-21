@@ -13,14 +13,14 @@ import LandingPage from "./pages/LandingPage"
 
 import AuthenticatedUser from "./pages/AuthenticatedUser/AuthenticatedUser"
 import NetworkError from "./Components/AlertComponents/NetworkError"
-import VideoClipping from "./pages/AuthenticatedUser/VideoClipping"
-import MultiStreaming from "./pages/AuthenticatedUser/MultiStreaming"
+
 import Profile from "./pages/AuthenticatedUser/Profile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
 import AdminPage from "./pages/AdminUser/AdminHome"
 import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
 import MyStore from "./pages/AuthenticatedUser/MyStore"
 import ProductView from "./Components/ProductComponents/ProductView"
+import Create from "./pages/AuthenticatedUser/Create"
 
 const App = () => {
 
@@ -79,7 +79,7 @@ const App = () => {
         <Route index element={<DashboardHome />} />
         <Route path="store" element={<MyStore />} />
         <Route path="store/:productId" element={<ProductView />} />
-        <Route path="stream" element={<MultiStreaming />} />
+        <Route path="new" element={<Create />} />
         <Route path="live/:liveId" element={<LiveTradeView />} />
         <Route path="profile" element={<Profile />} />
         <Route path="admin" element={<AdminPage />} />
