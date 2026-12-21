@@ -1,11 +1,6 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import {
-  ArrowLeft,
-  ChevronRight,
-  Download,
-  Share2,
-} from "lucide-react"
+import {ArrowLeft,ChevronRight,Download,Share,ShoppingBag} from "lucide-react"
 import { productItems } from "../../assets/ProductDummyData"
 import { productTabs, reviewItems } from "../../assets/ProductDummy"
 
@@ -71,9 +66,9 @@ const ProductDetails = ({ product }) => {
                   type="button"
                   onClick={shareProduct}
                   aria-label="Share product"
-                  className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
+                  className="grid size-10 place-items-center rounded-md bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
                 >
-                  <Share2 size={17} aria-hidden="true" />
+                  <Share size={17} aria-hidden="true" />
                 </button>
                 {!hasSizes && (
                   <a
@@ -81,7 +76,7 @@ const ProductDetails = ({ product }) => {
                     download={downloadName}
                     onClick={() => setActionStatus(`${product.title} download started.`)}
                     aria-label={`Download ${product.title}`}
-                    className="grid size-10 place-items-center rounded-full bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
+                    className="grid size-10 place-items-center rounded-md bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
                   >
                     <Download size={17} aria-hidden="true" />
                   </a>
@@ -145,15 +140,17 @@ const ProductDetails = ({ product }) => {
                   {isAddedToCart ? "Added to cart" : "Add to cart"}
                 </button>
               ) : (
-                <a
-                  href={product.image}
-                  download={downloadName}
-                  onClick={() => setActionStatus(`${product.title} download started.`)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddedToCart(true)
+                    setActionStatus(`${product.title} added to cart.`)
+                  }}
                   className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                 >
-                  <Download size={16} aria-hidden="true" />
-                  Download product
-                </a>
+                  <ShoppingBag size={16} aria-hidden="true" />
+                  Purchase
+                </button>
               )}
 
               {product.measurements && (
@@ -172,11 +169,7 @@ const ProductDetails = ({ product }) => {
                 </section>
               )}
 
-              {actionStatus && (
-                <p role="status" aria-live="polite" className="mt-3 text-sm text-[#666]">
-                  {actionStatus}
-                </p>
-              )}
+
             </section>
 
             <div
