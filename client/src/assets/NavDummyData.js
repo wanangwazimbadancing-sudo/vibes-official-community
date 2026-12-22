@@ -13,6 +13,7 @@ export const navigationItems = [
 export const mobileNavigationItems = [
   { label: "Home", icon: Home, to: "/" },
   { label: "Search", icon: Search, },
+  { label: "New", icon: Plus, to: "/new" },
   { label: "Store", icon: GalleryVerticalEndIcon, to: "/store" },
   { label: "Profile", icon: UserCircle, to: "/profile" },
 ]
