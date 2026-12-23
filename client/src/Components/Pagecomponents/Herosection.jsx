@@ -15,8 +15,8 @@ const HeroSection = () => {
 
  <nav className="fixed inset-x-0 top-0 z-50 flex w-full flex-col items-center bg-white/95 backdrop-blur-md dark:bg-[#09090b]/95">
                     <div className="flex items-center justify-between border-b border-[#e5e7eb] p-4 md:px-24 lg:px-32 xl:px-40 md:py-4 w-full dark:border-[#27272a]">
-        <Link to="/docs" className="logo text-lg" aria-label="OnTrib home">
-          OnTrib
+        <Link to="/docs" className="logo text-lg" aria-label="Vibes home">
+          Vibes
         </Link>
                         <div id="menu" className={`${mobileOpen ? 'max-md:w-full' : 'max-md:w-0'} max-md:fixed max-md:top-0 max-md:z-50 max-md:left-0 max-md:transition-all max-md:duration-300 max-md:overflow-hidden max-md:h-screen bg-white dark:bg-black max-md:backdrop-blur max-md:flex-col max-md:justify-center flex items-center gap-7 text-sm`}>
                             <a href="#" onClick={() => setMobileOpen(false)} className="text-[#18181b] hover:text-[#52525b] dark:text-[#e4e4e7] dark:hover:text-[#a1a1aa]">Home</a>
@@ -47,7 +47,7 @@ const HeroSection = () => {
                 </div>
 
                 <h1 className="mt-5 max-w-[640px] px-4 text-center text-4xl font-medium text-[#18181b] dark:text-[#f4f4f5] md:text-[40px]">
-                    Grow your audience with OnTrib
+                    Grow your audience with Vibes, the all-in-one platform for creators
                 </h1>
                 <p className="mt-3 max-w-[460px] px-4 text-center text-sm text-[#52525b] dark:text-[#a1a1aa] md:text-base">
                     Stream across your favorite platforms, connect with your community, and turn your content into new opportunities.
@@ -57,10 +57,10 @@ const HeroSection = () => {
                     <Link to="/join" className="cursor-pointer rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-white transition hover:bg-[#27272a] group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
                          <div className="relative overflow-hidden">
                             <span className="block transition-transform duration-200 group-hover:-translate-y-full">
-                                Join OnTrib
+                                Join Vibes
                             </span>
                             <span className="absolute top-0 left-0 block transition-transform duration-200 group-hover:translate-y-0 translate-y-full">
-                                Join OnTrib
+                                Join Vibes
                             </span>
                         </div>
                     </Link>

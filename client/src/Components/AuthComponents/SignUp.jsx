@@ -1,38 +1,52 @@
 import { Link, useNavigate } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import AuthVideoPanel from "./AuthVideoPanel"
+import { signUp } from "../../lib/Auth"
 import { useState } from "react"
 
 const SignUp = () => {
-  const [email, setEmail] = useState("")
-  const [error, setError] = useState("")
-  const navigate = useNavigate()
+ const navigate = useNavigate()
+const [name, setName] = useState("")
+const [email, setEmail] = useState("")
+const [password, setPassword] = useState("")
+const [error, setError] = useState("")
+const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
+const handleSubmit = async (event) => {
+  event.preventDefault()
+  setError("")
+  setLoading(true)
 
-    const trimmedEmail = email.trim()
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-    if (!emailPattern.test(trimmedEmail)) {
-      setError("Please enter a valid email address.")
-      return
-    }
-
-    setError("")
-    navigate("/verify")
+  try {
+    const data = await signUp(name.trim(), email.trim(), password)
+    navigate(data.session ? "/" : "/verify")
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
 <div className="flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
   <main className="flex w-full flex-col items-center justify-center px-4 py-8 lg:px-8">
+
 <Logo />
     <legend className="text-2xl font-bold mb-6">Join Now</legend>
+
             <form onSubmit={handleSubmit} className="text-zinc-300 max-w-[340px] mx-4 p-6 text-left text-sm">
 
+
               <fieldset>
-               <label className="font-medium" htmlFor="username">Name<sup className="text-red-600">*</sup> :</label>
-            <input id="username" className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="text" placeholder="Enter Name" required />
+                 {/*---------- name input field ---------------*/}
+            <label className="font-medium" htmlFor="username">Name<sup className="text-red-600">*</sup> :</label>
+            <input id="username" value={name} onChange={(event) => {
+              setName(event.target.value)
+              if (error) setError("")
+            }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="text" placeholder="Enter Name" required />
+            
+
+            {/* ------------- email input field ---------------- */}
             <label className="font-medium" htmlFor="email">Email<sup className="text-red-600">*</sup> :</label>
             <input id="email" value={email} onChange={(event) => {
               setEmail(event.target.value)
@@ -40,13 +54,23 @@ const SignUp = () => {
             }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="email" placeholder="Enter email" required />
             {error && <p className="mb-3 text-red-400" role="alert">{error}</p>}
 
+
+             {/* // password input field */}
             <label className="font-medium" htmlFor="password">Password<sup className="text-red-600">*</sup> :</label>
-            <input id="password" className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="password" placeholder="Enter password" required />
+            <input id="password" value={password} onChange={(event) => {
+              setPassword(event.target.value)
+              if (error) setError("")
+            }}
+          minLength={6}
+           className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="password" placeholder="Enter password" required />
             <div className="flex items-center justify-between">
 
             <div className="w-full flex justify-between items-center "> 
             <Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]/60">have an account ? Login</Link>
-            <button type="submit" className="my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded  font-medium ">Register</button>
+            <button disabled={loading} aria-busy={loading} type="submit" className="my-3 inline-flex items-center justify-center gap-2 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded font-medium disabled:cursor-wait disabled:opacity-70">
+              {loading && <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-r-transparent animate-spin" />}
+              {loading ? "Creating account..." : "Register"}
+            </button>
             </div>
             </div>
               </fieldset>

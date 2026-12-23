@@ -6,7 +6,7 @@ const Footer = () => {
 
             <footer id="Contact" className=" px-4 sm:px-6 md:px-8 lg:px-20">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-4 border-t border-zinc-800 pb-4">
-                        <p className="text-sm text-zinc-400">&copy; {new Date().getFullYear()} OnTrib. All Rights Reserved.</p>
+                        <p className="text-sm text-zinc-400">&copy; {new Date().getFullYear()} Vibes. All Rights Reserved.</p>
                         <a href="termspolicy" target="_blank" className="text-sm text-zinc-400 cursor-pointer">Terms & Policy</a>
                                                     <div className="flex gap-4">
                                 <a href="https://www.twitter.com" target="_blank" rel="noopener noreferrer" >

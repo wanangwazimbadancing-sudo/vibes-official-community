@@ -1,3 +1,4 @@
+import { signIn } from "../../lib/Auth"
 import { Link, useNavigate } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import AuthVideoPanel from "./AuthVideoPanel"
@@ -8,20 +9,23 @@ const Login = () => {
   const [error, setError] = useState("")
   const navigate = useNavigate()
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
+const [password, setPassword] = useState("")
+const [loading, setLoading] = useState(false)
 
-    const trimmedEmail = email.trim()
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const handleSubmit = async (event) => {
+  event.preventDefault()
+  setError("")
+  setLoading(true)
 
-    if (!emailPattern.test(trimmedEmail)) {
-      setError("Please enter a valid email address.")
-      return
-    }
-
-    setError("")
-    navigate("/verify")
+  try {
+    await signIn(email.trim(), password)
+    navigate("/")
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setLoading(false)
   }
+}
 
   return (
 <div className="flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
@@ -36,14 +40,16 @@ const Login = () => {
               setEmail(event.target.value)
               if (error) setError("")
             }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="email" placeholder="Enter email" required />
-            {error && <p className="mb-3 text-red-400" role="alert">{error}</p>}
             <label className="font-medium" htmlFor="password">Password<sup className="text-red-600">*</sup> :</label>
-            <input id="password" className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="password" placeholder="Enter password" required />
+            <input id="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="password" placeholder="Enter password" required />
             <div className="flex items-center justify-between">
-
+            {error && <p className="mb-3 text-red-400" role="alert">{error}</p>}
             <div className="w-full flex justify-between items-center "> 
             <Link to="/resetpassword" className="text-[#000]/60 dark:text-[#c1c1c1]/60">forgot password?</Link>
-            <button type="submit" className="my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded  font-medium">login</button>
+            <button disabled={loading} aria-busy={loading} type="submit" className="my-3 inline-flex items-center justify-center gap-2 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded font-medium disabled:cursor-wait disabled:opacity-70">
+              {loading && <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-r-transparent animate-spin" />}
+              {loading ? "Logging in..." : "login"}
+            </button>
             </div>
             </div>
               </fieldset>
@@ -53,7 +59,7 @@ const Login = () => {
 
         </form>
         <button
-          type="button"
+          type="submit"
           className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded border border-zinc-300 bg-white px-4 py-3 font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
           aria-label="Log in with Google"
         >

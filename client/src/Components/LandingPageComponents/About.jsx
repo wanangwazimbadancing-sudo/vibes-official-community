@@ -20,9 +20,9 @@ return (
                 </div>
                 <div className="text-sm text-zinc-400 max-w-lg">
                     <h1 className="text-xl uppercase font-semibold text-zinc-100">Multi-Streaming?</h1>
-                    <p className="mt-8">OnTrib helps streamer to make live videos on your prefered platforms without stress. </p>
+                    <p className="mt-8">Vibes helps streamer to make live videos on your prefered platforms without stress. </p>
                     <p className="mt-4">Whether you're on free tier, you can still live stream on two medias of your choice.</p>
-                    <p className="mt-4">Ontrib is user friendly for beginners</p>
+                    <p className="mt-4">Vibes is user friendly for beginners</p>
 
                 </div>
             </section>

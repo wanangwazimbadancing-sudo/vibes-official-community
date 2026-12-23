@@ -33,7 +33,7 @@ const analytics = {
     format: (value) => Math.round(value).toLocaleString(),
   },
   vault: {
-    label: "Money in Ontrib Vault",
+    label: "Money in Vibes Vault",
     color: "#82aaff",
     current: [320, 380, 340, 210, 420, 490, 375, 260, 520, 590, 440, 680],
     previous: [280, 330, 300, 180, 370, 430, 330, 225, 455, 510, 390, 590],
@@ -67,7 +67,7 @@ const metrics = [
     tone: "text-[#c49bff] bg-[#c49bff]/10",
   },
   {
-    label: "Money in Ontrib Vault",
+    label: "Money in Vibes Vault",
     value: "$4,286.75",
     change: "+8.2%",
     detail: "vs previous 30 days",
@@ -161,7 +161,7 @@ const UserAnalytics = () => {
                     : "text-zinc-400 hover:text-zinc-100"
                 }`}
               >
-                {item.label === "Money in Ontrib Vault" ? "Money in" : item.label}
+                {item.label === "Money in Vibes Vault" ? "Money in" : item.label}
               </button>
             ))}
           </div>

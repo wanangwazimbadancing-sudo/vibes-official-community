@@ -1,12 +1,5 @@
 import { useState } from "react"
-import {
-  BadgeCheck,
-  DollarSign,
-  Flag,
-  ShoppingBag,
-  Users,
-  UsersRound,
-} from "lucide-react"
+import {BadgeCheck,DollarSign,Flag,ShoppingBag,Users,UsersRound,} from "lucide-react"
 
 const metrics = [
   {
@@ -232,7 +225,7 @@ const AdminHome = () => {
 
         <section aria-label="Admin sections">
           <div
-            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-zinc-100"
+            className="sticky top-0 flex gap-1 overflow-x-auto border-b border-zinc-800 my-10 bg-white"
             role="tablist"
             aria-label="Admin dashboard sections"
           >

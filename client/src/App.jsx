@@ -1,5 +1,6 @@
 import {  Route, Routes } from "react-router-dom"
 import { useEffect, useState } from "react"
+import ProtectedRoute from "./lib/ProtectedRoutes"
 
 import SignUp from "./Components/AuthComponents/SignUp"
 import Login from "./Components/AuthComponents/Login"
@@ -75,15 +76,17 @@ const App = () => {
 
 
       <Route path="/docs" element={<LandingPage /> }/>
-      <Route path="/" element={<AuthenticatedUser />}>
-        <Route index element={<DashboardHome />} />
-        <Route path="store" element={<MyStore />} />
-        <Route path="store/:productId" element={<ProductView />} />
-        <Route path="new" element={<Create />} />
-        <Route path="live/:liveId" element={<LiveTradeView />} />
-        <Route path="profile" element={<Profile />} />
-        <Route path="admin" element={<AdminPage />} />
-      </Route>
+<Route element={<ProtectedRoute />}>
+  <Route path="/" element={<AuthenticatedUser />}>
+    <Route index element={<DashboardHome />} />
+    <Route path="store" element={<MyStore />} />
+    <Route path="store/:productId" element={<ProductView />} />
+    <Route path="new" element={<Create />} />
+    <Route path="live/:liveId" element={<LiveTradeView />} />
+    <Route path="profile" element={<Profile />} />
+    <Route path="admin" element={<AdminPage />} />
+  </Route>
+</Route>
 
         {/*------------ Auth Routes ----------------*/}
 
