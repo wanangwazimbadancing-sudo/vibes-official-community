@@ -1,4 +1,4 @@
-import { signIn } from "../../lib/Auth"
+import { signIn } from "../../lib/auth"
 import { Link, useNavigate } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import AuthVideoPanel from "./AuthVideoPanel"

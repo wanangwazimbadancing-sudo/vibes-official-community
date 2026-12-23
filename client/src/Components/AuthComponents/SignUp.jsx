@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import AuthVideoPanel from "./AuthVideoPanel"
-import { signUp } from "../../lib/Auth"
+import { signUp } from "../../lib/auth"
 import { useState } from "react"
 
 const SignUp = () => {

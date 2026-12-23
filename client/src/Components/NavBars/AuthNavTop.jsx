@@ -2,7 +2,7 @@ import {Crown, Gem, RectangleGoggles,User} from 'lucide-react'
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
-import { signOut } from "../../lib/Auth"
+import { signOut } from "../../lib/auth"
 const AuthNavTop = () => {
 
   const { user } = useAuth()
