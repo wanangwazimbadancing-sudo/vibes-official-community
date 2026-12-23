@@ -1,4 +1,4 @@
-import { supabase } from './Supabase';
+import { supabase } from './supabase';
 
 export async function signUp(name, email, password) {
   const { data, error } = await supabase.auth.signUp({
