@@ -1,6 +1,6 @@
 import {  Route, Routes } from "react-router-dom"
 import { useEffect, useState } from "react"
-import ProtectedRoute from "./lib/ProtectedRoutes"
+import ProtectedRoute from "./lib/ProtectedRoute";
 
 import SignUp from "./Components/AuthComponents/SignUp"
 import Login from "./Components/AuthComponents/Login"
