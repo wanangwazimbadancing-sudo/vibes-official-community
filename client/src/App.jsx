@@ -22,6 +22,7 @@ import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
 import MyStore from "./pages/AuthenticatedUser/MyStore"
 import ProductView from "./Components/ProductComponents/ProductView"
 import Create from "./pages/AuthenticatedUser/Create"
+import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
 
 const App = () => {
 
@@ -94,6 +95,7 @@ const App = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/resetpassword" element={<PasswordReset />} />
       <Route path="/verify" element={<Verification />} />
+      <Route path="/passwordupdate" element={<UpdatePassword />} />
 
 
    {/*------------------ error handlers ----------------- */}

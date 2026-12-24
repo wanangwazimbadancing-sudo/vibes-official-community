@@ -23,7 +23,7 @@ const AuthNavTop = () => {
   }
 
   return (
-                  <div className="sticky z-11111 w-full h-[50px] top-0 right-0 bg-white/95 backdrop-blur-xl  p-4 items-center gap-4">
+                  <div className="sticky z-11111 w-full h-[70px] top-0 right-0 bg-white/95 backdrop-blur-xl border-b border-gray-200  p-4 items-center gap-4">
 
 
                 
@@ -40,9 +40,9 @@ const AuthNavTop = () => {
 
 
 
-                    <button className="bg-[#fff] border border-gray-200 md:shadow-sm text-gray-400 rounded-md grid place-items-center p-2"><RectangleGoggles strokeWidth='1.3' size={20} aria-hidden="true" /></button>
-                    <button className="bg-[#fff] border border-gray-200 md:shadow-sm text-gray-400 rounded-md grid place-items-center p-2"><Gem strokeWidth='1.3' size={20} aria-hidden="true" /></button>
-                    <button className="bg-[#fff] border border-gray-200 md:shadow-sm text-gray-400 rounded-md grid place-items-center p-2"><Crown strokeWidth='1.3' size={20} aria-hidden="true" /></button>
+                    <RectangleGoggles strokeWidth='1.3' size={20} aria-hidden="true" />
+                    <Gem strokeWidth='1.3' size={20} aria-hidden="true" />
+                    <Crown strokeWidth='1.3' size={20} aria-hidden="true" />
 
       {user ? (
         <div className="relative hidden lg:block">
