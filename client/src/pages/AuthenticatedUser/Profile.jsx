@@ -1,120 +1,141 @@
 import { lazy, Suspense, useState } from "react"
-import {  MapPin,  Plus, Star, Users } from "lucide-react"
-import MyStore from "./MyStore"
-
+import {ChartNoAxesCombined,ChevronRight,CreditCard,Link2,MessageCircle,Palette,Plus,ShieldCheck,Users,} from "lucide-react"
+import { useAuth } from "../../lib/AuthContext"
+import logo from "../../../public/logo.svg"
 const UserAnalytics = lazy(() => import("./UserAnalytics"))
 
 const Profile = () => {
-  const [activeTab, setActiveTab] = useState("my-store")
-  const tabs = [
-    { id: "my-store", label: "My Store" },
-    { id: "analytics", label: "Analytics" },
-    { id: "my-partners", label: "My Partners" },
+  const { user } = useAuth()
+  const [activePanel, setActivePanel] = useState(null)
+  const email = user?.email || "user@vibes.app"
+  const accountItems = [
+    { id: "subscription", label: "Subscription", icon: CreditCard },
+    { id: "analytics", label: "Analytics", icon: ChartNoAxesCombined },
+    { id: "messages", label: "Messages", icon: MessageCircle },
+    { id: "privacy", label: "Privacy", icon: ShieldCheck },
+  ]
+  const preferenceItems = [
+    { id: "themes", label: "Themes", icon: Palette },
+    { id: "connections", label: "Connections", icon: Link2 },
+    { id: "affiliates", label: "Affiliates", icon: Users },
   ]
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="mx-auto min-h-[calc(100vh-82px)] w-full max-w-5xl bg-white px-0 pb-8 md:min-h-screen md:px-6 md:pb-10">
+      <header className="flex h-[72px] items-center justify-between px-4 md:h-20">
+        <h1 className="text-[22px] font-semibold tracking-tight text-black">Profile</h1>
+        <button
+          type="button"
+          onClick={() => setActivePanel("edit")}
+          className="text-[16px] font-semibold text-black active:opacity-60 md:hidden"
+        >
+          Edit
+        </button>
+      </header>
 
-
-      <section
-        aria-label="Provider profile"
-        className="mb-8 flex flex-col gap-6  sm:p-7 lg:flex-row lg:items-center lg:gap-8 dark:bg-[#18181b]"
-      >
-        <div className="flex min-w-0 flex-1 flex-col gap-6 sm:flex-row sm:items-center px-3 rounded-lg">
-          <div className="flex shrink-0 items-center gap-5">
-            <div className="relative grid size-28 shrink-0 place-items-center rounded-full bg-[#dce9cf] text-3xl font-semibold text-[#34513f] sm:size-32">
-              wz
-              <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] ring-4 ring-[#f5f5f5] dark:ring-[#18181b]">
-                <Plus size={17} strokeWidth={3} aria-hidden="true" />
-              </span>
-            </div>
-
-            <div className="min-w-0 sm:min-w-[180px]">
-              <h2 className="text-xl font-semibold text-[#18181b] dark:text-[#f4f4f5]">
-                Wanangwa Zimba
-              </h2>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-[#52525b] dark:text-[#a1a1aa]">
-                <MapPin size={15} aria-hidden="true" />
-                Mzuzu, Malawi
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-5 sm:gap-8">
-            <div>
-              <p className="text-sm text-[#71717a] dark:text-[#a1a1aa]">Rating</p>
-              <div className="mt-2 flex items-center gap-2">
-                <Star size={18} fill="currentColor" className="text-[#18181b] dark:text-[#f4f4f5]" aria-hidden="true" />
-                <span className="text-sm font-medium text-[#18181b] underline underline-offset-2 dark:text-[#f4f4f5]">
-                  4,893 reviews
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-sm text-[#71717a] dark:text-[#a1a1aa]">Followers</p>
-              <div className="mt-2 flex items-center gap-2">
-                <Users size={16} className="text-[#18181b] dark:text-[#f4f4f5]" aria-hidden="true" />
-                <span className="text-sm font-medium text-[#18181b] dark:text-[#f4f4f5]">
-                  200k followers
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </section>
-
-      <div className="sticky top-0 z-50  bg-[#fff]  dark:bg-[#09090b]">
-        <div className="flex py-4 gap-6 overflow-x-auto" role="tablist" aria-label="Profile sections">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              id={`${tab.id}-tab`}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              aria-controls="profile-tab-panel"
-              onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 border-b-2 px-1 pb-3 text-sm transition-colors ${
-                activeTab === tab.id
-                  ? "border-[#18181b] font-semibold text-[#18181b] dark:border-[#f4f4f5] dark:text-[#f4f4f5]"
-                  : "border-transparent text-[#71717a] hover:text-[#18181b] dark:text-[#a1a1aa] dark:hover:text-[#f4f4f5]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div
-        id="profile-tab-panel"
-        role="tabpanel"
-        aria-labelledby={`${activeTab}-tab`}
-        className="pt-4"
-      >
-        {activeTab === "my-store" ? (
-          <MyStore showNavigation={false} />
-        ) : activeTab === "analytics" ? (
+      {activePanel === "analytics" ? (
+        <section className="px-4">
+          <button
+            type="button"
+            onClick={() => setActivePanel(null)}
+            className="mb-4 text-sm font-semibold text-zinc-600"
+          >
+            Back to profile
+          </button>
           <Suspense fallback={<p className="py-8 text-sm text-zinc-400">Loading analytics...</p>}>
             <UserAnalytics />
           </Suspense>
-        ) : (
-          <div className="rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] px-6 py-12 text-center dark:border-[#27272a] dark:bg-[#18181b]">
-            <h2 className="text-lg font-semibold text-[#18181b] dark:text-[#f4f4f5]">
-              {activeTab === "analytics" ? "Analytics" : "My Partners"}
-            </h2>
-            <p className="mt-2 text-sm text-[#71717a] dark:text-[#a1a1aa]">
-              {activeTab === "analytics"
-                ? "Your profile analytics will appear here."
-                : "Your partners will appear here."}
-            </p>
-          </div>
-        )}
-      </div>
+        </section>
+      ) : activePanel ? (
+        <section className="mx-4 rounded-2xl border border-zinc-200 px-5 py-8 text-center">
+          <button
+            type="button"
+            onClick={() => setActivePanel(null)}
+            className="mb-5 text-sm font-semibold text-zinc-600"
+          >
+            Back
+          </button>
+          <h2 className="text-lg font-semibold capitalize text-black">{activePanel}</h2>
+          <p className="mt-2 text-sm text-zinc-500">This section will be available soon.</p>
+        </section>
+      ) : (
+        <>
+          <section
+            aria-label="Profile summary"
+            className="grid grid-cols-[76px_minmax(0,1fr)] items-start gap-x-4 px-4 pb-7 pt-1 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-x-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-10 md:px-8"
+          >
+            <div className="flex justify-center">
+              <div
+                className="relative grid size-[68px] place-items-center rounded-full border-[4px] border-white text-[28px] font-semibold text-[#8a94a1] shadow-[0_0_0_1px_#edf0f3] sm:size-[84px] md:size-[192px] md:border-[6px]"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgb(0, 255, 195) 0%, rgb(0, 255, 106) 50%, rgb(255, 230, 0) 100%)",
+                }}
+              >
+              <img src={logo} alt="Profile" />
+             <span className="absolute bottom-0 right-0 grid size-9 place-items-center rounded-xl border-[3px] border-white bg-black text-[12px] font-bold text-white">
+                  <Plus size={24} strokeWidth={3} aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            <div className="min-w-0 pt-1 md:pt-0">
+              <h2 className="truncate text-[18px] font-semibold text-black md:text-[28px]">{email}</h2>
+              <p className="mt-1 truncate text-[14px] text-zinc-500 md:mt-2 md:text-[17px]">Vibes member</p>
+            </div>
+
+            <div className="col-span-2 mt-5 grid grid-cols-3 gap-2 sm:gap-3 md:col-span-1 md:col-start-2 md:mt-6 md:gap-4">
+              <ProfileStat value="0" label="Followers" />
+              <ProfileStat value="$0.00" label="Balance" />
+              <ProfileStat value="0" label="Subscribers" />
+            </div>
+
+            <div className="col-span-2 mt-4 hidden grid-cols-1 gap-3 md:grid">
+              <button
+                type="button"
+                onClick={() => setActivePanel("edit")}
+                className="h-[54px] rounded-xl bg-black text-[16px] font-semibold text-white transition-colors"
+              >
+                Edit profile
+              </button>
+            </div>
+          </section>
+
+          <SettingsSection title="Account" items={accountItems} onSelect={setActivePanel} />
+          <SettingsSection title="Preferences" items={preferenceItems} onSelect={setActivePanel} />
+        </>
+      )}
     </main>
   )
 }
+
+const ProfileStat = ({ value, label }) => (
+  <div className="flex min-h-[66px] flex-col items-center justify-center rounded-xl border border-zinc-100 bg-[#f7f7f6] px-1 text-center sm:min-h-[72px] md:min-h-[78px]">
+    <p className="text-[17px] font-semibold leading-tight text-black sm:text-[19px] md:text-[21px]">{value}</p>
+    <p className="mt-1 text-[11px] leading-tight text-zinc-500 sm:text-[13px] md:text-[14px]">{label}</p>
+  </div>
+)
+
+const SettingsSection = ({ title, items, onSelect }) => (
+  <section className="mx-3 mb-4 rounded-2xl border border-zinc-200 bg-white  md:mx-8">
+    <h2 className="px-6 pb-3 pt-5 text-[17px] font-semibold text-black">{title}</h2>
+    <div className="pb-3">
+      {items.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onSelect(id)}
+          className="flex h-[58px] w-full items-center px-6 text-left text-[16px] font-semibold text-zinc-700 active:bg-zinc-50"
+        >
+          <span className="mr-5 grid size-8 place-items-center text-zinc-500">
+            <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span className="flex-1">{label}</span>
+          <ChevronRight size={22} strokeWidth={2} className="text-zinc-500" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  </section>
+)
 
 export default Profile
