@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import Logo from '../NavBars/Logo'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import AuthVideoPanel from './AuthVideoPanel'
-import { updatePassword } from '../../lib/auth'
+import { updatePassword, signOut } from '../../lib/auth'
+
+
 
 const UpdatePassword = () => {
   const [password, setPassword] = useState('')
@@ -10,6 +12,9 @@ const UpdatePassword = () => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+const fromApp = searchParams.get('from') === 'app'
+const [done, setDone] = useState(false)
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -23,7 +28,12 @@ const UpdatePassword = () => {
     setLoading(true)
     try {
       await updatePassword(password)
-      navigate('/')
+      if (fromApp) {
+  setDone(true)
+  await signOut()
+} else {
+  navigate('/')
+}
     } catch (err) {
       setError(err.message)
     } finally {
@@ -32,6 +42,16 @@ const UpdatePassword = () => {
   }
 
   const inputClass = "rounded-full border border-zinc-200 px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400"
+
+
+if (done) {
+  return (
+    <div className="grid min-h-screen place-items-center bg-white p-6 text-center text-zinc-900">
+      <p>Password updated. Go back to the Vibes app and log in.</p>
+    </div>
+  )
+}
+
 
   return (
     <div className="relative flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
