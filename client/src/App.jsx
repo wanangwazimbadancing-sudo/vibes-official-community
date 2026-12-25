@@ -85,7 +85,7 @@ const App = () => {
     <Route path="store/:productId" element={<ProductView />} />
     <Route path="new" element={<Create />} />
     <Route path="live/:liveId" element={<LiveTradeView />} />
-    <Route path="profile" element={<Profile />} />
+    <Route path="profile/*" element={<Profile />} />
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>

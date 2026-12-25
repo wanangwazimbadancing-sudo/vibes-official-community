@@ -21,7 +21,7 @@ const formatPrice = (item) => (
     : `$${item.price.toFixed(2)}`
 )
 
-const MyStore = ({ showNavigation = true }) => {
+const MyStore = ({ showNavigation = true, profileView = false }) => {
   const [selectedCategories, setSelectedCategories] = useState([])
   const [minimumPrice, setMinimumPrice] = useState(0)
   const [maximumPrice, setMaximumPrice] = useState(maximumCatalogPrice)
@@ -67,8 +67,14 @@ const MyStore = ({ showNavigation = true }) => {
   ]
 
   return (
-    <section className="min-h-screen bg-[#fafafa] px-4 pb-8 pt-3 text-[#111] sm:px-6 md:bg-white">
-      <div className="mx-auto w-full max-w-[760px]">
+    <section
+      className={
+        profileView
+          ? "w-full bg-white px-4 pb-8 pt-6 text-[#111] sm:px-6"
+          : "min-h-screen bg-[#fafafa] px-4 pb-8 pt-3 text-[#111] sm:px-6 md:bg-white"
+      }
+    >
+      <div className={`mx-auto w-full ${profileView ? "max-w-6xl" : "max-w-[760px]"}`}>
         {showNavigation && (
           <nav
             aria-label="Store navigation"

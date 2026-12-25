@@ -6,13 +6,13 @@ const MobileNav = ({ onOpenSearch}) => {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-[70] grid h-[82px] grid-cols-5 items-start border-t border-zinc-200 bg-white px-1 pt-2 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-[70] grid h-[72px] grid-cols-5 items-start border-t border-zinc-200 bg-white px-1 pt-2 md:hidden"
       aria-label="Mobile navigation"
     >
       {mobileNavigationItems.map(({ label, icon: Icon, to }) => {
         const active = Boolean(to) && location.pathname === to
         const isCreate = label === "New"
-        const className = `flex min-w-0 flex-col items-center gap-1.5 text-[12px] leading-none transition-colors ${
+        const className = `flex min-w-0 flex-col items-center gap-1 text-[11px] leading-none transition-colors ${
           active ? "font-semibold text-black" : "text-zinc-400"
         }`
         const contents = (
@@ -20,13 +20,13 @@ const MobileNav = ({ onOpenSearch}) => {
             <span
               className={
                 isCreate
-                  ? "grid size-[58px] place-items-center -translate-y-3 rounded-full bg-[#171717] text-white shadow-[0_8px_18px_rgba(0,0,0,0.18)]"
-                  : "grid size-10 place-items-center"
+                  ? "grid size-10 place-items-center -translate-y-1.5 rounded-md bg-[#171717] text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
+                  : "grid size-9 place-items-center"
               }
             >
               <Icon
                 onClick={()=>scrollTo(0,0)} 
-                size={isCreate ? 30 : 24}
+                size={isCreate ? 26 : 22}
                 strokeWidth={isCreate ? 1.8 : active ? 2.3 : 1.5}
                 fill={active && !isCreate ? "currentColor" : "none"}
                 aria-hidden="true"

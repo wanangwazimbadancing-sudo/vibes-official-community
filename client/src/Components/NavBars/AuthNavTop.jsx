@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
 import { signOut } from "../../lib/auth"
+import logo from "../../../public/logo.svg"
+
 const AuthNavTop = () => {
 
   const { user } = useAuth()
@@ -54,9 +56,25 @@ const AuthNavTop = () => {
             aria-expanded={profileMenuOpen}
             aria-current={location.pathname === "/profile" ? "page" : undefined}
             onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
-            className="bg-[#f8f8fd] text-gray-400 rounded-full grid place-items-center p-2"
+            className=" grid place-items-center p-2"
           >
-            <User strokeWidth="1.3" size={20} aria-hidden="true" />
+            
+
+              <div
+                className="relative grid size-[30px] place-items-center rounded-full sm:size-[34px] md:size-[42px] "
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgb(0, 255, 195) 0%, rgb(0, 255, 106) 50%, #efffff 100%)",
+                }}
+              >
+                
+              <img src={logo} alt="Profile" />
+              </div>
+
+
+
+
+            
           </button>
           {profileMenuOpen && (
             <div

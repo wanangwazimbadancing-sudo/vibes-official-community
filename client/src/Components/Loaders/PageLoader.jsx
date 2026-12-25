@@ -1,8 +1,13 @@
 
-const  PageLoader = () => {
+const PageLoader = () => {
   return (
-    <div className="min-h-screen w-full bg-zinc-950 flex items-center justify-center">
-      <div className="w-9 h-9 rounded-full border-2 border-zinc-800 border-t-indigo-400 animate-spin" />
+    <div className="flex min-h-screen w-full items-center justify-center bg-zinc-950">
+      <div
+        role="status"
+        aria-label="Loading"
+        className="size-9 animate-spin rounded-full border-2 border-zinc-200"
+        style={{ borderTopColor: "#000000" }}
+      />
     </div>
   );
 }
