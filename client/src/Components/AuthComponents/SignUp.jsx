@@ -14,6 +14,7 @@ const [password, setPassword] = useState("")
 const [showPassword, setShowPassword] = useState(false)
 const [error, setError] = useState("")
 const [loading, setLoading] = useState(false)
+const [message, setMessage] = useState("")
 
 const handleSubmit = async (event) => {
   event.preventDefault()
@@ -22,7 +23,11 @@ const handleSubmit = async (event) => {
 
   try {
     const data = await signUp(name.trim(), email.trim(), password)
-    navigate(data.session ? "/" : "/verify")
+    if (data.session) {
+  navigate("/")
+} else {
+  setMessage("We've sent a link to your email. Click it to confirm your account.")
+}
   } catch (err) {
     setError(err.message)
   } finally {
@@ -57,7 +62,7 @@ const handleSubmit = async (event) => {
               if (error) setError("")
             }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="email" placeholder="Enter email" required />
             {error && <p className="mb-3 text-red-400" role="alert">{error}</p>}
-
+            {message && <p className="mb-3 text-green-500">{message}</p>}
 
              {/* // password input field */}
             <label className="font-medium" htmlFor="password">Password<sup className="text-red-600">*</sup> :</label>

@@ -23,6 +23,7 @@ import MyStore from "./pages/AuthenticatedUser/MyStore"
 import ProductView from "./Components/ProductComponents/ProductView"
 import Create from "./pages/AuthenticatedUser/Create"
 import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
+import Confirmed from "./Components/AuthComponents/Confirmed";
 
 const App = () => {
 
@@ -96,7 +97,7 @@ const App = () => {
       <Route path="/resetpassword" element={<PasswordReset />} />
       <Route path="/verify" element={<Verification />} />
       <Route path="/passwordupdate" element={<UpdatePassword />} />
-
+      <Route path="/confirmed" element={<Confirmed />} />
 
    {/*------------------ error handlers ----------------- */}
       <Route path='*'  element={<PagenotFound/>}/>
