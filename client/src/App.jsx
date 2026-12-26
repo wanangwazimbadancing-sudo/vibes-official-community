@@ -24,6 +24,7 @@ import ProductView from "./Components/ProductComponents/ProductView"
 import Create from "./pages/AuthenticatedUser/Create"
 import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
 import Confirmed from "./Components/AuthComponents/Confirmed";
+import Onboarding from "./Components/AuthComponents/Onboarding";
 
 const App = () => {
 
@@ -78,6 +79,8 @@ const App = () => {
 
 
       <Route path="/docs" element={<LandingPage /> }/>
+
+      {/* protected routes for authenticated users */}
 <Route element={<ProtectedRoute />}>
   <Route path="/" element={<AuthenticatedUser />}>
     <Route index element={<DashboardHome />} />
@@ -89,6 +92,8 @@ const App = () => {
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>
+
+<Route path="/welcome" element={<Onboarding />} />
 
         {/*------------ Auth Routes ----------------*/}
 

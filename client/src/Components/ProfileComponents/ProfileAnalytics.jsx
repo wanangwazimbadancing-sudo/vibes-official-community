@@ -78,11 +78,11 @@ const ProfileAnalytics = () => {
 
   return (
     <section className="space-y-5 pb-8 text-zinc-900" aria-label="Profile analytics">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 bg-zinc-50 p-3 rounded-xl">
         {metrics.map(({ label, value, decimal, change, detail, icon: Icon, tone }) => (
           <article
             key={label}
-            className="min-h-[150px] min-w-0 rounded-xl border border-zinc-200 bg-white p-5"
+            className="min-h-[140px] min-w-0 rounded-xl border border-zinc-200 bg-white p-5"
           >
             <div className="flex items-center gap-3">
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${tone}`}>
