@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
 import { signOut } from "../../lib/auth"
-import logo from "../../../public/logo.svg"
 
 const AuthNavTop = () => {
 
@@ -68,7 +67,7 @@ const AuthNavTop = () => {
                 }}
               >
                 
-              <img src={logo} alt="Profile" />
+              <img src="/logo.svg" alt="Profile" />
               </div>
 
 

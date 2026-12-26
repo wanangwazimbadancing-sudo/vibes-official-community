@@ -1,65 +1,14 @@
 import { createPortal } from "react-dom"
 import { useLocation, useNavigate } from "react-router-dom"
 import { useState } from "react"
-import {AlignRight,ArrowLeft,ChartNoAxesCombined,Gift,KeyRound,MessageCircle,Megaphone,ShoppingCart,UserRound,Wallet,} from "lucide-react"
-import EditProfile from "../../Components/ProfileComponents/EditProfile"
-import ProfileAds from "../../Components/ProfileComponents/ProfileAds"
-import ProfileAnalytics from "../../Components/ProfileComponents/ProfileAnalytics"
-import ProfileBilling from "../../Components/ProfileComponents/ProfileBilling"
-import ProfileCart from "../../Components/ProfileComponents/ProfileCart"
-import ProfileGifts from "../../Components/ProfileComponents/ProfileGifts"
+import {AlignRight,ArrowLeft} from "lucide-react"
+import { deleteAccount } from "../../lib/auth"
 import ProfileMessages from "../../Components/ProfileComponents/ProfileMessages"
-import ProfilePassword from "../../Components/ProfileComponents/ProfilePassword"
+import { tabContent, tabHeadings, tabs, tabRoutes } from "./ViewProfileDummydata/ViewProfileDummydata"
 
-const tabRoutes = {
-  profile: "/profile/edit",
-  password: "/profile/account/password",
-  analytics: "/profile/account/analytics",
-  messages: "/profile/account/messages",
-  gifts: "/profile/preference/gifts",
-  ads: "/profile/preference/ads",
-  billing: "/profile/preference/billing",
-  cart: "/profile/preference/cart",
-}
 
-const tabs = [
-  [
-    { id: "profile", label: "Edit Profile", icon: UserRound },
-    { id: "password", label: "Password", icon: KeyRound },
-  ],
-  [
-    { id: "analytics", label: "Analytics", icon: ChartNoAxesCombined },
-    { id: "messages", label: "Messages", icon: MessageCircle },
-  ],
-  [
-    { id: "gifts", label: "Gifts", icon: Gift },
-    { id: "ads", label: "Ads", icon: Megaphone },
-    { id: "billing", label: "Billing", icon: Wallet },
-    { id: "cart", label: "Cart", icon: ShoppingCart },
-  ],
-]
 
-const tabContent = {
-  profile: EditProfile,
-  password: ProfilePassword,
-  analytics: ProfileAnalytics,
-  messages: ProfileMessages,
-  gifts: ProfileGifts,
-  ads: ProfileAds,
-  billing: ProfileBilling,
-  cart: ProfileCart,
-}
 
-const tabHeadings = {
-  profile: ["Profile basics", "Update how people see you on Vibes."],
-  password: ["Password", "Choose a new password for your account."],
-  analytics: ["Analytics", "Review your account analytics."],
-  messages: ["Messages", "Manage your messages."],
-  gifts: ["Gifts", "Manage your gifts."],
-  ads: ["Ads", "Manage your advertising preferences."],
-  billing: ["Billing", "Manage your billing settings."],
-  cart: ["Cart", "View your cart."],
-}
 
 const ViewProfile = ({ profile, onSaved, onCancel }) => {
   const navigate = useNavigate()
@@ -67,8 +16,24 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
   const normalizedPath = pathname.replace(/\/+$/, "")
   const activeTab = normalizedPath === "/profile/edit" ? "profile" : normalizedPath.split("/").pop()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deletingAccount, setDeletingAccount] = useState(false)
+  const [deleteError, setDeleteError] = useState("")
   const ActiveTab = tabContent[activeTab] || ProfileMessages
   const [heading, description] = tabHeadings[activeTab] || ["Settings", "Manage your account settings."]
+
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true)
+    setDeleteError("")
+    try {
+      await deleteAccount()
+    } catch (err) {
+      setDeleteError(err.message)
+      setDeletingAccount(false)
+      return
+    }
+    setDeletingAccount(false)
+  }
 
   const navigateToTab = (tabId) => {
     navigate(tabRoutes[tabId])
@@ -150,15 +115,8 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
       )}
 
       <div className="grid gap-8 md:grid-cols-[266px_minmax(0,1fr)] md:gap-10">
-        <aside className="fixed left-[76px] top-0 z-30 hidden h-screen w-[250px] bg-white pr-8 md:block">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="my-4 mt-6 flex items-center text-sm font-black"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Back to profile
-          </button>
+        <aside className="fixed left-[76px] top-0 z-30 hidden h-screen w-[250px]  bg-white pr-8 mt-8 md:block">
+
           <nav aria-label="Profile settings" className="space-y-1">
             {tabs.map((group, groupIndex) => (
               <div
@@ -182,13 +140,88 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
         <div aria-hidden="true" className="hidden md:block" />
 
         <section className="min-w-0 md:max-w-4xl">
-          <div className="mb-7 border-b border-zinc-200 pb-4">
-            <h2 className="text-lg font-bold uppercase tracking-wide">{heading}</h2>
-            <p className="mt-1 text-sm text-zinc-500">{description}</p>
+          <div className="mb-7 flex items-start justify-between gap-4 border-b border-zinc-200 pb-4">
+            <div>
+              <h2 className="text-lg font-bold uppercase tracking-wide">{heading}</h2>
+              <p className="mt-1 text-sm text-zinc-500">{description}</p>
+            </div>
+            {activeTab === "profile" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError("")
+                  setDeleteDialogOpen(true)
+                }}
+                className="shrink-0 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600"
+              >
+                Delete account
+              </button>
+            )}
           </div>
           <ActiveTab profile={profile} onSaved={onSaved} onCancel={onCancel} />
         </section>
       </div>
+
+      {deleteDialogOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !deletingAccount) {
+              setDeleteDialogOpen(false)
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            aria-describedby="delete-account-description"
+            className="flex w-[370px] max-w-full flex-col items-center rounded-xl border border-gray-200 bg-white px-5 py-6 shadow-md md:w-[460px]"
+          >
+            <div className="flex items-center justify-center rounded-full bg-red-100 p-4">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M2.875 5.75h1.917m0 0h15.333m-15.333 0v13.417a1.917 1.917 0 0 0 1.916 1.916h9.584a1.917 1.917 0 0 0 1.916-1.916V5.75m-10.541 0V3.833a1.917 1.917 0 0 1 1.916-1.916h3.834a1.917 1.917 0 0 1 1.916 1.916V5.75m-5.75 4.792v5.75m3.834-5.75v5.75"
+                  stroke="#DC2626"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <h2 id="delete-account-title" className="mt-4 text-xl font-semibold text-gray-900">
+              Are you sure?
+            </h2>
+            <p id="delete-account-description" className="mt-2 text-center text-sm text-gray-600">
+              Do you really want to delete your account? This action cannot be undone.
+            </p>
+            {deleteError && (
+              <p role="alert" className="mt-3 text-center text-sm text-red-600">
+                {deleteError}
+              </p>
+            )}
+            <div className="mt-5 flex w-full items-center justify-center gap-4">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setDeleteDialogOpen(false)}
+                className="h-10 w-full rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-600 transition hover:bg-gray-100 active:scale-95 disabled:opacity-60 md:w-36"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={handleDeleteAccount}
+                className="h-10 w-full rounded-md bg-red-600 text-sm font-medium text-white transition hover:bg-red-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 md:w-36"
+              >
+                {deletingAccount ? "Deleting..." : "Confirm"}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </main>
   )
 }
@@ -213,7 +246,7 @@ const SettingsTab = ({ active, onClick, children }) => (
     aria-current={active ? "page" : undefined}
     onClick={onClick}
     className={`w-full rounded-lg px-4 py-3 text-left text-sm transition-colors ${
-      active ? "font-black text-black text-[15px] text-blue-700" : "text-zinc-200 hover:text-zinc-900"
+      active ? "font-black text-black text-[15px] text-black" : "text-[#757575] hover:text-zinc-500"
     }`}
   >
     {children}

@@ -1,7 +1,7 @@
 
 const PageLoader = () => {
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-zinc-950">
+    <div className="z-[1111] flex min-h-screen w-full items-center justify-center bg-zinc-950">
       <div
         role="status"
         aria-label="Loading"

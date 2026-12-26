@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react"
-import { MapPin, UserRound } from "lucide-react"
+import { ChevronsUpDown, MapPin, UserRound } from "lucide-react"
 import { supabase } from "../../lib/supabase"
 import ButtonSpinnerLoader from "../Loaders/ButtonSpinnerLoader"
+import SuccessAlert from "../AlertComponents/SuccessAlert"
+import FailureAlert from "../AlertComponents/FailureAlert"
 
 const EditProfile = ({ profile, onSaved, onCancel }) => {
   const [name, setName] = useState(profile.display_name || "")
@@ -67,6 +69,16 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
     onSaved(data)
     setStatus("Profile saved.")
   }
+
+    const genders = ["prefer not to say", "female", "male"];
+       const [isgenderOpen, setIsgenderOpen] = useState(false);
+    const [selectedgender, setSelectedGender] = useState(genders[0]);
+
+    const handleSelectgender = (mygender) => {
+        setSelectedGender(mygender);
+        setIsgenderOpen(false);
+        setGender(mygender);
+    };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -151,35 +163,53 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
 
       <label className="block text-base font-medium">
         Bio
-        <span className="float-right text-xs font-normal text-zinc-500">{bio.length}/1024</span>
+        <span className="float-right text-xs font-normal text-zinc-500">{bio.length}/30</span>
         <textarea
           rows={6}
-          maxLength={1024}
+          maxLength={30}
           value={bio}
           onChange={(event) => setBio(event.target.value)}
           className="mt-2 w-full resize-y rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base text-zinc-900 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-100"
         />
       </label>
 
-      <label className="block max-w-sm text-base font-medium">
-        Gender
-        <div className="relative">
-          <UserRound size={18} className="absolute left-4 top-[27px] text-zinc-500" aria-hidden="true" />
-          <select
-            value={gender}
-            onChange={(event) => setGender(event.target.value)}
-            className={`${inputClass} appearance-none pl-11`}
-          >
-            <option value="">Prefer not to say</option>
-            <option value="female">Female</option>
-            <option value="male">Male</option>
-          </select>
-        </div>
-      </label>
 
-      {status && !status.startsWith("Photo") && (
-        <p className="text-sm text-zinc-600" role="status">{status}</p>
+        <div className="flex flex-col w-64 text-sm relative">
+            <p className="font-medium text-gray-800 pb-2">Gender</p>
+
+            <button type="button" onClick={() => setIsgenderOpen(!isgenderOpen)} className="group flex items-center justify-between w-full text-left px-2 py-2 border rounded bg-white text-gray-700 border-gray-300  hover:bg-gray-50 focus:outline-none">
+                <div className="flex items-center gap-2">
+                    <span>{selectedgender}</span>
+                </div>
+                <ChevronsUpDown className={`w-4 h-4 transition-transform ${isgenderOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {isgenderOpen && (
+                <ul className="w-64 bg-white border border-gray-300 rounded shadow-md mt-1 py-2 right-0">
+                    {genders.map((gender) => (
+                        <li key={gender} className={`px-2 py-2 flex items-center gap-2 cursor-pointer ${gender === selectedgender ? "bg-zinc-200 text-black" : "hover:bg-zinc-50 hover:text-zinc-900"}`} onClick={() => handleSelectgender(gender)} >
+                            <span>{gender}</span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+
+
+
+
+
+
+
+      {status === "Profile saved." && (
+        <SuccessAlert message={status} />
       )}
+      {status && status !== "Profile saved." && (
+        <FailureAlert message={status} />
+      )}
+
+   
+      
       <div className="flex flex-col-reverse gap-3 border-t border-zinc-200 pt-5 sm:flex-row sm:justify-end">
         <button
           type="button"
@@ -196,6 +226,7 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
           {saving ? (<ButtonSpinnerLoader />) : "Save changes"}
         </button>
       </div>
+
     </form>
   )
 }

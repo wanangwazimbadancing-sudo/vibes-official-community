@@ -41,3 +41,13 @@ export async function updatePassword(newPassword) {
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) throw error;
 }
+
+export async function deleteAccount() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch(`${import.meta.env.VITE_API_URL}/me`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+ if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  await supabase.auth.signOut();
+}

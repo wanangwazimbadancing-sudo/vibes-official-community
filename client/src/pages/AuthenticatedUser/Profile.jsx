@@ -5,7 +5,6 @@ import { supabase } from "../../lib/supabase"
 import { useAuth } from "../../lib/AuthContext"
 import ViewProfile from "./ViewProfile"
 import MyStore from "./MyStore"
-import logo from "../../../public/logo.svg"
 import PageLoader from "../../Components/Loaders/PageLoader"
 
 const Profile = () => {
@@ -76,7 +75,7 @@ const Profile = () => {
                   />
                 ) : (
                   <>
-                    <img src={logo} alt="Profile" />
+                    <img src="/logo.svg" alt="Profile" />
                     <span className="absolute bottom-0 right-0 grid size-7 place-items-center rounded-full bg-[#efffff] text-black shadow-sm sm:size-11 md:size-14">
                       <Gem size={24} strokeWidth={3} aria-hidden="true" />
                     </span>
@@ -109,9 +108,9 @@ const Profile = () => {
             </div>
 
             <div className="col-span-2 mt-5 grid grid-cols-3 gap-2 sm:gap-3 md:col-span-1 md:col-start-2 md:mt-6 md:gap-4">
-              <ProfileStat value="0" label="Followers" />
-              <ProfileStat value="$0.00" label="Balance" />
-              <ProfileStat value="0" label="Subscribers" />
+              <ProfileStat loading={profileLoading} value={profile?.followers_count ?? 0} label="Followers" />
+              <ProfileStat loading={profileLoading} value={`$${Number(profile?.balance ?? 0).toFixed(2)}`} label="Balance" />
+              <ProfileStat loading={profileLoading} value={profile?.subscribers_count ?? 0} label="Subscribers" />
             </div>
 
             <div className="col-span-2 mt-4 hidden grid-cols-1 gap-3 md:grid">
@@ -143,10 +142,19 @@ const Profile = () => {
   )
 }
 
-const ProfileStat = ({ value, label }) => (
-  <div className="flex min-h-[66px] flex-col items-center justify-center rounded-xl border border-zinc-100 bg-[#f7f7f6] px-1 text-center sm:min-h-[72px] md:min-h-[78px]">
-    <p className="text-[17px] font-semibold leading-tight text-black sm:text-[19px] md:text-[21px]">{value}</p>
-    <p className="mt-1 text-[11px] leading-tight text-zinc-500 sm:text-[13px] md:text-[14px]">{label}</p>
+const ProfileStat = ({ value, label, loading }) => (
+  <div className="relative flex min-h-[66px] flex-col items-center justify-center overflow-hidden rounded-xl border border-zinc-100 bg-[#f7f7f6] px-1 text-center sm:min-h-[72px] md:min-h-[78px]">
+    {loading ? (
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 animate-pulse rounded-xl bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-200"
+      />
+    ) : (
+      <>
+        <p className="text-[17px] font-semibold leading-tight text-black sm:text-[19px] md:text-[21px]">{value}</p>
+        <p className="mt-1 text-[11px] leading-tight text-zinc-500 sm:text-[13px] md:text-[14px]">{label}</p>
+      </>
+    )}
   </div>
 )
 

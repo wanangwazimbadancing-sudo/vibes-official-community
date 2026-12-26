@@ -1,5 +1,8 @@
 import { useState } from "react"
 import { updatePassword } from "../../lib/auth"
+import ButtonSpinnerLoader from "../Loaders/ButtonSpinnerLoader"
+import SuccessAlert from "../AlertComponents/SuccessAlert"
+import FailureAlert from "../AlertComponents/FailureAlert"
 
 const ProfilePassword = ({ onCancel }) => {
   const [newPassword, setNewPassword] = useState("")
@@ -57,7 +60,12 @@ const ProfilePassword = ({ onCancel }) => {
           className={inputClass}
         />
       </label>
-      {status && <p className="text-sm text-zinc-600" role="status">{status}</p>}
+      {status === "Password updated." && (
+        <SuccessAlert message={status} />
+      )}
+      {status && status !== "Password updated." && (
+        <FailureAlert message={status} />
+      )}
       <div className="flex flex-col-reverse gap-3 border-t border-zinc-200 pt-5 sm:flex-row sm:justify-end">
         <button
           type="button"
@@ -69,9 +77,9 @@ const ProfilePassword = ({ onCancel }) => {
         <button
           type="submit"
           disabled={saving}
-          className="h-12 rounded-xl bg-black px-7 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-12 rounded-xl bg-black px-7 text-sm font-semibold text-white transition  disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {saving ? "Updating..." : "Update password"}
+          {saving ? (<ButtonSpinnerLoader />) : "Update password"}
         </button>
       </div>
     </form>
