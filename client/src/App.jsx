@@ -26,6 +26,7 @@ import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
 import Confirmed from "./Components/AuthComponents/Confirmed";
 import Onboarding from "./Components/AuthComponents/Onboarding";
 import UploadVideo from "./pages/AuthenticatedUser/UploadVideo";
+import PostView from "./Components/LiveTradeComponents/PostView";
 
 const App = () => {
 
@@ -94,7 +95,7 @@ const App = () => {
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>
-
+<Route path="post/:postId" element={<PostView />} />
 <Route path="/welcome" element={<Onboarding />} />
 
         {/*------------ Auth Routes ----------------*/}

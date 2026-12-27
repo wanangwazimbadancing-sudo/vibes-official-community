@@ -123,20 +123,23 @@ const Profile = () => {
               aria-busy={profileLoading}
               className="relative px-4 pt-3 md:col-start-2 md:row-start-1 md:px-10 md:pt-5"
             >
+              <h1 className="absolute left-4 -top-[84px] text-sm font-semibold text-zinc-900 md:hidden">
+                Profile
+              </h1>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((open) => !open)}
                 aria-label="Open profile options"
                 aria-haspopup="menu"
                 aria-expanded={profileMenuOpen}
-                className="absolute right-2 top-3 grid size-9 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:right-8 md:top-5"
+                className="absolute right-2 -top-[88px] grid size-9 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:right-8 md:top-5"
               >
                 <MoreVertical size={22} aria-hidden="true" />
               </button>
               {profileMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-2 top-12 z-30 w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl md:right-8 md:top-16"
+                  className="absolute right-2 -top-[40px] z-30 w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl md:right-8 md:top-16"
                 >
                   <button
                     type="button"

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Navigate, Outlet } from "react-router-dom"
 import { useAuth } from "./AuthContext"
 import { supabase } from "./supabase"
+import PageLoader from "../Components/Loaders/PageLoader"
 
 export default function ProtectedRoute() {
   const { user, loading } = useAuth()
@@ -16,9 +17,9 @@ export default function ProtectedRoute() {
       })
   }, [user?.id])
 
-  if (loading) return <p className="p-6">Loading...</p>
+  if (loading) return <PageLoader />
   if (!user) return <Navigate to="/login" replace />
-  if (check?.id !== user.id) return <p className="p-6">Loading...</p>
+  if (check?.id !== user.id) return <PageLoader />
   if (!check.onboarded) return <Navigate to="/welcome" replace />
 
   return <Outlet />
