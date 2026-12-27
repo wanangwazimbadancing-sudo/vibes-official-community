@@ -59,17 +59,17 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
     <section
       id="live-chat-panel"
       aria-labelledby="live-chat-heading"
-      className={`relative min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-xl ${
+      className={`min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-xl ${
         !isChatOpen
           ? 'hidden'
-          : 'fixed bottom-0 left-0 right-0 z-[80] flex h-[min(68dvh,560px)] rounded-t-2xl lg:absolute lg:bottom-auto lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:h-[min(56dvh,460px)] lg:w-[420px] lg:rounded-2xl'
+          : 'absolute inset-x-0 bottom-0 top-[23dvh] z-[80] flex rounded-t-2xl lg:bottom-auto lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:h-[min(56dvh,460px)] lg:w-[420px] lg:rounded-2xl'
       }`}
     >
-      <header className="relative flex h-16 shrink-0 items-center justify-center border-b border-zinc-100 px-4">
+      <header className="relative flex h-14 shrink-0 items-center justify-start border-b border-zinc-100 pl-12 pr-4 lg:h-16 lg:justify-center lg:px-4">
         <h2 id="live-chat-heading" className="text-sm font-semibold text-zinc-900">
-          Comments
+          Comment section
         </h2>
-        <span className="absolute left-4 text-xs text-zinc-500">
+        <span className="absolute left-4 hidden text-xs text-zinc-500 lg:block">
           {liveTrade.comments?.toLocaleString() ?? liveTrade.viewers.toLocaleString()}
         </span>
         <button
@@ -83,7 +83,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
       </header>
 
       {liveTrade.activeProduct && (
-        <div className="mx-3 mt-3 shrink-0 rounded-xl bg-zinc-100 p-2.5">
+        <div className="mx-3 mt-3 hidden shrink-0 rounded-xl bg-zinc-100 p-2.5 lg:block">
           <div className="flex items-center gap-3">
             <img
               src={liveTrade.activeProduct.image}

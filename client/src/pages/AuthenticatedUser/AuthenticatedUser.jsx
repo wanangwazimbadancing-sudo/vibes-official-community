@@ -9,6 +9,7 @@ const AuthenticatedUser = () => {
   const { pathname } = useLocation()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const showTopNav = pathname === "/"
+  const showMobileNav = !pathname.startsWith("/live/")
   const openSearch = useCallback(() => setIsSearchOpen(true), [])
   const closeSearch = useCallback(() => setIsSearchOpen(false), [])
 
@@ -17,14 +18,14 @@ const AuthenticatedUser = () => {
       <div className="hidden shrink-0 md:block">
         <SideBar onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
       </div>
-      <main className="relative z-10 min-w-0 flex-1 pb-[72px] md:pb-0">
+      <main className={`relative z-10 min-w-0 flex-1 ${showMobileNav ? "pb-[72px]" : "pb-0"} md:pb-0`}>
         
         {showTopNav && (
           <AuthNavTop onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
         )}
         <Outlet />
       </main>
-      <MobileNav onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />
+      {showMobileNav && <MobileNav onOpenSearch={openSearch} isSearchOpen={isSearchOpen} />}
       <SearchPage isOpen={isSearchOpen} onClose={closeSearch} />
       
     </div>

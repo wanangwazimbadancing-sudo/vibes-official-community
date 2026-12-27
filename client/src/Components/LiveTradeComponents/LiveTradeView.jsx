@@ -106,7 +106,7 @@ const LiveTradeView = () => {
   }
 
   return (
-    <main className="h-[calc(100dvh-72px)] overflow-hidden bg-white text-zinc-900 md:h-screen">
+    <main className="h-screen overflow-hidden bg-white text-zinc-900">
       <div
         ref={feedRef}
         aria-label="Live video feed"
@@ -127,9 +127,17 @@ const LiveTradeView = () => {
               }}
               data-trade-id={trade.id}
               aria-label={`Video ${index + 1} of ${liveTrades.length}`}
-              className="flex h-full min-h-full w-full snap-start snap-always items-center justify-center px-2 py-4 sm:px-5 lg:px-8"
+              className={`flex h-full min-h-full w-full snap-start snap-always ${
+                slideChatOpen
+                  ? 'items-start justify-start px-0 py-0 lg:items-center lg:justify-center lg:px-8 lg:py-4'
+                  : 'items-stretch justify-start px-0 py-0 lg:items-center lg:justify-center lg:px-8 lg:py-4'
+              }`}
             >
-              <div className={`relative w-full ${slideChatOpen ? 'max-w-[1200px]' : 'max-w-[1040px]'}`}>
+              <div className={`relative w-full ${
+                slideChatOpen
+                  ? 'h-full max-w-none lg:h-auto lg:max-w-[1200px]'
+                  : 'h-full max-w-none lg:h-auto lg:max-w-[1040px]'
+              }`}>
                 <LiveTradePlayer
                   liveTrade={trade}
                   viewerCount={viewerCounts[trade.id] ?? trade.viewers}

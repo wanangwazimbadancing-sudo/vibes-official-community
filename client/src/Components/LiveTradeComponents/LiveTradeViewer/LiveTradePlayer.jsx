@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Pause, Play, Share, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
 
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
@@ -48,13 +48,13 @@ const LiveTradePlayer = ({
         onClick={() => setIsSubscribeModalOpen(true)}
         aria-label={isSubscribed ? 'Subscribed' : 'Send a gift to the creator'}
         disabled={isSubscribed}
-        className={`grid size-12 place-items-center rounded-full shadow-sm transition ${
+        className={`grid size-10 place-items-center rounded-full shadow-sm transition ${
           isSubscribed
-            ? 'cursor-default bg-indigo-400 text-white'
-            : 'bg-indigo-600 text-white hover:bg-indigo-700'
+            ? 'cursor-default bg-black text-white'
+            : 'bg-black text-white hover:bg-zinc-700'
         }`}
       >
-        <Gift size={overlay ? 22 : 25} fill="currentColor" aria-hidden="true" />
+        <Gift size={overlay ? 22 : 25} fill="currentColor" stroke='#000' aria-hidden="true" />
       </button>
       <EngagementButton
         Icon={Heart}
@@ -172,7 +172,7 @@ const LiveTradePlayer = ({
   }
 
   return (
-    <div className="w-full lg:flex lg:items-center lg:justify-center lg:gap-8">
+    <div className="h-full w-full lg:flex lg:h-auto lg:items-center lg:justify-center lg:gap-8">
       <div className="hidden shrink-0 flex-col gap-8 lg:flex">
         <button
           type="button"
@@ -191,12 +191,16 @@ const LiveTradePlayer = ({
           <ChevronDown size={22} aria-hidden="true" />
         </button>
       </div>
-      <div className="relative mx-auto w-full max-w-[348px] lg:mx-0">
+      <div className="relative mx-auto h-full w-full max-w-none lg:mx-0 lg:h-auto lg:max-w-[348px]">
       <section
         ref={videoSectionRef}
         aria-label="Live video preview"
         tabIndex={0}
-        className="relative aspect-[9/16] max-h-[calc(100dvh-150px)] w-full touch-pan-y overflow-hidden rounded-2xl bg-zinc-900 outline-none lg:max-h-[min(78dvh,620px)]"
+        className={`relative ${
+          isChatOpen
+            ? 'h-[23dvh] min-h-[120px] w-full rounded-none lg:aspect-[9/16] lg:h-auto lg:max-h-[min(78dvh,620px)] lg:min-h-0 lg:rounded-2xl'
+            : 'h-full w-full rounded-none lg:aspect-[9/16] lg:h-auto lg:max-h-[min(78dvh,620px)] lg:rounded-2xl'
+        } touch-pan-y overflow-hidden bg-zinc-900 outline-none`}
       >
       <video
         ref={liveVideoRef}
@@ -256,10 +260,10 @@ const LiveTradePlayer = ({
           {shareStatus}
         </p>
       )}
-      <div className="absolute right-3 top-[24%] z-30 flex lg:hidden">
+      <div className={`${isChatOpen ? 'hidden' : 'absolute right-3 top-[24%] z-30 flex'} lg:hidden`}>
         {renderEngagementRail(true)}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-14 z-30 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-4 pb-2 pt-20 text-white lg:hidden">
+      <div className={`${isChatOpen ? 'hidden' : 'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-4 pb-2 pt-20 text-white'} lg:hidden`}>
             <div className="flex items-end gap-3 pr-14">
               <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-sm font-semibold text-white">
                 {liveTrade.host.split(' ').map((part) => part[0]).join('')}
@@ -272,9 +276,23 @@ const LiveTradePlayer = ({
               </div>
               <button
                 type="button"
+                aria-pressed={isSubscribed}
+                aria-label={isSubscribed ? 'Subscribed' : 'Subscribe to creator'}
+                onClick={() => setIsSubscribeModalOpen(true)}
+                disabled={isSubscribed}
+                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                  isSubscribed
+                    ? 'bg-white/80 text-zinc-700'
+                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                }`}
+              >
+                {isSubscribed ? 'Subscribed' : 'Subscribe'}
+              </button>
+              <button
+                type="button"
                 aria-pressed={isFollowing}
                 onClick={() => setIsFollowing((following) => !following)}
-                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                className={`pointer-events-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                   isFollowing ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
                 }`}
               >
@@ -283,26 +301,15 @@ const LiveTradePlayer = ({
             </div>
       </div>
 
-      <div className="absolute bottom-12 left-4 z-30">
-        <button
-          type="button"
-          onClick={toggleVideoPlayback}
-          aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
-          title={isVideoPlaying ? 'Pause video' : 'Play video'}
-          className="grid size-9 place-items-center rounded-full bg-black/45 text-white"
-        >
-          {isVideoPlaying
-            ? <Pause size={17} fill="currentColor" stroke="none" aria-hidden="true" />
-            : <Play size={17} fill="currentColor" stroke="none" aria-hidden="true" />}
-        </button>
-      </div>
       <button
         type="button"
         onClick={onToggleMute}
         aria-label={isMuted ? 'Unmute video' : 'Mute video'}
         aria-pressed={!isMuted}
         title={isMuted ? 'Unmute video' : 'Mute video'}
-        className="absolute bottom-12 right-4 z-30 grid size-9 place-items-center rounded-full bg-black/45 text-white"
+        className={`absolute bottom-12 right-4 z-30 grid size-9 place-items-center rounded-full bg-black/45 text-white ${
+          isChatOpen ? 'hidden lg:grid' : ''
+        }`}
       >
         {isMuted
           ? <VolumeX size={17} aria-hidden="true" />
