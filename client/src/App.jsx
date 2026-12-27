@@ -25,6 +25,7 @@ import Create from "./pages/AuthenticatedUser/Create"
 import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
 import Confirmed from "./Components/AuthComponents/Confirmed";
 import Onboarding from "./Components/AuthComponents/Onboarding";
+import UploadVideo from "./pages/AuthenticatedUser/UploadVideo";
 
 const App = () => {
 
@@ -87,6 +88,7 @@ const App = () => {
     <Route path="store" element={<MyStore />} />
     <Route path="store/:productId" element={<ProductView />} />
     <Route path="new" element={<Create />} />
+    <Route path="upload" element={<UploadVideo />} />
     <Route path="live/:liveId" element={<LiveTradeView />} />
     <Route path="profile/*" element={<Profile />} />
     <Route path="admin" element={<AdminPage />} />

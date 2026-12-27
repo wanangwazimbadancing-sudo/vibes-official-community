@@ -9,8 +9,11 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const [isOrderOpen, setIsOrderOpen] = useState(false)
   const [orderConfirmed, setOrderConfirmed] = useState(false)
   const [floatingReactions, setFloatingReactions] = useState([])
+  const [dragOffset, setDragOffset] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
   const reactionIdRef = useRef(0)
   const chatMessagesRef = useRef(null)
+  const dragStartRef = useRef(null)
 
   useEffect(() => {
     const chatMessages = chatMessagesRef.current
@@ -55,17 +58,67 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
     setOrderConfirmed(false)
   }
 
+  const startPanelDrag = (event) => {
+    if (window.matchMedia('(min-width: 1024px)').matches) return
+    if (event.target instanceof Element && event.target.closest('button')) return
+
+    dragStartRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startTime: performance.now(),
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setIsDragging(true)
+  }
+
+  const movePanelDrag = (event) => {
+    const dragStart = dragStartRef.current
+    if (!dragStart || dragStart.pointerId !== event.pointerId) return
+
+    setDragOffset(Math.max(0, event.clientY - dragStart.startY))
+  }
+
+  const finishPanelDrag = (event) => {
+    const dragStart = dragStartRef.current
+    if (!dragStart || dragStart.pointerId !== event.pointerId) return
+
+    const distance = Math.max(0, event.clientY - dragStart.startY)
+    const velocity = distance / Math.max(1, performance.now() - dragStart.startTime)
+    dragStartRef.current = null
+    setIsDragging(false)
+    setDragOffset(0)
+
+    if (distance > 120 || velocity > 1.1) onClose()
+  }
+
+  const cancelPanelDrag = () => {
+    dragStartRef.current = null
+    setIsDragging(false)
+    setDragOffset(0)
+  }
+
   return (
     <section
       id="live-chat-panel"
       aria-labelledby="live-chat-heading"
+      style={{
+        transform: `translateY(${dragOffset}px)`,
+        transition: isDragging ? 'none' : 'transform 180ms ease-out',
+      }}
       className={`min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-xl ${
         !isChatOpen
           ? 'hidden'
           : 'absolute inset-x-0 bottom-0 top-[23dvh] z-[80] flex rounded-t-2xl lg:bottom-auto lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:h-[min(56dvh,460px)] lg:w-[420px] lg:rounded-2xl'
       }`}
     >
-      <header className="relative flex h-14 shrink-0 items-center justify-start border-b border-zinc-100 pl-12 pr-4 lg:h-16 lg:justify-center lg:px-4">
+      <header
+        onPointerDown={startPanelDrag}
+        onPointerMove={movePanelDrag}
+        onPointerUp={finishPanelDrag}
+        onPointerCancel={cancelPanelDrag}
+        className="relative flex h-14 shrink-0 touch-none cursor-grab items-center justify-start border-b border-zinc-100 pl-12 pr-4 active:cursor-grabbing lg:h-16 lg:touch-auto lg:cursor-default lg:justify-center lg:px-4"
+      >
+        <span aria-hidden="true" className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-zinc-300 lg:hidden" />
         <h2 id="live-chat-heading" className="text-sm font-semibold text-zinc-900">
           Comment section
         </h2>

@@ -12,7 +12,6 @@ const LiveTradeView = () => {
   const [activeTradeId, setActiveTradeId] = useState(routeTrade?.id ?? liveTrades[0]?.id)
   const activeTradeIdRef = useRef(activeTradeId)
   const [isChatOpen, setIsChatOpen] = useState(false)
-  const [isMuted, setIsMuted] = useState(true)
   const [viewerCounts, setViewerCounts] = useState({})
   const feedRef = useRef(null)
   const slidesRef = useRef(new Map())
@@ -142,8 +141,6 @@ const LiveTradeView = () => {
                   liveTrade={trade}
                   viewerCount={viewerCounts[trade.id] ?? trade.viewers}
                   isActive={isActive}
-                  isMuted={isMuted}
-                  onToggleMute={() => setIsMuted((muted) => !muted)}
                   isChatOpen={slideChatOpen}
                   onToggleChat={() => setIsChatOpen((open) => !open)}
                   onPrevious={() => scrollToTrade(previousTrade.id)}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share } from 'lucide-react'
 
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
@@ -13,8 +13,6 @@ const LiveTradePlayer = ({
   liveTrade,
   viewerCount,
   isActive,
-  isMuted,
-  onToggleMute,
   isChatOpen,
   onToggleChat,
   onPrevious,
@@ -208,7 +206,7 @@ const LiveTradePlayer = ({
         aria-hidden="true"
         autoPlay={isActive}
         loop
-        muted={isMuted}
+        muted
         playsInline
         preload={isActive ? 'auto' : 'none'}
         onPlay={() => setIsVideoPlaying(true)}
@@ -260,7 +258,7 @@ const LiveTradePlayer = ({
           {shareStatus}
         </p>
       )}
-      <div className={`${isChatOpen ? 'hidden' : 'absolute right-3 top-[24%] z-30 flex'} lg:hidden`}>
+      <div className={`${isChatOpen ? 'hidden' : 'absolute bottom-[10%] right-3 z-30 flex'} lg:hidden`}>
         {renderEngagementRail(true)}
       </div>
       <div className={`${isChatOpen ? 'hidden' : 'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-4 pb-2 pt-20 text-white'} lg:hidden`}>
@@ -276,23 +274,9 @@ const LiveTradePlayer = ({
               </div>
               <button
                 type="button"
-                aria-pressed={isSubscribed}
-                aria-label={isSubscribed ? 'Subscribed' : 'Subscribe to creator'}
-                onClick={() => setIsSubscribeModalOpen(true)}
-                disabled={isSubscribed}
-                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-                  isSubscribed
-                    ? 'bg-white/80 text-zinc-700'
-                    : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                }`}
-              >
-                {isSubscribed ? 'Subscribed' : 'Subscribe'}
-              </button>
-              <button
-                type="button"
                 aria-pressed={isFollowing}
                 onClick={() => setIsFollowing((following) => !following)}
-                className={`pointer-events-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
                   isFollowing ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
                 }`}
               >
@@ -301,20 +285,6 @@ const LiveTradePlayer = ({
             </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onToggleMute}
-        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-        aria-pressed={!isMuted}
-        title={isMuted ? 'Unmute video' : 'Mute video'}
-        className={`absolute bottom-12 right-4 z-30 grid size-9 place-items-center rounded-full bg-black/45 text-white ${
-          isChatOpen ? 'hidden lg:grid' : ''
-        }`}
-      >
-        {isMuted
-          ? <VolumeX size={17} aria-hidden="true" />
-          : <Volume2 size={17} aria-hidden="true" />}
-      </button>
       <input
         type="range"
         min="0"
@@ -345,20 +315,6 @@ const LiveTradePlayer = ({
             <h2 className="truncate text-sm font-semibold text-zinc-900">{liveTrade.host}</h2>
             <p className="mt-0.5 truncate text-xs text-zinc-500">@{liveTrade.host.replace(/\s+/g, '')}</p>
           </div>
-          <button
-            type="button"
-            aria-pressed={isSubscribed}
-            aria-label={isSubscribed ? 'Subscribed' : 'Subscribe to creator'}
-            onClick={() => setIsSubscribeModalOpen(true)}
-            disabled={isSubscribed}
-            className={`shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${
-              isSubscribed
-                ? 'cursor-default border-zinc-200 bg-zinc-100 text-zinc-500'
-                : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100'
-            }`}
-          >
-            {isSubscribed ? 'Subscribed' : 'Subscribe'}
-          </button>
           <button
             type="button"
             aria-pressed={isFollowing}
@@ -423,7 +379,7 @@ const EngagementButton = ({
   onClick,
   pressed,
   overlay = false,
-  activeColor = 'text-rose-500',
+  activeColor = 'text-white',
 }) => (
   <button
     type="button"
