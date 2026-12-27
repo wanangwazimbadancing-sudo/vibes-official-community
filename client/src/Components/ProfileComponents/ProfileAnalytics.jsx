@@ -1,5 +1,5 @@
 import { useState } from "react"
-import {Check,ChevronDown,ShoppingBag,UserRound,UsersRound,WalletCards,} from "lucide-react"
+import {Check,ChevronDown,ShoppingBag,UserRound,UsersRound,} from "lucide-react"
 import {CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis,} from "recharts"
 
 const metrics = [
@@ -30,30 +30,21 @@ const metrics = [
     icon: ShoppingBag,
     tone: "bg-[#fff9cf] text-[#efb93e]",
   },
-  {
-    label: "Money in Vibes Vault",
-    value: "$4,286",
-    decimal: ".75",
-    change: "+8.2%",
-    detail: "vs last month",
-    icon: WalletCards,
-    tone: "bg-[#ecf5ff] text-[#668bd6]",
-  },
 ]
 
 const chartData = [
-  { month: "Jan", netFollowers: 220, subscribers: 35, sales: 180, vault: 2.9 },
-  { month: "Feb", netFollowers: 245, subscribers: 42, sales: 205, vault: 3.1 },
-  { month: "Mar", netFollowers: 230, subscribers: 38, sales: 190, vault: 3.0 },
-  { month: "Apr", netFollowers: 360, subscribers: 55, sales: 310, vault: 3.4 },
-  { month: "May", netFollowers: 330, subscribers: 62, sales: 280, vault: 3.6 },
-  { month: "Jun", netFollowers: 470, subscribers: 74, sales: 390, vault: 3.8 },
-  { month: "Jul", netFollowers: 520, subscribers: 82, sales: 430, vault: 4.0 },
-  { month: "Aug", netFollowers: 390, subscribers: 68, sales: 350, vault: 3.9 },
-  { month: "Sep", netFollowers: 560, subscribers: 92, sales: 480, vault: 4.1 },
-  { month: "Oct", netFollowers: 460, subscribers: 86, sales: 410, vault: 4.0 },
-  { month: "Nov", netFollowers: 690, subscribers: 115, sales: 580, vault: 4.2 },
-  { month: "Dec", netFollowers: 760, subscribers: 132, sales: 640, vault: 4.28675 },
+  { month: "Jan", netFollowers: 220, subscribers: 35, sales: 180 },
+  { month: "Feb", netFollowers: 245, subscribers: 42, sales: 205 },
+  { month: "Mar", netFollowers: 230, subscribers: 38, sales: 190 },
+  { month: "Apr", netFollowers: 360, subscribers: 55, sales: 310 },
+  { month: "May", netFollowers: 330, subscribers: 62, sales: 280 },
+  { month: "Jun", netFollowers: 470, subscribers: 74, sales: 390 },
+  { month: "Jul", netFollowers: 520, subscribers: 82, sales: 430 },
+  { month: "Aug", netFollowers: 390, subscribers: 68, sales: 350 },
+  { month: "Sep", netFollowers: 560, subscribers: 92, sales: 480 },
+  { month: "Oct", netFollowers: 460, subscribers: 86, sales: 410 },
+  { month: "Nov", netFollowers: 690, subscribers: 115, sales: 580 },
+  { month: "Dec", netFollowers: 760, subscribers: 132, sales: 640 },
 ]
 
 const periods = ["Monthly", "Quarterly", "Yearly"]
@@ -67,7 +58,6 @@ const AnalyticsTooltip = ({ active, payload, label }) => {
       <p className="flex items-center gap-2 py-0.5"><span className="size-1.5 rounded-full bg-[#ef9a61]" />Net Followers: <strong className="ml-auto text-zinc-800">{values.netFollowers?.toLocaleString()}</strong></p>
       <p className="flex items-center gap-2 py-0.5"><span className="size-1.5 rounded-full bg-[#66b8dc]" />Subscribers: <strong className="ml-auto text-zinc-800">{values.subscribers?.toLocaleString()}</strong></p>
       <p className="flex items-center gap-2 py-0.5"><span className="size-1.5 rounded-full bg-[#b49af4]" />Sales: <strong className="ml-auto text-zinc-800">{values.sales?.toLocaleString()}</strong></p>
-      <p className="flex items-center gap-2 py-0.5"><span className="size-1.5 rounded-full bg-[#73b89a]" />Money in Vibes Vault: <strong className="ml-auto text-zinc-800">${(values.vault * 1000).toLocaleString()}</strong></p>
     </div>
   )
 }
@@ -142,7 +132,7 @@ const ProfileAnalytics = () => {
           </div>
         </div>
 
-        <div className="mt-3 h-[252px] w-full sm:h-[280px]" role="img" aria-label="Net followers, subscribers, sales, and Vibes Vault balance by month">
+        <div className="mt-3 h-[252px] w-full sm:h-[280px]" role="img" aria-label="Net followers, subscribers, and sales by month">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 10, right: 4, left: -12, bottom: 0 }}>
               <CartesianGrid stroke="#ececec" strokeDasharray="0" vertical={false} />
@@ -162,17 +152,6 @@ const ProfileAnalytics = () => {
                 axisLine={false}
                 tickFormatter={(value) => value.toLocaleString()}
                 width={52}
-              />
-              <YAxis
-                yAxisId="vault"
-                orientation="right"
-                domain={[0, 5]}
-                ticks={[0, 1, 2, 3, 4, 5]}
-                tick={{ fill: "#71717a", fontSize: 10 }}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(value) => `$${value}K`}
-                width={48}
               />
               <Tooltip
                 content={<AnalyticsTooltip />}
@@ -204,15 +183,6 @@ const ProfileAnalytics = () => {
                 strokeWidth={1.8}
                 dot={false}
                 activeDot={{ r: 4, fill: "#fff", stroke: "#a99ae8", strokeWidth: 1.5 }}
-              />
-              <Line
-                dataKey="vault"
-                yAxisId="vault"
-                type="monotone"
-                stroke="#73b89a"
-                strokeWidth={1.8}
-                dot={false}
-                activeDot={{ r: 4, fill: "#fff", stroke: "#73b89a", strokeWidth: 1.5 }}
               />
             </LineChart>
           </ResponsiveContainer>

@@ -1,14 +1,9 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import {ArrowLeft,ChevronRight,Download,Share,ShoppingBag} from "lucide-react"
-import { productItems } from "../../assets/ProductDummyData"
-import { productTabs, reviewItems } from "../../assets/ProductDummy"
+import {ArrowLeft,ChevronRight,Download,Heart,Share,ShoppingBag} from "lucide-react"
+import { formatProductPrice, productItems } from "../../assets/ProductDummyData"
+import { productTabs } from "../../assets/ProductDummy"
 
-const formatPrice = (item) => (
-  item.currency === "TL"
-    ? `${item.price.toFixed(2)} TL`
-    : `$${item.price.toFixed(2)}`
-)
 const visibleProductTabs = productTabs.filter((tab) => tab.id !== "discussion")
 
 const ProductDetails = ({ product }) => {
@@ -16,6 +11,7 @@ const ProductDetails = ({ product }) => {
   const [actionStatus, setActionStatus] = useState("")
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "")
   const [isAddedToCart, setIsAddedToCart] = useState(false)
+  const [isLiked, setIsLiked] = useState(false)
   const hasSizes = Boolean(product.sizes?.length)
   const relatedProducts = productItems.filter((item) => item.id !== product.id).slice(0, 4)
 
@@ -64,6 +60,21 @@ const ProductDetails = ({ product }) => {
               <div className="absolute right-3 top-3 flex gap-2">
                 <button
                   type="button"
+                  onClick={() => setIsLiked((liked) => !liked)}
+                  aria-label={`${isLiked ? "Unlike" : "Like"} product`}
+                  aria-pressed={isLiked}
+                  className={`grid size-10 place-items-center rounded-md bg-white/90 shadow-sm transition hover:bg-white ${
+                    isLiked ? "text-rose-600" : "text-[#171717]"
+                  }`}
+                >
+                  <Heart
+                    size={17}
+                    fill={isLiked ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                </button>
+                <button
+                  type="button"
                   onClick={shareProduct}
                   aria-label="Share product"
                   className="grid size-10 place-items-center rounded-md bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
@@ -95,7 +106,7 @@ const ProductDetails = ({ product }) => {
               </h1>
               <p className="mt-1 text-[15px] text-[#8b8b8b]">{product.category}</p>
               <p className="mt-4 text-[24px] font-semibold leading-tight text-[#111]">
-                {formatPrice(product)}
+                {formatProductPrice(product)}
               </p>
               <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#333]">
                 {product.description}
@@ -215,38 +226,6 @@ const ProductDetails = ({ product }) => {
               </section>
             )}
 
-            {activeTab === "reviews" && (
-              <section
-                id="reviews-panel"
-                role="tabpanel"
-                aria-labelledby="reviews-tab"
-                tabIndex={0}
-                className="pt-6"
-              >
-                <h2 className="mb-4 text-base font-semibold text-[#171717]">Reviews</h2>
-                <div className="divide-y divide-[#ededed]">
-                  {reviewItems.map((review) => (
-                    <article key={review.id} className="py-4 first:pt-0 last:pb-0">
-                      <div className="flex gap-3">
-                        <div
-                          aria-hidden="true"
-                          className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold ${review.avatarClass}`}
-                        >
-                          {review.initials}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-baseline gap-x-2">
-                            <p className="text-sm font-semibold text-[#171717]">{review.name}</p>
-                            <span className="text-xs text-[#8a8a8a]">{review.date}</span>
-                          </div>
-                          <p className="mt-2 text-sm leading-6 text-[#555]">{review.text}</p>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
           </div>
         </div>
 

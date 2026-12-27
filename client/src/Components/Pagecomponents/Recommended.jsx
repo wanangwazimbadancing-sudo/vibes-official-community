@@ -11,6 +11,7 @@ const Recommended = () => {
   const pointerStartX = useRef(null)
   const swipeHandled = useRef(false)
   const recommendations = type === 'lives' ? liveTrades : storeData
+  const isLive = type === 'lives'
   const activeItem = recommendations[activeIndex]
   const previousItem = recommendations[(activeIndex - 1 + recommendations.length) % recommendations.length]
   const nextItem = recommendations[(activeIndex + 1) % recommendations.length]
@@ -95,7 +96,6 @@ const Recommended = () => {
     </button>
   )
 
-  const isLive = type === 'lives'
   const activeTitle = isLive ? activeItem.host : activeItem.name
   const getItemSubtitle = (item) => isLive
     ? `${item.language} · ${item.viewers.toLocaleString()} watching`

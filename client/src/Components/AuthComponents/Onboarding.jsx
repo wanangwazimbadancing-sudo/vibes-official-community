@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import Logo from "../NavBars/Logo"
 import { supabase } from "../../lib/supabase"
 import { useAuth } from "../../lib/AuthContext"
 
 const MIN_AGE = 13
+const PEOPLE_PER_PAGE = 3
 
 const Onboarding = () => {
   const { user } = useAuth()
@@ -11,14 +13,31 @@ const Onboarding = () => {
   const [birthDate, setBirthDate] = useState("")
   const [people, setPeople] = useState([])
   const [following, setFollowing] = useState(new Set())
+  const [peoplePage, setPeoplePage] = useState(0)
+  const [name, setName] = useState("")
+  const [username, setUsername] = useState("")
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
+  const visiblePeople = people.slice(
+    peoplePage * PEOPLE_PER_PAGE,
+    (peoplePage + 1) * PEOPLE_PER_PAGE,
+  )
+  const hasPreviousPage = peoplePage > 0
+  const hasNextPage = (peoplePage + 1) * PEOPLE_PER_PAGE < people.length
 
   useEffect(() => {
     if (step !== 2 || !user?.id) return
     supabase
+  .from("follows")
+  .select("following_id")
+  .eq("follower_id", user.id)
+  .then(({ data, error }) => {
+    if (error) setError(error.message)
+    else setFollowing(new Set(data.map((row) => row.following_id)))
+  })
+    supabase
       .from("public_profiles")
-      .select("id, username, display_name, followers_count")
+      .select("id, username, display_name, followers_count, avatar_url")
       .neq("id", user.id)
       .order("followers_count", { ascending: false })
       .limit(20)
@@ -27,6 +46,19 @@ const Onboarding = () => {
         else setPeople(data)
       })
   }, [step, user?.id])
+
+useEffect(() => {
+  if (!user?.id) return
+  supabase.from("users").select("display_name, username").eq("id", user.id).single()
+    .then(({ data, error }) => {
+      if (error) setError(error.message)
+      else {
+        setName(data?.display_name || "")
+        setUsername(data?.username || "")
+      }
+    })
+}, [user?.id])
+
 
   const handleAge = async (event) => {
     event.preventDefault()
@@ -46,12 +78,16 @@ const Onboarding = () => {
     setSaving(true)
     const { error } = await supabase
       .from("users")
-      .update({ birth_date: birthDate })
+      .update({
+  display_name: name.trim(),
+  username: username.trim().toLowerCase(),
+  birth_date: birthDate,
+})
       .eq("id", user.id)
     setSaving(false)
 
     if (error) {
-      setError(error.message)
+      setError(error.code === "23505" ? "That username is taken." : error.message)
       return
     }
     setStep(2)
@@ -97,64 +133,136 @@ const Onboarding = () => {
 
   const inputClass = "mt-1 w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm"
 
-  return (
+  return step === 1 ? (
     <div className="grid min-h-screen place-items-center bg-white p-6">
       <Logo />
+      <form onSubmit={handleAge} className="w-full max-w-sm space-y-4">
+        <h2 className="text-center text-2xl font-bold">Welcome to Vibes</h2>
+        <label className="block text-sm text-zinc-700">
+          Name
+          <input
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+        <label className="block text-sm text-zinc-700">
+          Username
+          <input
+            required
+            minLength={3}
+            maxLength={30}
+            pattern="[A-Za-z0-9_]+"
+            title="Letters, numbers and underscores only"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+        <label className="block text-sm text-zinc-700">
+          Date of birth
+          <input
+            type="date"
+            required
+            max={new Date().toISOString().split("T")[0]}
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+        {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        <button type="submit" disabled={saving} className="h-12 w-full rounded-xl bg-black font-semibold text-white">
+          {saving ? "Saving..." : "Continue"}
+        </button>
+      </form>
+    </div>
+  ) : (
+    <main className="min-h-screen bg-white px-4 pb-10 pt-7 sm:px-8">
+      <header className="relative flex min-h-14 items-center justify-center">
+        <h1 className="absolute left-1/2 w-[calc(100%-7rem)] -translate-x-1/2 text-center text-sm font-medium text-black sm:static sm:w-auto sm:translate-x-0 sm:px-28 sm:text-2xl">
+          At least follow three people
+        </h1>
+        <button
+          type="button"
+          onClick={finish}
+          disabled={saving || following.size < 3}
+          className="absolute right-0 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-300 sm:px-7 sm:text-base"
+        >
+          {saving ? "Saving..." : "Continue"}
+        </button>
+      </header>
 
-      {step === 1 ? (
-        <form onSubmit={handleAge} className="w-full max-w-sm space-y-4">
-          <h2 className="text-center text-2xl font-bold">Welcome to Vibes</h2>
-          <label className="block text-sm text-zinc-700">
-            Date of birth
-            <input
-              type="date"
-              required
-              max={new Date().toISOString().split("T")[0]}
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className={inputClass}
-            />
-          </label>
-          {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
-          <button type="submit" disabled={saving} className="h-12 w-full rounded-xl bg-black font-semibold text-white">
-            {saving ? "Saving..." : "Continue"}
+      <section className="relative mx-auto mt-16 flex max-w-6xl items-center justify-center sm:mt-24">
+        {hasPreviousPage && (
+          <button
+            type="button"
+            aria-label="Show previous people"
+            onClick={() => setPeoplePage((page) => page - 1)}
+            className="absolute left-0 z-10 grid size-11 place-items-center rounded-full border border-zinc-200 text-zinc-800 transition-colors hover:bg-zinc-50"
+          >
+            <ChevronLeft size={23} aria-hidden="true" />
           </button>
-        </form>
-      ) : (
-        <div className="w-full max-w-sm space-y-4">
-          <h2 className="text-center text-2xl font-bold">Follow some people</h2>
+        )}
 
-          {people.length === 0 ? (
-            <p className="text-center text-sm text-zinc-500">No one to follow yet.</p>
-          ) : (
-            <ul className="max-h-80 space-y-2 overflow-y-auto">
-              {people.map((person) => (
-                <li key={person.id} className="flex items-center justify-between rounded-xl border border-zinc-100 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{person.display_name || person.username}</p>
-                    <p className="truncate text-xs text-zinc-500">@{person.username} · {person.followers_count} followers</p>
-                  </div>
+        {people.length === 0 ? (
+          <p className="py-20 text-center text-sm text-zinc-500">No one to follow yet.</p>
+        ) : (
+          <ul className="grid w-full grid-cols-1 gap-10 sm:grid-cols-3 sm:gap-5 sm:px-14">
+            {visiblePeople.map((person) => {
+              const name = person.display_name || person.username
+              const isFollowing = following.has(person.id)
+
+              return (
+                <li key={person.id} className="flex min-w-0 flex-col items-center text-center">
+                  <img
+                    src={person.avatar_url || "/logo.svg"}
+                    alt={person.avatar_url ? `${name} profile photo` : "Vibes profile"}
+                    className="size-32 rounded-full object-cover sm:size-36"
+                  />
+                  <h2 className="mt-7 max-w-full truncate text-3xl font-semibold text-black sm:text-4xl">
+                    {name}
+                  </h2>
+                  <p className="mt-5 text-lg text-zinc-500">
+                    {(person.followers_count ?? 0).toLocaleString()} followers
+                  </p>
                   <button
                     type="button"
                     onClick={() => toggleFollow(person.id)}
-                    className={`ml-3 rounded-full px-4 py-1.5 text-sm font-semibold ${
-                      following.has(person.id) ? "bg-zinc-100 text-black" : "bg-black text-white"
+                    aria-pressed={isFollowing}
+                    className={`mt-10 min-w-40 rounded-xl px-8 py-3 text-lg font-semibold transition-colors ${
+                      isFollowing
+                        ? "bg-zinc-200 text-zinc-600 hover:bg-zinc-300"
+                        : "bg-blue-600 text-white hover:bg-blue-700"
                     }`}
                   >
-                    {following.has(person.id) ? "Following" : "Follow"}
+                    {isFollowing ? "Following" : "Follow"}
                   </button>
                 </li>
-              ))}
-            </ul>
-          )}
+              )
+            })}
+          </ul>
+        )}
 
-          {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
-          <button type="button" onClick={finish} disabled={saving} className="h-12 w-full rounded-xl bg-black font-semibold text-white">
-            {saving ? "Saving..." : "Done"}
+        {hasNextPage && (
+          <button
+            type="button"
+            aria-label="Show more people"
+            onClick={() => setPeoplePage((page) => page + 1)}
+            className="absolute right-0 z-10 grid size-11 place-items-center rounded-full border border-zinc-200 text-zinc-800 transition-colors hover:bg-zinc-50"
+          >
+            <ChevronRight size={23} aria-hidden="true" />
           </button>
-        </div>
+        )}
+      </section>
+
+      {error && <p className="mt-8 text-center text-sm text-red-500" role="alert">{error}</p>}
+      {following.size < 3 && (
+        <p className="mt-8 text-center text-sm text-zinc-500">
+          Follow {3 - following.size} more {3 - following.size === 1 ? "person" : "people"} to continue.
+        </p>
       )}
-    </div>
+    </main>
   )
 }
 

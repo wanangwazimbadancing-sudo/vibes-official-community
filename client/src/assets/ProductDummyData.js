@@ -75,3 +75,9 @@ export const productItems = [
     description: "A cityscape image capturing the atmosphere and detail of urban life.",
   },
 ]
+
+export const formatProductPrice = (item) => (
+  item.currency === "TL"
+    ? `${item.price.toFixed(2)} TL`
+    : `$${item.price.toFixed(2)}`
+)

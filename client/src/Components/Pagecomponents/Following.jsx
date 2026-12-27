@@ -1,46 +1,92 @@
-import personImage from '../../assets/Photos/Person.jpg'
-import desktopImage from '../../assets/Photos/Desktop.jpg'
-import winnerImage from '../../assets/Photos/Winner.jpg'
-import iPhoneImage from '../../assets/Photos/iPhone.jpg'
-
-const following = [
-  { id: 1, name: 'Johnny', image: personImage },
-  { id: 2, name: 'Caroline', image: desktopImage },
-  { id: 3, name: 'JK Brody', image: winnerImage, live: true },
-  { id: 4, name: 'Ja Alok', image: iPhoneImage },
-  
-]
+import { useEffect, useState } from "react"
+import { useAuth } from "../../lib/AuthContext"
+import { supabase } from "../../lib/supabase"
 
 const Following = () => {
+  const { user } = useAuth()
+  const [followedProfiles, setFollowedProfiles] = useState({ userId: null, profiles: [] })
+  const [loadError, setLoadError] = useState(null)
+  const followedPeople = followedProfiles.userId === user?.id ? followedProfiles.profiles : []
+  const error = loadError?.userId === user?.id ? loadError.message : ""
+
+  useEffect(() => {
+    if (!user?.id) return undefined
+
+    let cancelled = false
+    const loadFollowedPeople = async () => {
+      const { data: follows, error: followsError } = await supabase
+        .from("follows")
+        .select("following_id")
+        .eq("follower_id", user.id)
+
+      if (followsError) throw followsError
+
+      const followingIds = follows.map(({ following_id }) => following_id)
+      if (followingIds.length === 0) {
+        if (!cancelled) setFollowedProfiles({ userId: user.id, profiles: [] })
+        return
+      }
+
+      const { data: profiles, error: profilesError } = await supabase
+        .from("public_profiles")
+        .select("id, username, display_name, avatar_url")
+        .in("id", followingIds)
+
+      if (profilesError) throw profilesError
+
+      const profilesById = new Map(profiles.map((profile) => [profile.id, profile]))
+      const orderedProfiles = followingIds
+        .map((id) => profilesById.get(id))
+        .filter(Boolean)
+
+      if (!cancelled) setFollowedProfiles({ userId: user.id, profiles: orderedProfiles })
+    }
+
+    loadFollowedPeople().catch((loadError) => {
+      console.error("Failed to load followed profiles", loadError)
+      if (!cancelled) {
+        setLoadError({
+          userId: user.id,
+          message: loadError.message || "Unable to load followed profiles.",
+        })
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  if (error) {
+    return (
+      <p className="w-full text-center text-[10px] text-red-600" role="alert" title={error}>
+        Unable to load
+      </p>
+    )
+  }
 
   return (
+    <div className="flex flex-col flex-nowrap items-start gap-2 overflow-x-hidden overflow-y-auto px-2 pb-1 sm:gap-3">
+      {followedPeople.map((person) => {
+        const name = person.display_name || person.username
 
-      <div  className="overflow-y-auto overflow-x-hidden flex flex-col flex-nowrap items-start gap-2 overflow-x-auto px-2 pb-1 scroll-smooth snap-x snap-mandatory sm:gap-3">
-
-        {following.map(({ id, name, image, live }) => (
-          <div key={id} className="flex w-6 shrink-0 snap-start flex-col items-center gap-[1px] sm:w-8">
+        return (
+          <div key={person.id} className="flex w-6 shrink-0 flex-col items-center gap-[1px] sm:w-8">
             <button type="button" aria-label={`View ${name}`} className="relative block h-5 w-5 sm:h-9 sm:w-9">
-              <span
-                className={`block h-full w-full rounded-full p-[0px] ]`}
-                style={{background:`${live ? "#f00":""}`}}
-              >
-                <span className="block h-full w-full rounded-full border-2 border-[#fff] p-[2px]">
+              <span className="block h-full w-full rounded-full">
+                <span className="block h-full w-full rounded-full border-2 border-white p-[2px]">
                   <img
-                    src={image}
+                    src={person.avatar_url || "/logo.svg"}
                     alt=""
                     className="h-full w-full rounded-full object-cover"
                   />
                 </span>
               </span>
-              {live && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1 rounded-sm  bg-red-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
-                  LIVE
-                </span>
-              )}
             </button>
           </div>
-        ))}
-      </div>
+        )
+      })}
+    </div>
   )
 }
 

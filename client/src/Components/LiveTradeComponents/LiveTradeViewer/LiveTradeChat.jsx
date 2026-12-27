@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 
-const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
+const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const [messages, setMessages] = useState(initialMessages)
   const [messageText, setMessageText] = useState('')
+  const [likedMessageIds, setLikedMessageIds] = useState(() => new Set())
   const [isOrderOpen, setIsOrderOpen] = useState(false)
   const [orderConfirmed, setOrderConfirmed] = useState(false)
   const [floatingReactions, setFloatingReactions] = useState([])
@@ -58,52 +59,42 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
     <section
       id="live-chat-panel"
       aria-labelledby="live-chat-heading"
-      aria-modal={isFullscreen && isChatOpen ? 'true' : undefined}
-      role={isFullscreen && isChatOpen ? 'dialog' : undefined}
-      className={`relative min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-sm ${
-        isFullscreen
-          ? isChatOpen
-            ? 'fixed bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:absolute lg:bottom-0 lg:left-auto lg:right-4 lg:top-0 lg:h-auto lg:w-[350px]'
-            : 'hidden'
-          : isChatOpen
-            ? 'fixed bottom-3 left-3 right-3 z-30 flex h-[min(60vh,420px)] rounded-xl lg:static lg:inset-auto lg:z-auto lg:h-[min(70vh,760px)]'
-            : 'hidden lg:flex lg:h-[min(70vh,760px)] lg:rounded-xl'
+      className={`relative min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-xl ${
+        !isChatOpen
+          ? 'hidden'
+          : 'fixed bottom-0 left-0 right-0 z-[80] flex h-[min(68dvh,560px)] rounded-t-2xl lg:absolute lg:bottom-auto lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:h-[min(56dvh,460px)] lg:w-[420px] lg:rounded-2xl'
       }`}
     >
-      <header className="flex items-center justify-between px-4 py-4">
-        <h2 id="live-chat-heading" className=" font-semibold">
-          Live chat
+      <header className="relative flex h-16 shrink-0 items-center justify-center border-b border-zinc-100 px-4">
+        <h2 id="live-chat-heading" className="text-sm font-semibold text-zinc-900">
+          Comments
         </h2>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-zinc-400">
-            {liveTrade.viewers.toLocaleString()} comments
-          </span>
-          {isChatOpen && (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close comments"
-              className="grid size-8 place-items-center text-zinc-500 hover:text-zinc-900"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <span className="absolute left-4 text-xs text-zinc-500">
+          {liveTrade.comments?.toLocaleString() ?? liveTrade.viewers.toLocaleString()}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close comments"
+          className="absolute right-3 grid size-9 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
       </header>
 
       {liveTrade.activeProduct && (
-        <div className="mx-3 mb-3 shrink-0 rounded-lg  bg-zinc-900 p-3">
+        <div className="mx-3 mt-3 shrink-0 rounded-xl bg-zinc-100 p-2.5">
           <div className="flex items-center gap-3">
             <img
               src={liveTrade.activeProduct.image}
               alt=""
-              className="size-16 shrink-0 rounded-md object-cover"
+              className="size-12 shrink-0 rounded-lg object-cover"
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-zinc-100">
+              <span className="block truncate text-xs font-semibold text-zinc-900">
                 {liveTrade.activeProduct.title}
               </span>
-              <span className="mt-1 block text-sm font-black text-yellow-800">
+              <span className="mt-1 block text-xs font-semibold text-zinc-600">
                 ${liveTrade.activeProduct.price}
               </span>
             </span>
@@ -111,24 +102,69 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
               type="button"
               onClick={openOrderConfirmation}
               aria-haspopup="dialog"
-              className="shrink-0 rounded-md bg-black px-3 py-2 text-xs font-semibold text-white "
+              className="shrink-0 rounded-full bg-zinc-900 px-3 py-2 text-xs font-semibold text-white"
             >
-              Place an order
+              Shop
             </button>
           </div>
         </div>
       )}
 
-      <div ref={chatMessagesRef} aria-live="polite" className="flex-1 space-y-4 overflow-y-auto p-4">
-        {messages.map((message) => (
-          <article key={message.id} className="flex items-start gap-3">
-
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-zinc-300">{message.author}</p>
-              <p className="mt-1 break-words text-sm leading-5 text-zinc-100">{message.text}</p>
+      <div ref={chatMessagesRef} aria-live="polite" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {messages.map((message, index) => {
+          const isLiked = likedMessageIds.has(message.id)
+          return (
+          <article key={message.id} className="flex items-start gap-2.5">
+            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
+              {message.author.slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-xs leading-5 text-zinc-800">
+                <span className="mr-1 font-semibold text-zinc-700">{message.author}</span>
+                {index === 0 && (
+                  <span className="mr-1 rounded-sm bg-amber-100 px-1 py-0.5 text-[10px] font-semibold text-amber-700">
+                    Creator
+                  </span>
+                )}
+                {message.text}
+              </p>
+              {index === 0 && (
+                <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-500">
+                  <Pin size={11} fill="currentColor" aria-hidden="true" />
+                  Pinned by creator
+                </p>
+              )}
+              <div className="mt-1.5 flex items-center gap-3 text-[10px] text-zinc-400">
+                <span>1m</span>
+                <button
+                  type="button"
+                  onClick={() => setMessageText((current) => `${current}${current ? ' ' : ''}@${message.author} `)}
+                  className="hover:text-zinc-700"
+                >
+                  Reply
+                </button>
+              </div>
             </div>
+            <button
+              type="button"
+              aria-label={`${isLiked ? 'Unlike' : 'Like'} ${message.author}'s comment`}
+              aria-pressed={isLiked}
+              onClick={() => setLikedMessageIds((current) => {
+                const next = new Set(current)
+                if (next.has(message.id)) next.delete(message.id)
+                else next.add(message.id)
+                return next
+              })}
+              className={`flex shrink-0 flex-col items-center gap-0.5 ${
+                isLiked ? 'text-rose-500' : 'text-zinc-400'
+              }`}
+            >
+              <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
+              {isLiked && <span className="text-[9px]">1</span>}
+            </button>
           </article>
-        ))}
+          )
+        })}
       </div>
 
       <div aria-hidden="true" className="pointer-events-none absolute bottom-20 right-7 z-20 h-44 w-12">
@@ -150,26 +186,26 @@ const LiveTradeChat = ({ liveTrade, isFullscreen, isChatOpen, onClose }) => {
         ))}
       </div>
 
-      <form onSubmit={sendMessage} className="border-t border-zinc-200 p-3">
-        <div className="flex items-center gap-2 rounded-md bg-zinc-800 px-3 py-2 focus-within:border-zinc-500">
-          <Smile aria-hidden="true" />
+      <form onSubmit={sendMessage} className="shrink-0 border-t border-zinc-100 bg-white p-3">
+        <div className="flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-2 focus-within:ring-2 focus-within:ring-zinc-300">
+          <Smile size={19} className="shrink-0 text-zinc-500" aria-hidden="true" />
           <input
             type="text"
             value={messageText}
             onChange={(event) => setMessageText(event.target.value)}
             aria-label="Send a chat message"
-            placeholder="Say something..."
-           className="min-w-0 flex-1 border-x border-zinc-300 bg-transparent px-1.5 py-1 text-sm text-zinc-100 outline-none placeholder:text-zinc-500"
+            placeholder="Add a comment..."
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-zinc-900 outline-none placeholder:text-zinc-500"
           />
           <button
             type={messageText.trim() ? 'submit' : 'button'}
             onClick={messageText.trim() ? undefined : sendHeartReaction}
             aria-label={messageText.trim() ? 'Send message' : 'Send heart reaction'}
-            className="grid size-9 shrink-0 place-items-center text-zinc-400 transition-colors"
+            className="grid size-9 shrink-0 place-items-center text-zinc-600 transition-colors hover:text-zinc-900"
           >
             {messageText
               ? <SendHorizonal aria-hidden="true" />
-              : <Heart fill='#d30000' stroke='#d30000' aria-hidden="true" />}
+              : <Heart fill="currentColor" aria-hidden="true" />}
           </button>
         </div>
       </form>

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { ChevronsUpDown, MapPin, UserRound } from "lucide-react"
 import { supabase } from "../../lib/supabase"
+import { useAuth } from "../../lib/AuthContext"
 import ButtonSpinnerLoader from "../Loaders/ButtonSpinnerLoader"
 import SuccessAlert from "../AlertComponents/SuccessAlert"
 import FailureAlert from "../AlertComponents/FailureAlert"
 
 const EditProfile = ({ profile, onSaved, onCancel }) => {
+  const { user } = useAuth()
   const [name, setName] = useState(profile.display_name || "")
   const [username, setUsername] = useState(profile.username || "")
   const [location, setLocation] = useState(profile.location || "")
@@ -14,6 +16,7 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
   const [avatarPreview, setAvatarPreview] = useState(null)
   const [status, setStatus] = useState("")
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
   const supportsLocation = Object.hasOwn(profile, "location")
   const initial = (name.trim()[0] || username.trim()[0] || "V").toUpperCase()
@@ -25,20 +28,56 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
     return () => URL.revokeObjectURL(avatarPreview)
   }, [avatarPreview])
 
-  const handleAvatarChange = (event) => {
+  const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0]
     event.target.value = ""
-    if (!file) return
+    if (!file || !user) return
 
     if (!file.type.startsWith("image/")) {
       setStatus("Choose an image file.")
       return
     }
 
-    setStatus("Photo preview only. Profile photo uploads are not configured yet.")
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Choose an image under 2 MB.")
+      return
+    }
+
+    setStatus("")
     setAvatarPreview(URL.createObjectURL(file))
+    setUploading(true)
+    try {
+      const path = `${user.id}/avatar`
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true, contentType: file.type })
+      if (uploadError) throw uploadError
+
+      const { data: link } = supabase.storage.from("avatars").getPublicUrl(path)
+      const { data, error } = await supabase
+        .from("users")
+        .update({ avatar_url: `${link.publicUrl}?t=${Date.now()}` })
+        .eq("id", user.id)
+        .select()
+        .single()
+      if (error) throw error
+
+      onSaved(data)
+      setAvatarPreview(null)
+      setStatus("Photo updated.")
+    } catch (err) {
+      setAvatarPreview(null)
+      alert(err.message)
+    } finally {
+      setUploading(false)
+    }
   }
 
+
+
+
+
+  
   const handleSubmit = async (event) => {
     event.preventDefault()
     setStatus("")
@@ -80,6 +119,13 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
         setGender(mygender);
     };
 
+
+
+
+
+
+
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
@@ -99,30 +145,33 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
               type="file"
               accept="image/*"
               onChange={handleAvatarChange}
+              disabled={uploading}
               className="sr-only"
               aria-label="Choose a profile photo"
             />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="h-12 rounded-full border border-zinc-300 px-5 text-sm font-semibold transition hover:bg-zinc-50"
+              disabled={uploading}
+              className="h-12 rounded-full border border-zinc-300 px-5 text-sm font-semibold transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Upload new photo
+              {uploading ? "Uploading..." : "Upload new photo"}
             </button>
             <button
               type="button"
               onClick={() => {
                 setAvatarPreview(null)
-                setStatus("Photo preview cleared. Profile photo uploads are not configured yet.")
+                setStatus("")
               }}
-              className="h-12 cursor-pointer rounded-full bg-[#ff004c] px-5 text-sm font-semibold text-white transition hover:bg-[#ff004c]/80"
+              disabled={uploading}
+              className="h-12 cursor-pointer rounded-full bg-[#ff004c] px-5 text-sm font-semibold text-white transition hover:bg-[#ff004c]/80 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Remove
             </button>
           </div>
         </div>
         <p className="mt-3 text-xs text-zinc-500" role="status">
-          {status.startsWith("Photo") ? status : ""}
+          {uploading ? "Uploading photo..." : status.startsWith("Photo") ? status : ""}
         </p>
       </div>
 
@@ -201,10 +250,10 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
 
 
 
-      {status === "Profile saved." && (
+      {(status === "Profile saved." || status === "Photo updated.") && (
         <SuccessAlert message={status} />
       )}
-      {status && status !== "Profile saved." && (
+      {status && status !== "Profile saved." && status !== "Photo updated." && (
         <FailureAlert message={status} />
       )}
 
@@ -220,7 +269,7 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="h-12 rounded-xl bg-black px-7 text-sm font-semibold text-white transition  disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? (<ButtonSpinnerLoader />) : "Save changes"}

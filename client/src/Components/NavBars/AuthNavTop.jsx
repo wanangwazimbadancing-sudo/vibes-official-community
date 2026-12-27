@@ -1,16 +1,38 @@
-import {Crown, Gem, RectangleGoggles,User} from 'lucide-react'
-import { useState } from 'react';
+import {Crown, Gem, RectangleGoggles} from 'lucide-react'
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
 import { signOut } from "../../lib/auth"
+import { supabase } from "../../lib/supabase"
 
 const AuthNavTop = () => {
 
   const { user } = useAuth()
+  const [avatar, setAvatar] = useState(null)
+  const avatarUrl = avatar?.userId === user?.id ? avatar.url : ""
   const location = useLocation()
   const navigate = useNavigate()
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [logoutError, setLogoutError] = useState("")
+
+  useEffect(() => {
+    if (!user?.id) return undefined
+
+    let cancelled = false
+    supabase.from("users").select("avatar_url").eq("id", user.id).single()
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) console.error(error)
+        else setAvatar({ userId: user.id, url: data.avatar_url || "" })
+      })
+      .catch((error) => {
+        if (!cancelled) console.error(error)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
 
   const handleLogout = async () => {
     setLogoutError("")
@@ -57,8 +79,6 @@ const AuthNavTop = () => {
             onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
             className=" grid place-items-center p-2"
           >
-            
-
               <div
                 className="relative grid size-[30px] place-items-center rounded-full sm:size-[34px] md:size-[42px] "
                 style={{
@@ -67,13 +87,12 @@ const AuthNavTop = () => {
                 }}
               >
                 
-              <img src="/logo.svg" alt="Profile" />
+              <img
+                src={avatarUrl || "/logo.svg"}
+                alt={avatarUrl ? "Profile photo" : "Profile"}
+                className="size-full rounded-full object-cover"
+              />
               </div>
-
-
-
-
-            
           </button>
           {profileMenuOpen && (
             <div

@@ -1,69 +1,98 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { liveTrades } from '../../assets/LiveTradeData'
 import LiveTradeChat from './LiveTradeViewer/LiveTradeChat'
 import LiveTradePlayer from './LiveTradeViewer/LiveTradePlayer'
-import RelatedLiveTrades from './LiveTradeViewer/RelatedLiveTrades'
 
 const LiveTradeView = () => {
   const { liveId } = useParams()
-  const liveTrade = liveTrades.find((trade) => String(trade.id) === liveId)
-  const relatedLiveTrades = liveTrade
-    ? liveTrades
-      .filter((trade) => trade.id !== liveTrade.id)
-      .slice(0, 6)
-    : []
-  const [isFullscreen, setIsFullscreen] = useState(false)
+  const navigate = useNavigate()
+  const routeTrade = liveTrades.find((trade) => String(trade.id) === liveId)
+  const [activeTradeId, setActiveTradeId] = useState(routeTrade?.id ?? liveTrades[0]?.id)
+  const activeTradeIdRef = useRef(activeTradeId)
   const [isChatOpen, setIsChatOpen] = useState(false)
-  const [fullscreenError, setFullscreenError] = useState('')
+  const [isMuted, setIsMuted] = useState(true)
   const [viewerCounts, setViewerCounts] = useState({})
-  const viewerCount = liveTrade
-    ? viewerCounts[liveTrade.id] ?? liveTrade.viewers
-    : 0
-  const videoFrameRef = useRef(null)
+  const feedRef = useRef(null)
+  const slidesRef = useRef(new Map())
+  const initialTradeIdRef = useRef(routeTrade?.id)
+  const activeTrade = liveTrades.find((trade) => trade.id === activeTradeId)
 
-  useEffect(() => {
-    const syncFullscreenState = () => {
-      const fullscreen = document.fullscreenElement === videoFrameRef.current
-      setIsFullscreen(fullscreen)
-    }
+  const scrollToTrade = useCallback((tradeId, behavior = 'smooth') => {
+    const feed = feedRef.current
+    const slide = slidesRef.current.get(tradeId)
+    if (!feed || !slide) return
 
-    document.addEventListener('fullscreenchange', syncFullscreenState)
-    return () => document.removeEventListener('fullscreenchange', syncFullscreenState)
+    const top = slide.getBoundingClientRect().top
+      - feed.getBoundingClientRect().top
+      + feed.scrollTop
+    feed.scrollTo({ top, behavior })
   }, [])
 
   useEffect(() => {
-    if (!liveTrade) return undefined
+    const feed = feedRef.current
+    if (!feed) return undefined
+
+    const observer = new IntersectionObserver((entries) => {
+      let mostVisibleEntry = null
+      entries.forEach((entry) => {
+        if (
+          entry.isIntersecting
+          && entry.intersectionRatio >= 0.6
+          && (!mostVisibleEntry || entry.intersectionRatio > mostVisibleEntry.intersectionRatio)
+        ) {
+          mostVisibleEntry = entry
+        }
+      })
+
+      if (!mostVisibleEntry) return
+      const nextActiveId = Number(mostVisibleEntry.target.dataset.tradeId)
+      if (nextActiveId === activeTradeIdRef.current) return
+
+      activeTradeIdRef.current = nextActiveId
+      setActiveTradeId(nextActiveId)
+      setIsChatOpen(false)
+      navigate(`/live/${nextActiveId}`, { replace: true })
+    }, {
+      root: feed,
+      threshold: [0.6],
+    })
+
+    slidesRef.current.forEach((slide) => observer.observe(slide))
+    return () => observer.disconnect()
+  }, [navigate])
+
+  useEffect(() => {
+    if (initialTradeIdRef.current) scrollToTrade(initialTradeIdRef.current, 'auto')
+  }, [scrollToTrade])
+
+  useEffect(() => {
+    if (!routeTrade || routeTrade.id === activeTradeIdRef.current) return
+
+    activeTradeIdRef.current = routeTrade.id
+    setActiveTradeId(routeTrade.id)
+    setIsChatOpen(false)
+    scrollToTrade(routeTrade.id)
+  }, [routeTrade, scrollToTrade])
+
+  useEffect(() => {
+    if (!activeTrade) return undefined
 
     const intervalId = window.setInterval(() => {
       const change = Math.ceil(Math.random() * 3) * (Math.random() < 0.5 ? -1 : 1)
       setViewerCounts((currentCounts) => ({
         ...currentCounts,
-        [liveTrade.id]: Math.max(1, (currentCounts[liveTrade.id] ?? liveTrade.viewers) + change),
+        [activeTrade.id]: Math.max(1, (currentCounts[activeTrade.id] ?? activeTrade.viewers) + change),
       }))
     }, 5000)
 
     return () => window.clearInterval(intervalId)
-  }, [liveTrade])
+  }, [activeTrade])
 
-  const toggleFullscreen = async () => {
-    setFullscreenError('')
-
-    try {
-      if (document.fullscreenElement === videoFrameRef.current) {
-        await document.exitFullscreen()
-      } else {
-        await videoFrameRef.current?.requestFullscreen()
-      }
-    } catch {
-      setFullscreenError('Fullscreen is unavailable in this browser.')
-    }
-  }
-
-  if (!liveTrade) {
+  if (!routeTrade) {
     return (
-      <main className="grid min-h-screen place-items-center bg-zinc-950 px-4 text-center text-zinc-100">
+      <main className="grid min-h-screen place-items-center bg-white px-4 text-center text-zinc-900">
         <div>
           <h1 className="text-2xl font-semibold">Live trade not found</h1>
           <p className="mt-2 text-sm text-zinc-400">This stream may have ended or the link is incorrect.</p>
@@ -77,32 +106,51 @@ const LiveTradeView = () => {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950  text-zinc-100">
-      <div className="mx-auto max-w-[1600px]">
-        <div
-          ref={videoFrameRef}
-          className={isFullscreen
-            ? 'fixed inset-0 z-50 grid h-screen w-screen grid-cols-1 grid-rows-1 gap-0 overflow-hidden bg-black p-0'
-            : 'relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start'}
-        >
-          <LiveTradePlayer
-            liveTrade={liveTrade}
-            viewerCount={viewerCount}
-            isFullscreen={isFullscreen}
-            fullscreenError={fullscreenError}
-            onToggleFullscreen={toggleFullscreen}
-            isChatOpen={isChatOpen}
-            onToggleChat={() => setIsChatOpen((open) => !open)}
-          />
-          <LiveTradeChat
-            liveTrade={liveTrade}
-            isFullscreen={isFullscreen}
-            isChatOpen={isChatOpen}
-            onClose={() => setIsChatOpen(false)}
-          />
-        </div>
+    <main className="h-[calc(100dvh-72px)] overflow-hidden bg-white text-zinc-900 md:h-screen">
+      <div
+        ref={feedRef}
+        aria-label="Live video feed"
+        className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
+      >
+        {liveTrades.map((trade, index) => {
+          const isActive = trade.id === activeTradeId
+          const slideChatOpen = isActive && isChatOpen
+          const previousTrade = liveTrades[(index - 1 + liveTrades.length) % liveTrades.length]
+          const nextTrade = liveTrades[(index + 1) % liveTrades.length]
 
-        <RelatedLiveTrades trades={relatedLiveTrades} />
+          return (
+            <section
+              key={trade.id}
+              ref={(element) => {
+                if (element) slidesRef.current.set(trade.id, element)
+                else slidesRef.current.delete(trade.id)
+              }}
+              data-trade-id={trade.id}
+              aria-label={`Video ${index + 1} of ${liveTrades.length}`}
+              className="flex h-full min-h-full w-full snap-start snap-always items-center justify-center px-2 py-4 sm:px-5 lg:px-8"
+            >
+              <div className={`relative w-full ${slideChatOpen ? 'max-w-[1200px]' : 'max-w-[1040px]'}`}>
+                <LiveTradePlayer
+                  liveTrade={trade}
+                  viewerCount={viewerCounts[trade.id] ?? trade.viewers}
+                  isActive={isActive}
+                  isMuted={isMuted}
+                  onToggleMute={() => setIsMuted((muted) => !muted)}
+                  isChatOpen={slideChatOpen}
+                  onToggleChat={() => setIsChatOpen((open) => !open)}
+                  onPrevious={() => scrollToTrade(previousTrade.id)}
+                  onNext={() => scrollToTrade(nextTrade.id)}
+                />
+                <LiveTradeChat
+                  key={trade.id}
+                  liveTrade={trade}
+                  isChatOpen={slideChatOpen}
+                  onClose={() => setIsChatOpen(false)}
+                />
+              </div>
+            </section>
+          )
+        })}
       </div>
     </main>
   )

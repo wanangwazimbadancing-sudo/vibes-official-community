@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlignRight, Eye, Maximize, MessageCircle, Minimize, PanelLeft, Pause, Play, Share, User, Volume2, VolumeX } from 'lucide-react'
+import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Pause, Play, Share, Volume2, VolumeX } from 'lucide-react'
 
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
@@ -12,23 +12,76 @@ const formatMediaTime = (time) => {
 const LiveTradePlayer = ({
   liveTrade,
   viewerCount,
-  isFullscreen,
-  fullscreenError,
-  onToggleFullscreen,
+  isActive,
+  isMuted,
+  onToggleMute,
   isChatOpen,
   onToggleChat,
+  onPrevious,
+  onNext,
 }) => {
   const [playbackError, setPlaybackError] = useState('')
   const [shareStatus, setShareStatus] = useState('')
   const [isFollowing, setIsFollowing] = useState(false)
+  const [isLiked, setIsLiked] = useState(false)
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
-  const [isMuted, setIsMuted] = useState(true)
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true)
+  const [isVideoPlaying, setIsVideoPlaying] = useState(isActive)
   const [currentTime, setCurrentTime] = useState(0)
   const [videoDuration, setVideoDuration] = useState(0)
   const videoSectionRef = useRef(null)
   const liveVideoRef = useRef(null)
+  const likeCount = 1_000_000 + (isLiked ? 1 : 0)
+  const commentCount = liveTrade.comments ?? liveTrade.viewers
+  const shareCount = liveTrade.shares ?? 2_000
+
+  const formatCount = (count) => {
+    if (count >= 1_000_000) return `${Math.floor(count / 1_000_000)}M`
+    if (count >= 1_000) return `${(count / 1_000).toFixed(1)}k`
+    return String(count)
+  }
+
+  const renderEngagementRail = (overlay = false) => (
+    <div className={`flex flex-col items-center ${overlay ? 'gap-4' : 'gap-5'}`}>
+      <button
+        type="button"
+        onClick={() => setIsSubscribeModalOpen(true)}
+        aria-label={isSubscribed ? 'Subscribed' : 'Send a gift to the creator'}
+        disabled={isSubscribed}
+        className={`grid size-12 place-items-center rounded-full shadow-sm transition ${
+          isSubscribed
+            ? 'cursor-default bg-indigo-400 text-white'
+            : 'bg-indigo-600 text-white hover:bg-indigo-700'
+        }`}
+      >
+        <Gift size={overlay ? 22 : 25} fill="currentColor" aria-hidden="true" />
+      </button>
+      <EngagementButton
+        Icon={Heart}
+        count={formatCount(likeCount)}
+        label={isLiked ? 'Unlike video' : 'Like video'}
+        onClick={() => setIsLiked((liked) => !liked)}
+        pressed={isLiked}
+        overlay={overlay}
+      />
+      <EngagementButton
+        Icon={MessageCircle}
+        count={formatCount(commentCount)}
+        label={isChatOpen ? 'Hide comments' : 'Show comments'}
+        onClick={onToggleChat}
+        pressed={isChatOpen}
+        overlay={overlay}
+        activeColor="text-black"
+      />
+      <EngagementButton
+        Icon={Share}
+        count={formatCount(shareCount)}
+        label="Share live trade"
+        onClick={shareLiveTrade}
+        overlay={overlay}
+      />
+    </div>
+  )
 
   useEffect(() => {
     if (!isSubscribeModalOpen) return undefined
@@ -45,11 +98,25 @@ const LiveTradePlayer = ({
   }, [isSubscribeModalOpen])
 
   useEffect(() => {
+    const video = liveVideoRef.current
+    if (!video) return
+
+    if (!isActive) {
+      video.pause()
+      return
+    }
+
+    video.play().catch(() => {
+      setPlaybackError('Video playback could not be started.')
+    })
+  }, [isActive, liveTrade.video])
+
+  useEffect(() => {
     const videoSection = videoSectionRef.current
     if (!videoSection) return undefined
 
     const handleSpacebar = (event) => {
-      if (event.code !== 'Space' || event.target !== videoSection) return
+      if (!isActive || event.code !== 'Space' || event.target !== videoSection) return
 
       event.preventDefault()
       const video = liveVideoRef.current
@@ -65,7 +132,7 @@ const LiveTradePlayer = ({
 
     videoSection.addEventListener('keydown', handleSpacebar)
     return () => videoSection.removeEventListener('keydown', handleSpacebar)
-  }, [])
+  }, [isActive])
 
   const shareLiveTrade = async () => {
     setShareStatus('')
@@ -90,7 +157,7 @@ const LiveTradePlayer = ({
 
   const toggleVideoPlayback = async () => {
     const video = liveVideoRef.current
-    if (!video) return
+    if (!video || !isActive) return
 
     setPlaybackError('')
     if (video.paused) {
@@ -105,27 +172,41 @@ const LiveTradePlayer = ({
   }
 
   return (
-    <div className="w-full">
+    <div className="w-full lg:flex lg:items-center lg:justify-center lg:gap-8">
+      <div className="hidden shrink-0 flex-col gap-8 lg:flex">
+        <button
+          type="button"
+          onClick={onPrevious}
+          aria-label="Previous video"
+          className="grid size-10 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100"
+        >
+          <ChevronUp size={22} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          aria-label="Next video"
+          className="grid size-10 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100"
+        >
+          <ChevronDown size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="relative mx-auto w-full max-w-[348px] lg:mx-0">
       <section
         ref={videoSectionRef}
         aria-label="Live video preview"
         tabIndex={0}
-        className={`relative overflow-hidden bg-zinc-900 outline-none ${
-          isFullscreen
-            ? isChatOpen
-              ? 'absolute inset-0 h-full min-h-0 w-full max-h-none aspect-auto lg:right-[366px] lg:w-auto'
-              : 'absolute inset-0 h-full min-h-0 w-full max-h-none aspect-auto'
-            : 'aspect-[9/16] max-h-[calc(100dvh-120px)] w-full lg:aspect-video lg:max-h-[min(70vh,760px)] lg:rounded-xl'
-        }`}
+        className="relative aspect-[9/16] max-h-[calc(100dvh-150px)] w-full touch-pan-y overflow-hidden rounded-2xl bg-zinc-900 outline-none lg:max-h-[min(78dvh,620px)]"
       >
       <video
         ref={liveVideoRef}
         src={liveTrade.video}
         aria-hidden="true"
-        autoPlay
+        autoPlay={isActive}
         loop
         muted={isMuted}
         playsInline
+        preload={isActive ? 'auto' : 'none'}
         onPlay={() => setIsVideoPlaying(true)}
         onPause={() => setIsVideoPlaying(false)}
         onLoadedMetadata={(event) => {
@@ -133,10 +214,25 @@ const LiveTradePlayer = ({
           setVideoDuration(Number.isFinite(duration) ? duration : 0)
         }}
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-        className="absolute inset-0 size-full object-contain"
+        className="absolute inset-0 size-full object-cover"
       />
 
-      {!isVideoPlaying && (
+      {isActive && (
+        <button
+          type="button"
+          onClick={toggleVideoPlayback}
+          aria-label={isVideoPlaying ? 'Pause live video' : 'Play live video'}
+          aria-pressed={isVideoPlaying}
+          className="absolute inset-0 z-10 cursor-pointer bg-transparent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+        />
+      )}
+
+      <span className="pointer-events-none absolute left-1/2 top-4 z-30 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white">
+        <Eye size={14} aria-hidden="true" />
+        {viewerCount.toLocaleString()} watching
+      </span>
+
+      {isActive && !isVideoPlaying && (
         <button
           type="button"
           onClick={toggleVideoPlayback}
@@ -147,158 +243,129 @@ const LiveTradePlayer = ({
         </button>
       )}
 
-      {(fullscreenError || playbackError) && (
-        <p role="alert" className="absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
-          {fullscreenError || playbackError}
+      {playbackError && (
+        <p role="alert" className="pointer-events-none absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
+          {playbackError}
         </p>
       )}
       {shareStatus && (
         <p
           role={shareStatus.startsWith('Could not') ? 'alert' : 'status'}
-          className="absolute left-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white"
+          className="pointer-events-none absolute left-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white"
         >
           {shareStatus}
         </p>
       )}
-      <span aria-label="Live now" className="absolute left-4 top-4 z-30 inline-flex shrink-0 items-center gap-1.5 bg-red-600 px-2 py-1 text-[10px] font-semibold tracking-wide text-white">
-        LIVE
-      </span>
-      {isFullscreen && (
+      <div className="absolute right-3 top-[24%] z-30 flex lg:hidden">
+        {renderEngagementRail(true)}
+      </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-14 z-30 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-4 pb-2 pt-20 text-white lg:hidden">
+            <div className="flex items-end gap-3 pr-14">
+              <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-sm font-semibold text-white">
+                {liveTrade.host.split(' ').map((part) => part[0]).join('')}
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-semibold text-white">{liveTrade.host}</h2>
+                <p className="mt-0.5 truncate text-xs text-white/80">
+                  @{liveTrade.host.replace(/\s+/g, '')}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-pressed={isFollowing}
+                onClick={() => setIsFollowing((following) => !following)}
+                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                  isFollowing ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
+                }`}
+              >
+                {isFollowing ? 'Following' : 'Follow'}
+              </button>
+            </div>
+      </div>
+
+      <div className="absolute bottom-12 left-4 z-30">
         <button
           type="button"
-          onClick={onToggleChat}
-          aria-label={isChatOpen ? 'Hide comments' : 'Show comments'}
-          aria-expanded={isChatOpen}
-          aria-controls="live-chat-panel"
-          title={isChatOpen ? 'Hide comments' : 'Show comments'}
-          className="absolute right-4 top-4 z-30 grid size-10 place-items-center rounded-lg bg-black text-white "
+          onClick={toggleVideoPlayback}
+          aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
+          title={isVideoPlaying ? 'Pause video' : 'Play video'}
+          className="grid size-9 place-items-center rounded-full bg-black/45 text-white"
         >
-          <AlignRight size={22} aria-hidden="true" />
+          {isVideoPlaying
+            ? <Pause size={17} fill="currentColor" stroke="none" aria-hidden="true" />
+            : <Play size={17} fill="currentColor" stroke="none" aria-hidden="true" />}
         </button>
-      )}
-
-      <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-8 sm:px-5">
-        <input
-          type="range"
-          min="0"
-          max={videoDuration || 0}
-          step="0.1"
-          value={Math.min(currentTime, videoDuration || 0)}
-          aria-label="Video timeline"
-          aria-valuetext={`${formatMediaTime(currentTime)} of ${formatMediaTime(videoDuration)}`}
-          disabled={!videoDuration}
-          onChange={(event) => {
-            const time = event.currentTarget.valueAsNumber
-            setCurrentTime(time)
-            if (liveVideoRef.current) liveVideoRef.current.currentTime = time
-          }}
-          className="mb-2 h-1 w-full cursor-pointer accent-white disabled:cursor-not-allowed"
-        />
-        <div className="flex items-center justify-between text-white">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={toggleVideoPlayback}
-              aria-label={isVideoPlaying ? 'Pause video' : 'Play video'}
-              title={isVideoPlaying ? 'Pause video' : 'Play video'}
-              className="grid size-8 place-items-center"
-            >
-              {isVideoPlaying
-                ? <Pause size={20} fill="#ffffff" stroke="none" aria-hidden="true" />
-                : <Play size={20} fill="#ffffff" stroke="none" aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMuted((muted) => !muted)}
-              aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-              aria-pressed={!isMuted}
-              title={isMuted ? 'Unmute video' : 'Mute video'}
-              className="grid size-8 shrink-0 place-items-center"
-            >
-              {isMuted
-                ? <VolumeX size={20} aria-hidden="true" />
-                : <Volume2 size={20} aria-hidden="true" />}
-            </button>
-            <span className="text-sm tabular-nums" aria-label="Playback time">
-              {formatMediaTime(currentTime)} <span className="text-white/60">/ {formatMediaTime(videoDuration)}</span>
-            </span>
-
+      </div>
+      <button
+        type="button"
+        onClick={onToggleMute}
+        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+        aria-pressed={!isMuted}
+        title={isMuted ? 'Unmute video' : 'Mute video'}
+        className="absolute bottom-12 right-4 z-30 grid size-9 place-items-center rounded-full bg-black/45 text-white"
+      >
+        {isMuted
+          ? <VolumeX size={17} aria-hidden="true" />
+          : <Volume2 size={17} aria-hidden="true" />}
+      </button>
+      <input
+        type="range"
+        min="0"
+        max={videoDuration || 0}
+        step="0.1"
+        value={Math.min(currentTime, videoDuration || 0)}
+        aria-label="Video timeline"
+        aria-valuetext={`${formatMediaTime(currentTime)} of ${formatMediaTime(videoDuration)}`}
+        disabled={!videoDuration}
+        onChange={(event) => {
+          const time = event.currentTarget.valueAsNumber
+          setCurrentTime(time)
+          if (liveVideoRef.current) liveVideoRef.current.currentTime = time
+        }}
+        className="absolute inset-x-4 bottom-3 z-30 hidden h-1 w-[calc(100%-2rem)] cursor-pointer accent-white disabled:cursor-not-allowed lg:block"
+      />
+      </section>
+      </div>
+      <aside className="hidden w-[340px] shrink-0 flex-col items-start gap-28 lg:flex">
+        <div className="ml-2 flex w-20 justify-center">
+          {renderEngagementRail()}
+        </div>
+        <div className="flex w-full min-w-0 items-center gap-3">
+          <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700">
+            {liveTrade.host.split(' ').map((part) => part[0]).join('')}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-sm font-semibold text-zinc-900">{liveTrade.host}</h2>
+            <p className="mt-0.5 truncate text-xs text-zinc-500">@{liveTrade.host.replace(/\s+/g, '')}</p>
           </div>
           <button
             type="button"
-            onClick={onToggleFullscreen}
-            aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
-            title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-            className="grid size-8 shrink-0 place-items-center"
+            aria-pressed={isSubscribed}
+            aria-label={isSubscribed ? 'Subscribed' : 'Subscribe to creator'}
+            onClick={() => setIsSubscribeModalOpen(true)}
+            disabled={isSubscribed}
+            className={`shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${
+              isSubscribed
+                ? 'cursor-default border-zinc-200 bg-zinc-100 text-zinc-500'
+                : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100'
+            }`}
           >
-            {isFullscreen
-              ? <Minimize size={20} aria-hidden="true" />
-              : <Maximize size={20} aria-hidden="true" />}
+            {isSubscribed ? 'Subscribed' : 'Subscribe'}
+          </button>
+          <button
+            type="button"
+            aria-pressed={isFollowing}
+            onClick={() => setIsFollowing((following) => !following)}
+            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              isFollowing
+                ? 'bg-zinc-200 text-zinc-600'
+                : 'bg-black text-white hover:bg-black/80'
+            }`}
+          >
+            {isFollowing ? 'Following' : 'Follow'}
           </button>
         </div>
-      </div>
-      </section>
-      {!isFullscreen && (
-        <div className="m-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3 sm:p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#999]/30 text-[#fff]">
-              <User strokeWidth={1.5} />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-zinc-900">{liveTrade.host}</p>
-              <span className="inline-flex items-center gap-1.5 py-1 text-xs text-zinc-400">
-                <Eye size={14} aria-hidden="true" />
-                {viewerCount.toLocaleString()} watching
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onToggleChat}
-              aria-label={isChatOpen ? 'Hide comments' : 'Show comments'}
-              aria-expanded={isChatOpen}
-              aria-controls="live-chat-panel"
-              className="inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-100"
-            >
-              <MessageCircle size={18} aria-hidden="true" />
-              Comments
-            </button>
-            <button
-              type="button"
-              onClick={shareLiveTrade}
-              aria-label="Share live trade"
-              title="Share live trade"
-              className="inline-flex items-center gap-2 rounded-lg bg-transparent px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-100"
-            >
-              <Share size={18} aria-hidden="true" />
-              Share
-            </button>
-            <button
-              type="button"
-              aria-pressed={isFollowing}
-              onClick={() => setIsFollowing((following) => !following)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                isFollowing
-                  ? 'bg-zinc-700 text-zinc-900 hover:bg-zinc-600'
-                  : 'bg-white text-zinc-950 hover:bg-zinc-200'
-              }`}
-            >
-              {isFollowing ? 'Following' : 'Follow'}
-            </button>
-            <button
-              type="button"
-              aria-pressed={isSubscribed}
-              aria-label={isSubscribed ? 'Subscribed' : 'Subscribe for K2500'}
-              onClick={() => setIsSubscribeModalOpen(true)}
-              disabled={isSubscribed}
-              className="rounded-md bg-black px-3 py-1.5 text-xs font-semibold text-white transition-colors  disabled:cursor-default disabled:opacity-70"
-            >
-              {isSubscribed ? 'Subscribed' : 'Subscribe'}
-            </button>
-          </div>
-        </div>
-      )}
+      </aside>
       {isSubscribeModalOpen && (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-black/75 p-4">
           <section
@@ -341,5 +408,38 @@ const LiveTradePlayer = ({
     </div>
   )
 }
+
+const EngagementButton = ({
+  Icon,
+  count,
+  label,
+  onClick,
+  pressed,
+  overlay = false,
+  activeColor = 'text-rose-500',
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={`${label}${count ? `, ${count}` : ''}`}
+    aria-pressed={pressed}
+    aria-controls={label.toLowerCase().includes('comment') || label.toLowerCase().includes('hide') ? 'live-chat-panel' : undefined}
+    className={`flex flex-col items-center gap-1 transition ${
+      pressed
+        ? activeColor
+        : overlay
+          ? 'text-white drop-shadow-md'
+          : 'text-zinc-900'
+    }`}
+  >
+    <Icon
+      size={overlay ? 29 : 30}
+      fill={pressed ? 'currentColor' : 'none'}
+      strokeWidth={2.4}
+      aria-hidden="true"
+    />
+    <span className="text-xs font-medium leading-none">{count}</span>
+  </button>
+)
 
 export default LiveTradePlayer
