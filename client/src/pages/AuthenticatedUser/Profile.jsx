@@ -35,7 +35,8 @@ const Profile = () => {
   const [activeProfileTab, setActiveProfileTab] = useState("videos")
   const [favoriteVideoIds, setFavoriteVideoIds] = useState(() => new Set())
   const [favoriteProductIds, setFavoriteProductIds] = useState(() => new Set())
-  const profileMenuRef = useRef(null)
+  const mobileProfileMenuRef = useRef(null)
+  const desktopProfileMenuRef = useRef(null)
   const isProfileHome = pathname === "/profile" || pathname === "/profile/"
   const profileLoading = Boolean(user?.id && loadedUserId !== user.id)
   const favoriteVideos = liveTrades.filter((item) => favoriteVideoIds.has(item.id))
@@ -74,7 +75,12 @@ const Profile = () => {
   useEffect(() => {
     if (!profileMenuOpen) return
     const handlePointerDown = (event) => {
-      if (!profileMenuRef.current?.contains(event.target)) setProfileMenuOpen(false)
+      if (
+        !mobileProfileMenuRef.current?.contains(event.target)
+        && !desktopProfileMenuRef.current?.contains(event.target)
+      ) {
+        setProfileMenuOpen(false)
+      }
     }
     const handleKeyDown = (event) => {
       if (event.key === "Escape") setProfileMenuOpen(false)
@@ -87,6 +93,33 @@ const Profile = () => {
     }
   }, [profileMenuOpen])
 
+  const renderProfileMenu = (className) => profileMenuOpen && (
+    <div role="menu" className={className}>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          setProfileMenuOpen(false)
+          navigate("/profile/edit")
+        }}
+        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-100"
+      >
+        Edit profile
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          setProfileMenuOpen(false)
+          navigate("/profile/account/password")
+        }}
+        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-100"
+      >
+        Settings
+      </button>
+    </div>
+  )
+
   return (
     <main
       className={`mx-auto min-h-[calc(100vh-82px)] w-full pb-8 md:min-h-screen md:pb-10 ${
@@ -97,6 +130,25 @@ const Profile = () => {
     >
       {isProfileHome ? (
         <>
+          <header
+            ref={mobileProfileMenuRef}
+            className="sticky top-0 z-40 flex h-12 items-center justify-between border-b border-zinc-100 bg-white px-4 md:hidden"
+          >
+            <h1 className="text-sm font-semibold text-zinc-900">Profile</h1>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+                aria-label="Open profile options"
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                className="grid size-9 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+              >
+                <MoreVertical size={22} aria-hidden="true" />
+              </button>
+              {renderProfileMenu("absolute right-0 top-full z-50 mt-2 w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl")}
+            </div>
+          </header>
           <div className="mx-auto w-full md:grid md:max-w-[900px] md:grid-cols-[112px_minmax(0,600px)] md:gap-x-6">
             <div className="relative mx-auto mt-5 w-fit md:col-start-1 md:row-start-1 md:mx-0">
               {profileLoading ? (
@@ -118,53 +170,26 @@ const Profile = () => {
             </div>
 
             <section
-              ref={profileMenuRef}
               aria-label="Profile summary"
               aria-busy={profileLoading}
               className="relative px-4 pt-3 md:col-start-2 md:row-start-1 md:px-10 md:pt-5"
             >
-              <h1 className="absolute left-4 -top-[84px] text-sm font-semibold text-zinc-900 md:hidden">
-                Profile
-              </h1>
-              <button
-                type="button"
-                onClick={() => setProfileMenuOpen((open) => !open)}
-                aria-label="Open profile options"
-                aria-haspopup="menu"
-                aria-expanded={profileMenuOpen}
-                className="absolute right-2 -top-[88px] grid size-9 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:right-8 md:top-5"
+              <div
+                ref={desktopProfileMenuRef}
+                className="absolute right-8 top-5 z-30 hidden md:block"
               >
-                <MoreVertical size={22} aria-hidden="true" />
-              </button>
-              {profileMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-2 -top-[40px] z-30 w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl md:right-8 md:top-16"
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                  aria-label="Open profile options"
+                  aria-haspopup="menu"
+                  aria-expanded={profileMenuOpen}
+                  className="grid size-9 place-items-center rounded-full text-zinc-900 hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
                 >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false)
-                      navigate("/profile/edit")
-                    }}
-                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-100"
-                  >
-                    Edit profile
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false)
-                      navigate("/profile/account/password")
-                    }}
-                    className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-800 hover:bg-zinc-100"
-                  >
-                    Settings
-                  </button>
-                </div>
-              )}
+                  <MoreVertical size={22} aria-hidden="true" />
+                </button>
+                {renderProfileMenu("absolute right-0 top-full z-30 mt-2 w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl")}
+              </div>
               {profileLoading ? (
                 <div className="mt-3 md:mt-0">
                   <div aria-hidden="true" className="mx-auto h-5 w-36 animate-pulse rounded bg-zinc-200 md:mx-0 md:h-9 md:w-56" />

@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from './supabase'
+import { useAuth } from './AuthContext'
+
+export function useComments(postId, enabled) {
+  const { user } = useAuth()
+  const [comments, setComments] = useState([])
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('comments')
+      .select('*').eq('post_id', postId).order('created_at')
+    if (error) return console.error(error)
+
+    const ids = [...new Set(data.map((c) => c.user_id))]
+    const { data: people } = await supabase.from('public_profiles')
+      .select('id, username, display_name').in('id', ids)
+
+    setComments(data.map((c) => {
+      const person = people?.find((p) => p.id === c.user_id)
+      return {
+        id: c.id,
+        author: person?.display_name || person?.username || 'Vibes member',
+        text: c.body,
+        time: new Date(c.created_at).toLocaleDateString(),
+      }
+    }))
+  }, [postId])
+
+  useEffect(() => {
+    if (enabled) load()
+  }, [enabled, load])
+
+  const send = async (body) => {
+    const { error } = await supabase.from('comments')
+      .insert({ post_id: postId, user_id: user.id, body })
+    if (error) {
+      alert(error.message)
+      return false
+    }
+    await load()
+    return true
+  }
+
+  return { comments, send }
+}

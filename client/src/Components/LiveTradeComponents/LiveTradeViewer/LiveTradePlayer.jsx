@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share } from 'lucide-react'
-
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share } from 'lucide-react'
+import { useLike } from '../../../lib/useLike'
+import { useShare } from '../../../lib/useShare'
+import { useFollow } from '../../../lib/useFollow'
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
 
@@ -22,21 +24,37 @@ const LiveTradePlayer = ({
   const [shareStatus, setShareStatus] = useState('')
   const [isFollowing, setIsFollowing] = useState(false)
   const [isLiked, setIsLiked] = useState(false)
+  const postLike = useLike(liveTrade.id, Boolean(liveTrade.isPost && isActive))
+  const postShare = useShare(liveTrade.id, Boolean(liveTrade.isPost && isActive))
+  const follow = useFollow(liveTrade.ownerId, Boolean(liveTrade.isPost && isActive))
+  const following = liveTrade.isPost ? follow.following : isFollowing
+  const hideFollow = liveTrade.isPost && follow.isOwn
+  const toggleFollow = liveTrade.isPost ? follow.toggle : () => setIsFollowing((v) => !v)
+  const liked = liveTrade.isPost ? postLike.liked : isLiked
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isVideoPlaying, setIsVideoPlaying] = useState(isActive)
   const [currentTime, setCurrentTime] = useState(0)
   const [videoDuration, setVideoDuration] = useState(0)
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
   const videoSectionRef = useRef(null)
   const liveVideoRef = useRef(null)
-  const likeCount = 1_000_000 + (isLiked ? 1 : 0)
+  const imageCarouselRef = useRef(null)
+  const likeCount = liveTrade.isPost ? postLike.count : 1_000_000 + (isLiked ? 1 : 0)
   const commentCount = liveTrade.comments ?? liveTrade.viewers
-  const shareCount = liveTrade.shares ?? 2_000
+  const shareCount = liveTrade.isPost ? postShare.count : liveTrade.shares ?? 2_000
 
   const formatCount = (count) => {
     if (count >= 1_000_000) return `${Math.floor(count / 1_000_000)}M`
     if (count >= 1_000) return `${(count / 1_000).toFixed(1)}k`
     return String(count)
+  }
+
+  const scrollToImage = (index) => {
+    const carousel = imageCarouselRef.current
+    if (carousel) {
+      carousel.scrollTo({ left: index * carousel.clientWidth, behavior: 'smooth' })
+    }
   }
 
   const renderEngagementRail = (overlay = false) => (
@@ -54,13 +72,14 @@ const LiveTradePlayer = ({
       >
         <Gift size={overlay ? 22 : 25} fill="currentColor" stroke='#000' aria-hidden="true" />
       </button>
-      <EngagementButton
-        Icon={Heart}
-        count={formatCount(likeCount)}
-        label={isLiked ? 'Unlike video' : 'Like video'}
-        onClick={() => setIsLiked((liked) => !liked)}
-        pressed={isLiked}
-        overlay={overlay}
+<EngagementButton
+  Icon={Heart}
+  count={formatCount(likeCount)}
+  label={liked ? 'Unlike video' : 'Like video'}
+  onClick={liveTrade.isPost ? postLike.toggle : () => setIsLiked((v) => !v)}
+  pressed={liked}
+  overlay={overlay}
+  activeColor={overlay ? 'text-white' : 'text-black'}
       />
       <EngagementButton
         Icon={MessageCircle}
@@ -104,9 +123,11 @@ const LiveTradePlayer = ({
       return
     }
 
-    video.play().catch(() => {
-      setPlaybackError('Video playback could not be started.')
-    })
+video.muted = false
+video.play().catch(() => {
+  video.muted = true
+  video.play().catch(() => setPlaybackError('Video playback could not be started.'))
+})
   }, [isActive, liveTrade.video])
 
   useEffect(() => {
@@ -132,19 +153,21 @@ const LiveTradePlayer = ({
     return () => videoSection.removeEventListener('keydown', handleSpacebar)
   }, [isActive])
 
-  const shareLiveTrade = async () => {
-    setShareStatus('')
+const shareLiveTrade = async () => {
+  setShareStatus('')
+  if (liveTrade.isPost) postShare.record()
 
     try {
       if (navigator.share) {
         await navigator.share({
           title: `${liveTrade.host}'s live trade`,
-          text: `Watch ${liveTrade.host}'s live trade`,
+          text: `Watch ${liveTrade.host}'`,
           url: window.location.href,
         })
       } else {
         await navigator.clipboard.writeText(window.location.href)
         setShareStatus('Live trade link copied.')
+        
       }
     } catch (error) {
       if (error.name !== 'AbortError') {
@@ -163,6 +186,10 @@ const LiveTradePlayer = ({
         await video.play()
       } catch {
         setPlaybackError('Video playback could not be started.')
+        if (video.muted && !video.paused) {
+  video.muted = false
+  return
+}
       }
     } else {
       video.pause()
@@ -200,15 +227,73 @@ const LiveTradePlayer = ({
             : 'h-full w-full rounded-none lg:aspect-[9/16] lg:h-auto lg:max-h-[min(78dvh,620px)] lg:rounded-2xl'
         } touch-pan-y overflow-hidden bg-zinc-900 outline-none`}
       >
-      <video
-        ref={liveVideoRef}
-        src={liveTrade.video}
-        aria-hidden="true"
-        autoPlay={isActive}
-        loop
-        muted
-        playsInline
-        preload={isActive ? 'auto' : 'none'}
+
+
+{liveTrade.images?.length ? (
+  <>
+  <div
+    ref={imageCarouselRef}
+    onScroll={(event) => {
+      const carousel = event.currentTarget
+      if (carousel.clientWidth) {
+        setActiveImageIndex(Math.round(carousel.scrollLeft / carousel.clientWidth))
+      }
+    }}
+    className="live-trade-container absolute inset-0 z-20 flex snap-x snap-mandatory overflow-x-auto bg-black"
+  >
+    {liveTrade.images.map((url) => (
+      <img key={url} src={url} alt="" className="size-full shrink-0 snap-center object-contain" />
+    ))}
+  </div>
+  {liveTrade.images.length > 1 && (
+    <>
+    <button
+      type="button"
+      aria-label="Previous photo"
+      disabled={activeImageIndex === 0}
+      onClick={() => scrollToImage(activeImageIndex - 1)}
+      className="absolute left-3 top-1/2 z-30 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-zinc-900 shadow transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 lg:grid"
+    >
+      <ChevronLeft size={20} aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      aria-label="Next photo"
+      disabled={activeImageIndex === liveTrade.images.length - 1}
+      onClick={() => scrollToImage(activeImageIndex + 1)}
+      className="absolute right-3 top-1/2 z-30 hidden size-7 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-zinc-900 shadow transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 lg:grid"
+    >
+      <ChevronRight size={20} aria-hidden="true" />
+    </button>
+    <div
+      role="group"
+      aria-label="Image carousel pagination"
+      className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2"
+    >
+      {liveTrade.images.map((_, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-label={`Show image ${index + 1}`}
+          aria-current={activeImageIndex === index ? 'true' : undefined}
+          onClick={() => scrollToImage(index)}
+          className={`size-2 rounded-full transition-colors ${
+            activeImageIndex === index ? 'bg-white' : 'bg-white/50'
+          }`}
+        />
+      ))}
+    </div>
+    </>
+  )}
+  </>
+) : (
+<video
+  ref={liveVideoRef}
+  src={liveTrade.video}
+  aria-hidden="true"
+  loop
+  playsInline
+  preload={isActive ? 'auto' : 'none'}
         onPlay={() => setIsVideoPlaying(true)}
         onPause={() => setIsVideoPlaying(false)}
         onLoadedMetadata={(event) => {
@@ -218,8 +303,9 @@ const LiveTradePlayer = ({
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         className="absolute inset-0 size-full object-cover"
       />
+      )}
 
-      {isActive && (
+      {isActive && !liveTrade.images?.length && (
         <button
           type="button"
           onClick={toggleVideoPlayback}
@@ -229,12 +315,13 @@ const LiveTradePlayer = ({
         />
       )}
 
+      {viewerCount != null && (
       <span className="pointer-events-none absolute left-1/2 top-4 z-30 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white">
         <Eye size={14} aria-hidden="true" />
         {viewerCount.toLocaleString()} watching
-      </span>
+      </span>)}
 
-      {isActive && !isVideoPlaying && (
+      {isActive && !liveTrade.images?.length && !isVideoPlaying && (
         <button
           type="button"
           onClick={toggleVideoPlayback}
@@ -264,7 +351,11 @@ const LiveTradePlayer = ({
       <div className={`${isChatOpen ? 'hidden' : 'pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-4 pb-2 pt-20 text-white'} lg:hidden`}>
             <div className="flex items-end gap-3 pr-14">
               <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-sm font-semibold text-white">
-                {liveTrade.host.split(' ').map((part) => part[0]).join('')}
+                {liveTrade.avatarUrl ? (
+                  <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover" />
+                ) : (
+                  liveTrade.host.split(' ').map((part) => part[0]).join('')
+                )}
               </span>
               <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold text-white">{liveTrade.host}</h2>
@@ -274,13 +365,14 @@ const LiveTradePlayer = ({
               </div>
               <button
                 type="button"
-                aria-pressed={isFollowing}
-                onClick={() => setIsFollowing((following) => !following)}
+                aria-pressed={following}
+                onClick={toggleFollow}
+                hidden={hideFollow}
                 className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-                  isFollowing ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
+                  following ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
                 }`}
               >
-                {isFollowing ? 'Following' : 'Follow'}
+                {following ? 'Following' : 'Follow'}
               </button>
             </div>
       </div>
@@ -299,7 +391,10 @@ const LiveTradePlayer = ({
           setCurrentTime(time)
           if (liveVideoRef.current) liveVideoRef.current.currentTime = time
         }}
-        className="absolute inset-x-4 bottom-3 z-30 hidden h-1 w-[calc(100%-2rem)] cursor-pointer accent-white disabled:cursor-not-allowed lg:block"
+        style={{
+          '--timeline-progress': `${videoDuration ? Math.min((currentTime / videoDuration) * 100, 100) : 0}%`,
+        }}
+        className={`live-video-timeline absolute inset-x-4 bottom-3 z-30 hidden h-1.5 w-[calc(100%-2rem)] cursor-pointer disabled:cursor-not-allowed lg:block ${liveTrade.images?.length ? '!hidden' : ''}`}
       />
       </section>
       </div>
@@ -309,7 +404,11 @@ const LiveTradePlayer = ({
         </div>
         <div className="flex w-full min-w-0 items-center gap-3">
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700">
-            {liveTrade.host.split(' ').map((part) => part[0]).join('')}
+            {liveTrade.avatarUrl ? (
+              <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover" />
+            ) : (
+              liveTrade.host.split(' ').map((part) => part[0]).join('')
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold text-zinc-900">{liveTrade.host}</h2>
@@ -317,15 +416,16 @@ const LiveTradePlayer = ({
           </div>
           <button
             type="button"
-            aria-pressed={isFollowing}
-            onClick={() => setIsFollowing((following) => !following)}
+            aria-pressed={following}
+            onClick={toggleFollow}
+            hidden={hideFollow}
             className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-              isFollowing
+              following
                 ? 'bg-zinc-200 text-zinc-600'
                 : 'bg-black text-white hover:bg-black/80'
             }`}
           >
-            {isFollowing ? 'Following' : 'Follow'}
+            {following ? 'Following' : 'Follow'}
           </button>
         </div>
       </aside>

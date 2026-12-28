@@ -187,6 +187,44 @@ color-scheme: light;
   display: none;
 }
 
+.live-video-timeline {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #fff 0,
+    #fff var(--timeline-progress),
+    rgb(255 255 255 / 0.45) var(--timeline-progress),
+    rgb(255 255 255 / 0.45) 100%
+  );
+}
+
+.live-video-timeline::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.live-video-timeline::-moz-range-track,
+.live-video-timeline::-moz-range-progress {
+  height: 6px;
+  border: 0;
+  background: transparent;
+}
+
+.live-video-timeline::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
 /*--------------- animations -------------------*/
 
 .online-status {

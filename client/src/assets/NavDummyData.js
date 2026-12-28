@@ -1,4 +1,4 @@
-import { Radio, UserCircle, Home, Search, GalleryVerticalEndIcon, Plus } from "lucide-react"
+import { Radio, UserCircle, Home, Search, GalleryVerticalEndIcon, MessageCircle, Plus } from "lucide-react"
 
 
 
@@ -14,7 +14,7 @@ export const mobileNavigationItems = [
   { label: "Home", icon: Home, to: "/" },
   { label: "Search", icon: Search, },
   { label: "New", icon: Plus, to: "/new" },
-  { label: "Store", icon: GalleryVerticalEndIcon, to: "/store" },
+  { label: "Store", icon: MessageCircle, to: "/store" },
   { label: "Profile", icon: UserCircle, to: "/profile" },
 ]
 

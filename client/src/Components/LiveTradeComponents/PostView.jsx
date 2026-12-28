@@ -1,64 +1,86 @@
-import { useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import { usePosts } from '../../lib/usePosts'
-import PageLoader from '../Loaders/PageLoader'
+import LiveTradeChat from './LiveTradeViewer/LiveTradeChat'
+import LiveTradePlayer from './LiveTradeViewer/LiveTradePlayer'
+import { useComments } from '../../lib/useComments'
+
+const toTrade = (post) => ({
+  id: post.id,
+  host: post.owner?.display_name || post.owner?.username || 'Vibes member',
+  avatarUrl: post.owner?.avatar_url,
+  video: post.media_type === 'video' ? post.video_url : undefined,
+  images: post.media_type === 'image' ? post.image_urls : undefined,
+  likes: 0,
+  comments: 0,
+  shares: 0,
+  viewers: 0,
+  messages: [],
+  isPost: true,
+  ownerId: post.owner_id,
+})
+
+const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext }) => {
+  const { comments, send } = useComments(post.id, isActive)
+  const trade = { ...toTrade(post), comments: comments.length, messages: comments, onSend: send }
+
+  return (
+    <section data-id={post.id}
+      className="flex h-full min-h-full w-full snap-start snap-always items-stretch lg:items-center lg:justify-center lg:px-8 lg:py-4">
+      <div className={`relative h-full w-full lg:h-auto ${chatOpen ? 'lg:max-w-[1200px]' : 'lg:max-w-[1040px]'}`}>
+        <LiveTradePlayer liveTrade={trade} viewerCount={null} isActive={isActive}
+          isChatOpen={chatOpen} onToggleChat={onToggleChat}
+          onPrevious={onPrevious} onNext={onNext} />
+        <LiveTradeChat liveTrade={trade} isChatOpen={chatOpen} onClose={onClose} />
+      </div>
+    </section>
+  )
+}
 
 const PostView = () => {
   const { postId } = useParams()
   const { posts, loading, error } = usePosts()
+  const [activeId, setActiveId] = useState(postId)
+  const [isChatOpen, setIsChatOpen] = useState(false)
   const feedRef = useRef(null)
+  const startId = useRef(postId)
+
+  const goTo = (id, behavior = 'smooth') =>
+    feedRef.current?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ behavior })
 
   useEffect(() => {
     const feed = feedRef.current
     if (!feed) return
+    goTo(startId.current, 'auto')
 
-    // jump to the post that was clicked
-    feed.querySelector(`[data-id="${postId}"]`)?.scrollIntoView()
-
-    // play only the video on screen
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(({ target, isIntersecting }) => {
-        const video = target.querySelector('video')
-        if (isIntersecting) video?.play().catch(() => {})
-        else video?.pause()
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        setActiveId(entry.target.dataset.id)
+        setIsChatOpen(false)
+        window.history.replaceState(window.history.state, '', `/post/${entry.target.dataset.id}`)
       })
     }, { root: feed, threshold: 0.6 })
 
     feed.querySelectorAll('[data-id]').forEach((slide) => observer.observe(slide))
     return () => observer.disconnect()
-  }, [posts, postId])
+  }, [posts])
 
-  if (loading) return <PageLoader />
+  if (loading) return <p className="p-6">Loading...</p>
   if (error) return <p className="p-6 text-red-500">{error}</p>
 
   return (
-    <main className="relative h-screen bg-white text-zinc-900">
-      <Link to="/" aria-label="Back" className="absolute left-4 top-4 z-10 rounded-full bg-zinc-100 p-2">
-        <ArrowLeft size={20} />
-      </Link>
-      <div ref={feedRef} className="h-full snap-y snap-mandatory overflow-y-auto">
-        {posts.map((post) => (
-          <section key={post.id} data-id={post.id}
-            className="flex h-full snap-start snap-always flex-col items-center justify-center gap-3 p-4">
-            {post.media_type === 'image' ? (
-              <div className="flex h-[75vh] w-full max-w-md snap-x snap-mandatory overflow-x-auto rounded-2xl bg-black">
-                {post.image_urls.map((url) => (
-                  <img key={url} src={url} alt="" className="h-full w-full shrink-0 snap-center object-contain" />
-                ))}
-              </div>
-            ) : (
-              <video src={post.video_url} controls loop muted playsInline
-                className="h-[75vh] w-full max-w-md rounded-2xl bg-black" />
-            )}
-            <div className="w-full max-w-md">
-              <p className="font-semibold">
-                {post.owner?.display_name || post.owner?.username}
-              </p>
-              <p className="text-sm text-zinc-600">{post.caption}</p>
-            </div>
-          </section>
-        ))}
+    <main className="h-screen overflow-hidden bg-white text-zinc-900">
+      <div ref={feedRef} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain">
+{posts.map((post, i) => (
+  <PostSlide key={post.id} post={post}
+    isActive={post.id === activeId}
+    chatOpen={post.id === activeId && isChatOpen}
+    onToggleChat={() => setIsChatOpen((open) => !open)}
+    onClose={() => setIsChatOpen(false)}
+    onPrevious={() => goTo(posts[(i - 1 + posts.length) % posts.length].id)}
+    onNext={() => goTo(posts[(i + 1) % posts.length].id)} />
+))}
       </div>
     </main>
   )

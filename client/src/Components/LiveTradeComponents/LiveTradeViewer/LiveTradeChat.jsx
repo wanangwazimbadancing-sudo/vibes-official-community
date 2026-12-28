@@ -3,7 +3,7 @@ import { Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 
 const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
-  const [messages, setMessages] = useState(initialMessages)
+  const [messages, setMessages] = useState(liveTrade.messages ?? initialMessages)
   const [messageText, setMessageText] = useState('')
   const [likedMessageIds, setLikedMessageIds] = useState(() => new Set())
   const [isOrderOpen, setIsOrderOpen] = useState(false)
@@ -11,6 +11,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const [floatingReactions, setFloatingReactions] = useState([])
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
+  const list = liveTrade.isPost ? liveTrade.messages : messages
   const reactionIdRef = useRef(0)
   const chatMessagesRef = useRef(null)
   const dragStartRef = useRef(null)
@@ -23,13 +24,18 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
         behavior: 'smooth',
       })
     }
-  }, [messages])
+  }, [list.length])
 
-  const sendMessage = (event) => {
+  const sendMessage = async (event) => {
     event.preventDefault()
     const text = messageText.trim()
 
     if (!text) return
+
+    if (liveTrade.isPost) {
+      if (await liveTrade.onSend(text)) setMessageText('')
+      return
+    }
 
     setMessages((currentMessages) => [
       ...currentMessages,
@@ -164,7 +170,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
       )}
 
       <div ref={chatMessagesRef} aria-live="polite" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {messages.map((message, index) => {
+        {list.map((message, index) => {
           const isLiked = likedMessageIds.has(message.id)
           return (
           <article key={message.id} className="flex items-start gap-2.5">
@@ -174,21 +180,21 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
             <div className="min-w-0 flex-1">
               <p className="break-words text-xs leading-5 text-zinc-800">
                 <span className="mr-1 font-semibold text-zinc-700">{message.author}</span>
-                {index === 0 && (
+                {index === 0 && !liveTrade.isPost && (
                   <span className="mr-1 rounded-sm bg-amber-100 px-1 py-0.5 text-[10px] font-semibold text-amber-700">
                     Creator
                   </span>
                 )}
                 {message.text}
               </p>
-              {index === 0 && (
+             {index === 0 && !liveTrade.isPost && (
                 <p className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-500">
                   <Pin size={11} fill="currentColor" aria-hidden="true" />
                   Pinned by creator
                 </p>
               )}
               <div className="mt-1.5 flex items-center gap-3 text-[10px] text-zinc-400">
-                <span>1m</span>
+                <span>{message.time ?? '1m'}</span>
                 <button
                   type="button"
                   onClick={() => setMessageText((current) => `${current}${current ? ' ' : ''}@${message.author} `)}

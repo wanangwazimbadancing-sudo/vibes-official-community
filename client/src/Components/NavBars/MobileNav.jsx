@@ -46,7 +46,7 @@ const MobileNav = ({ onOpenSearch}) => {
             <span
               className={
                 isCreate
-                  ? "grid size-10 place-items-center -translate-y-1.5 rounded-md bg-[#171717] text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
+                  ? "grid size-10 place-items-center translate-y-1.5 rounded-md bg-[#171717] text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
                   : "grid size-9 place-items-center"
               }
             >
