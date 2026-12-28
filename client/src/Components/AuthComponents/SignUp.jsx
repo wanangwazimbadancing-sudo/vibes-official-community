@@ -124,7 +124,7 @@ have an account ?<Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]
           type="button"
           disabled={googleLoading}
           aria-busy={googleLoading}
-          className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
+          className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
           aria-label="Sign up with Google"
         >
           {googleLoading ? (
@@ -137,12 +137,12 @@ have an account ?<Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]
               <path fill="#EA4335" d="M24 12.2c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4 16.3 4 9.6 8.4 5.8 14.9l7 5.5c1.6-4.7 6-8.2 11.2-8.2z" />
             </svg>
           )}
-          {googleLoading ? (<ButtonSpinnerLoader />) : "Sign up with Google"}
+          {googleLoading ? "Loading..." : "Sign up with Google"}
         </button>
 
         <button
           type="button"
-          className="mx-4 my-2 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
+          className="mx-4 my-2 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
           aria-label="Sign up with facebook"
         >
           <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">

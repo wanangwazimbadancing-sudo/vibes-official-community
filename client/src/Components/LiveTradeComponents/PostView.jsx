@@ -4,21 +4,38 @@ import { usePosts } from '../../lib/usePosts'
 import LiveTradeChat from './LiveTradeViewer/LiveTradeChat'
 import LiveTradePlayer from './LiveTradeViewer/LiveTradePlayer'
 import { useComments } from '../../lib/useComments'
+import PageLoader from '../Loaders/PageLoader'
 
-const toTrade = (post) => ({
-  id: post.id,
-  host: post.owner?.display_name || post.owner?.username || 'Vibes member',
-  avatarUrl: post.owner?.avatar_url,
-  video: post.media_type === 'video' ? post.video_url : undefined,
-  images: post.media_type === 'image' ? post.image_urls : undefined,
-  likes: 0,
-  comments: 0,
-  shares: 0,
-  viewers: 0,
-  messages: [],
-  isPost: true,
-  ownerId: post.owner_id,
-})
+const toProduct = (post) => {
+  const p = [].concat(post.products ?? [])[0]
+  return p && {
+    id: p.id,
+    title: p.title,
+    price: Number(p.price).toLocaleString(),
+    image: p.image_url,
+  }
+}
+
+const toTrade = (post) => {
+  const activeProduct = toProduct(post)
+  return {
+    id: post.id,
+    host: post.owner?.display_name || post.owner?.username || 'Vibes member',
+    username: post.owner?.username,
+    title: activeProduct?.title || post.caption || 'Untitled post',
+    activeProduct,
+    avatarUrl: post.owner?.avatar_url,
+    video: post.media_type === 'video' ? post.video_url : undefined,
+    images: post.media_type === 'image' ? post.image_urls : undefined,
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    viewers: 0,
+    messages: [],
+    isPost: true,
+    ownerId: post.owner_id,
+  }
+}
 
 const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext }) => {
   const { comments, send } = useComments(post.id, isActive)
@@ -66,12 +83,12 @@ const PostView = () => {
     return () => observer.disconnect()
   }, [posts])
 
-  if (loading) return <p className="p-6">Loading...</p>
+  if (loading) return <PageLoader />
   if (error) return <p className="p-6 text-red-500">{error}</p>
 
   return (
     <main className="h-screen overflow-hidden bg-white text-zinc-900">
-      <div ref={feedRef} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain">
+      <div ref={feedRef} className="live-trade-container h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain">
 {posts.map((post, i) => (
   <PostSlide key={post.id} post={post}
     isActive={post.id === activeId}

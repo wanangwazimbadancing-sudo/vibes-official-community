@@ -1,11 +1,11 @@
 import {useState,useEffect} from "react"
 
 const FailureAlert = ({ message }) => (
-  <FailureAlertContent key={message} />
+  <FailureAlertContent key={message} message={message} />
 )
 
 
-const FailureAlertContent = () => {
+const FailureAlertContent = ({ message }) => {
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
@@ -20,7 +20,7 @@ const FailureAlertContent = () => {
             <div className="h-full w-1.5 bg-red-600"></div>
             <div className="flex items-center">
                 😔
-                <p className="text-sm ml-2">Sorry, something went wrong.</p>
+                <p className="text-sm ml-2">{message}</p>
             </div>
             <div
               aria-hidden="true"

@@ -1,18 +1,24 @@
-import {Crown, Gem, RectangleGoggles} from 'lucide-react'
+import {Crown, Gem, Hand, RectangleGoggles} from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
 import { signOut } from "../../lib/auth"
 import { supabase } from "../../lib/supabase"
+import ButtonSpinnerLoader from '../Loaders/ButtonSpinnerLoader';
 
 const AuthNavTop = () => {
 
   const { user } = useAuth()
   const [avatar, setAvatar] = useState(null)
+  const [loadedAvatarUserId, setLoadedAvatarUserId] = useState(null)
   const avatarUrl = avatar?.userId === user?.id ? avatar.url : ""
+  const avatarLoading = Boolean(user?.id && loadedAvatarUserId !== user.id)
   const location = useLocation()
   const navigate = useNavigate()
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState("")
 
   useEffect(() => {
@@ -28,6 +34,9 @@ const AuthNavTop = () => {
       .catch((error) => {
         if (!cancelled) console.error(error)
       })
+      .finally(() => {
+        if (!cancelled) setLoadedAvatarUserId(user.id)
+      })
 
     return () => {
       cancelled = true
@@ -35,13 +44,16 @@ const AuthNavTop = () => {
   }, [user?.id])
 
   const handleLogout = async () => {
+    setLoggingOut(true)
     setLogoutError("")
     try {
       await signOut()
-      setProfileMenuOpen(false)
+      setLogoutDialogOpen(false)
       navigate("/login")
     } catch {
       setLogoutError("Unable to log out. Please try again.")
+    } finally {
+      setLoggingOut(false)
     }
   }
 
@@ -76,6 +88,7 @@ const AuthNavTop = () => {
             aria-haspopup="menu"
             aria-expanded={profileMenuOpen}
             aria-current={location.pathname === "/profile" ? "page" : undefined}
+            aria-busy={avatarLoading}
             onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
             className=" grid place-items-center p-2"
           >
@@ -87,11 +100,15 @@ const AuthNavTop = () => {
                 }}
               >
                 
-              <img
-                src={avatarUrl || "/logo.svg"}
-                alt={avatarUrl ? "Profile photo" : "Profile"}
-                className="size-full rounded-full object-cover"
-              />
+              {avatarLoading ? (
+                <span aria-hidden="true" className="size-full animate-pulse rounded-full bg-zinc-200" />
+              ) : (
+                <img
+                  src={avatarUrl || "/logo.svg"}
+                  alt={avatarUrl ? "Profile photo" : "Profile"}
+                  className="size-full rounded-full object-cover overflow-hidden"
+                />
+              )}
               </div>
           </button>
           {profileMenuOpen && (
@@ -110,16 +127,15 @@ const AuthNavTop = () => {
               <button
                 type="button"
                 role="menuitem"
-                onClick={handleLogout}
+                onClick={() => {
+                  setProfileMenuOpen(false)
+                  setLogoutError("")
+                  setLogoutDialogOpen(true)
+                }}
                 className="block w-full rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
               >
                 Log out
               </button>
-              {logoutError && (
-                <p role="alert" className="px-3 py-2 text-xs text-red-600">
-                  {logoutError}
-                </p>
-              )}
             </div>
           )}
         </div>
@@ -133,6 +149,58 @@ const AuthNavTop = () => {
         </Link>
       )}
 
+      {logoutDialogOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[12000] flex items-center justify-center bg-black/50 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !loggingOut) {
+              setLogoutDialogOpen(false)
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-dialog-title"
+            aria-describedby="logout-dialog-description"
+            className="flex w-[370px] max-w-full flex-col items-center rounded-xl border border-gray-200 bg-white px-5 py-6 shadow-md md:w-[460px]"
+          >
+            <div className="flex items-center justify-center rounded-full bg-transparent p-4">
+              <Hand size={24} className="text-rose-400" aria-hidden="true" />
+            </div>
+            <h2 id="logout-dialog-title" className="mt-4 text-xl font-semibold text-gray-900">
+              Are you sure?
+            </h2>
+            <p id="logout-dialog-description" className="mt-2 text-center text-sm text-gray-600">
+              Are you sure you want to log out?
+            </p>
+            {logoutError && (
+              <p role="alert" className="mt-3 text-center text-sm text-red-600">
+                {logoutError}
+              </p>
+            )}
+            <div className="mt-5 flex w-full items-center justify-center gap-4">
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={() => setLogoutDialogOpen(false)}
+                className="h-10 w-full rounded-md bg-gray-100  text-sm font-medium text-gray-600 transition hover:bg-gray-100 active:scale-95 disabled:opacity-60 md:w-36"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={handleLogout}
+                className="h-10 w-full rounded-md bg-rose-500 text-sm font-medium text-white transition  active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 md:w-36"
+              >
+                {loggingOut ? (<ButtonSpinnerLoader />) : "Log out"}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
 
                   </span>
 

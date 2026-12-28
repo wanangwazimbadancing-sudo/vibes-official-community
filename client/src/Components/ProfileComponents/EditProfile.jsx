@@ -1,10 +1,26 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronsUpDown, MapPin, UserRound } from "lucide-react"
+import { createPortal } from "react-dom"
+import { ChevronsUpDown, MapPin, ZoomIn } from "lucide-react"
 import { supabase } from "../../lib/supabase"
 import { useAuth } from "../../lib/AuthContext"
 import ButtonSpinnerLoader from "../Loaders/ButtonSpinnerLoader"
 import SuccessAlert from "../AlertComponents/SuccessAlert"
 import FailureAlert from "../AlertComponents/FailureAlert"
+
+const CROP_SIZE = 240
+const CROP_OUTPUT_SIZE = 512
+const MAX_AVATAR_SIZE = 2 * 1024 * 1024
+
+const clampCropOffset = (offset, width, height, zoom) => {
+  const scale = Math.max(CROP_SIZE / width, CROP_SIZE / height) * zoom
+  const maxX = Math.max(0, (width * scale - CROP_SIZE) / 2)
+  const maxY = Math.max(0, (height * scale - CROP_SIZE) / 2)
+
+  return {
+    x: Math.max(-maxX, Math.min(maxX, offset.x)),
+    y: Math.max(-maxY, Math.min(maxY, offset.y)),
+  }
+}
 
 const EditProfile = ({ profile, onSaved, onCancel }) => {
   const { user } = useAuth()
@@ -14,10 +30,17 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
   const [bio, setBio] = useState(profile.bio || "")
   const [gender, setGender] = useState(profile.gender || "")
   const [avatarPreview, setAvatarPreview] = useState(null)
+  const [cropImage, setCropImage] = useState(null)
+  const [cropZoom, setCropZoom] = useState(1)
+  const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 })
+  const [cropError, setCropError] = useState("")
+  const [cropping, setCropping] = useState(false)
   const [status, setStatus] = useState("")
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
+  const cropImageRef = useRef(null)
+  const cropDragStartRef = useRef(null)
   const supportsLocation = Object.hasOwn(profile, "location")
   const initial = (name.trim()[0] || username.trim()[0] || "V").toUpperCase()
   const inputClass =
@@ -28,7 +51,25 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
     return () => URL.revokeObjectURL(avatarPreview)
   }, [avatarPreview])
 
-  const handleAvatarChange = async (event) => {
+  useEffect(() => {
+    if (!cropImage?.url) return undefined
+    return () => URL.revokeObjectURL(cropImage.url)
+  }, [cropImage?.url])
+
+  useEffect(() => {
+    if (!cropImage) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !cropping) {
+        setCropImage(null)
+        setCropError("")
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [cropImage, cropping])
+
+  const handleAvatarChange = (event) => {
     const file = event.target.files?.[0]
     event.target.value = ""
     if (!file || !user) return
@@ -38,12 +79,24 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Choose an image under 2 MB.")
+    if (file.size > MAX_AVATAR_SIZE) {
+      setStatus("Choose an image under 2 MB.")
       return
     }
 
     setStatus("")
+    setCropZoom(1)
+    setCropOffset({ x: 0, y: 0 })
+    setCropError("")
+    setCropImage({
+      file,
+      url: URL.createObjectURL(file),
+      width: 0,
+      height: 0,
+    })
+  }
+
+  const uploadAvatar = async (file) => {
     setAvatarPreview(URL.createObjectURL(file))
     setUploading(true)
     try {
@@ -71,6 +124,101 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
     } finally {
       setUploading(false)
     }
+  }
+
+  const handleCropConfirm = async () => {
+    const image = cropImageRef.current
+    if (!image || !cropImage?.width || !cropImage.height) return
+
+    setCropError("")
+    setCropping(true)
+    try {
+      const scale = Math.max(CROP_SIZE / cropImage.width, CROP_SIZE / cropImage.height) * cropZoom
+      const sourceSize = CROP_SIZE / scale
+      const sourceX = (cropImage.width - sourceSize) / 2 - cropOffset.x / scale
+      const sourceY = (cropImage.height - sourceSize) / 2 - cropOffset.y / scale
+      const canvas = document.createElement("canvas")
+      canvas.width = CROP_OUTPUT_SIZE
+      canvas.height = CROP_OUTPUT_SIZE
+
+      const context = canvas.getContext("2d")
+      if (!context) throw new Error("Unable to crop the selected photo.")
+      context.drawImage(
+        image,
+        sourceX,
+        sourceY,
+        sourceSize,
+        sourceSize,
+        0,
+        0,
+        CROP_OUTPUT_SIZE,
+        CROP_OUTPUT_SIZE,
+      )
+
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9))
+      if (!blob) throw new Error("Unable to crop the selected photo.")
+
+      const croppedFile = new File([blob], "profile-photo.jpg", { type: "image/jpeg" })
+      if (croppedFile.size > MAX_AVATAR_SIZE) {
+        throw new Error("The cropped photo is too large. Choose a smaller image.")
+      }
+
+      setCropImage(null)
+      await uploadAvatar(croppedFile)
+    } catch (error) {
+      setCropError(error.message || "Unable to crop the selected photo.")
+    } finally {
+      setCropping(false)
+    }
+  }
+
+  const handleCropPointerDown = (event) => {
+    if (event.button !== 0) return
+    cropDragStartRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      offset: cropOffset,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const handleCropPointerMove = (event) => {
+    const start = cropDragStartRef.current
+    if (!start || !cropImage?.width || !cropImage.height) return
+    setCropOffset(clampCropOffset({
+      x: start.offset.x + event.clientX - start.x,
+      y: start.offset.y + event.clientY - start.y,
+    }, cropImage.width, cropImage.height, cropZoom))
+  }
+
+  const handleCropZoomChange = (event) => {
+    const zoom = Number(event.target.value)
+    setCropZoom(zoom)
+    if (cropImage?.width && cropImage.height) {
+      setCropOffset((offset) => clampCropOffset(
+        offset,
+        cropImage.width,
+        cropImage.height,
+        zoom,
+      ))
+    }
+  }
+
+  const closeCropPreview = () => {
+    if (cropping) return
+    setCropImage(null)
+    setCropError("")
+  }
+
+  const handleCropKeyDown = (event) => {
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return
+    event.preventDefault()
+    if (!cropImage?.width || !cropImage.height) return
+
+    const step = event.shiftKey ? 20 : 8
+    const x = cropOffset.x + (event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0)
+    const y = cropOffset.y + (event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0)
+    setCropOffset(clampCropOffset({ x, y }, cropImage.width, cropImage.height, cropZoom))
   }
 
 
@@ -127,6 +275,7 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
 
 
   return (
+    <>
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
         <div className="flex flex-wrap items-center gap-4">
@@ -277,6 +426,105 @@ const EditProfile = ({ profile, onSaved, onCancel }) => {
       </div>
 
     </form>
+    {cropImage && createPortal(
+      <div
+        className="fixed inset-0 z-[130] flex items-center justify-center bg-black/60 p-4"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeCropPreview()
+        }}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="avatar-crop-title"
+          className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"
+        >
+          <h2 id="avatar-crop-title" className="text-lg font-semibold text-zinc-900">
+            Adjust profile photo
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            Drag the image to reposition it, then zoom to fit.
+          </p>
+          <div
+            role="group"
+            aria-label="Profile photo crop area. Use arrow keys to reposition."
+            tabIndex={0}
+            onKeyDown={handleCropKeyDown}
+            onPointerDown={handleCropPointerDown}
+            onPointerMove={handleCropPointerMove}
+            onPointerUp={() => { cropDragStartRef.current = null }}
+            onPointerCancel={() => { cropDragStartRef.current = null }}
+            className="relative mx-auto mt-5 size-60 touch-none cursor-move overflow-hidden rounded-full bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zinc-500"
+          >
+            <img
+              ref={cropImageRef}
+              src={cropImage.url}
+              alt=""
+              draggable="false"
+              onLoad={(event) => {
+                const { naturalWidth, naturalHeight } = event.currentTarget
+                setCropImage((current) => current?.url === cropImage.url
+                  ? { ...current, width: naturalWidth, height: naturalHeight }
+                  : current)
+              }}
+              style={{
+                position: "absolute",
+                left: "50%",
+                top: "50%",
+                width: cropImage.width
+                  ? cropImage.width * Math.max(CROP_SIZE / cropImage.width, CROP_SIZE / cropImage.height) * cropZoom
+                  : "100%",
+                height: cropImage.height
+                  ? cropImage.height * Math.max(CROP_SIZE / cropImage.width, CROP_SIZE / cropImage.height) * cropZoom
+                  : "100%",
+                maxWidth: "none",
+                objectFit: cropImage.width ? undefined : "cover",
+                transform: `translate(calc(-50% + ${cropOffset.x}px), calc(-50% + ${cropOffset.y}px))`,
+                userSelect: "none",
+                pointerEvents: "none",
+              }}
+            />
+          </div>
+          <label className="mt-5 flex items-center gap-3 text-sm text-zinc-700">
+            <ZoomIn size={18} aria-hidden="true" />
+            <span className="sr-only">Zoom profile photo</span>
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.01"
+              value={cropZoom}
+              onChange={handleCropZoomChange}
+              aria-label="Zoom profile photo"
+              className="w-full accent-black"
+            />
+          </label>
+          {cropError && (
+            <p role="alert" className="mt-3 text-sm text-red-600">{cropError}</p>
+          )}
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={closeCropPreview}
+              disabled={cropping}
+              className="h-11 rounded-xl border border-zinc-300 px-5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleCropConfirm}
+              disabled={cropping || !cropImage.width || !cropImage.height}
+              className="h-11 rounded-xl bg-black px-5 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {cropping ? "Cropping..." : "Crop & upload"}
+            </button>
+          </div>
+        </section>
+      </div>,
+      document.body,
+    )}
+    </>
   )
 }
 

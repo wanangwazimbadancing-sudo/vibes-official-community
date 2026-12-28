@@ -1,6 +1,7 @@
 import { usePosts } from '../../lib/usePosts'
 import { Link } from 'react-router-dom'
-import PageLoader from '../Loaders/PageLoader'
+import CardGridSkeleton from '../Loaders/CardGridSkeleton'
+import { Bot } from 'lucide-react'
 const PostCard = ({ post }) => {
   const name = post.owner?.display_name || post.owner?.username || 'Vibes member'
 
@@ -22,8 +23,8 @@ const PostCard = ({ post }) => {
           </span>
         )}
         {post.ai_generated && (
-          <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-xs text-white">
-            AI
+          <span className="absolute left-2 top-2 flex shadow items-center gap-1 rounded-full bg-yellow-500/70 px-2 py-0.5 text-xs text-black">
+           <p> AI </p> <Bot size={12} strokeWidth={2.5} aria-hidden="true" />
           </span>
         )}
       </div>
@@ -53,14 +54,22 @@ const TrendingVideos = () => {
       <h2 id="trending-videos-heading" className="mb-5 text-xl font-semibold text-zinc-900">
         Latest posts
       </h2>
-      {loading && <PageLoader />}
       {error && <p className="text-sm text-red-500">{error}</p>}
       {!loading && !error && posts.length === 0 && (
         <p className="text-sm text-zinc-500">No posts yet.</p>
       )}
-      <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {posts.map((post) => <PostCard key={post.id} post={post} />)}
-      </div>
+      {loading ? (
+        <CardGridSkeleton
+          label="latest posts"
+          aspectClassName="aspect-[3/4]"
+          showCreator
+          className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+        />
+      ) : !error && (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          {posts.map((post) => <PostCard key={post.id} post={post} />)}
+        </div>
+      )}
     </section>
   )
 }

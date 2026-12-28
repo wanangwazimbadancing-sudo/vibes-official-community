@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
 
 const SuccessAlert = ({ message }) => (
-  <SuccessAlertContent key={message} />
+  <SuccessAlertContent key={message} message={message} />
 )
 
-const SuccessAlertContent = () => {
+const SuccessAlertContent = ({ message }) => {
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
@@ -17,11 +17,11 @@ const SuccessAlertContent = () => {
   return (
 
 
-        <div className="fixed top-4 right-4 z-[111111] flex h-10 w-full max-w-80 items-center justify-start overflow-hidden bg-green-600/10 text-green-600 shadow">
+        <div className="fixed top-4 right-4 z-[111111] flex h-10 w-full max-w-80 items-center justify-start overflow-hidden bg-green-600/30 text-green-600 shadow">
             <div className="h-full w-1.5 bg-green-600"></div>
             <div className="flex items-center">
                 🎉
-                <p className="text-sm ml-2">Success! fully completed.</p>
+                <p className="text-sm ml-2">{message}</p>
             </div>
             <div
               aria-hidden="true"

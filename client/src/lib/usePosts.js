@@ -10,7 +10,7 @@ export function usePosts() {
     const load = async () => {
       const { data, error } = await supabase
         .from("videos")
-        .select("*")
+        .select("*, products(id, title, price, image_url)")
         .order("created_at", { ascending: false })
         .limit(30)
       if (error) throw error

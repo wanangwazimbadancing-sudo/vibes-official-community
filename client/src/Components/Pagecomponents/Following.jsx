@@ -8,6 +8,7 @@ const Following = () => {
   const [loadError, setLoadError] = useState(null)
   const followedPeople = followedProfiles.userId === user?.id ? followedProfiles.profiles : []
   const error = loadError?.userId === user?.id ? loadError.message : ""
+  const isLoading = Boolean(user?.id && followedProfiles.userId !== user.id && !error)
 
   useEffect(() => {
     if (!user?.id) return undefined
@@ -66,26 +67,41 @@ const Following = () => {
   }
 
   return (
-    <div className="flex flex-col flex-nowrap items-start gap-2 overflow-x-hidden overflow-y-auto px-2 pb-1 sm:gap-3">
-      {followedPeople.map((person) => {
-        const name = person.display_name || person.username
+    <div
+      className="flex flex-col flex-nowrap items-start gap-2 overflow-x-hidden overflow-y-auto px-2 pb-1 sm:gap-3"
+      aria-label={isLoading ? "Loading followed profiles" : "Followed profiles"}
+      aria-busy={isLoading}
+    >
+      {isLoading ? (
+        <>
+          <span className="sr-only" role="status">Loading followed profiles</span>
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index} aria-hidden="true" className="flex w-6 shrink-0 flex-col items-center sm:w-8">
+              <span className="block h-5 w-5 animate-pulse rounded-full border-2 border-white bg-zinc-200 sm:h-9 sm:w-9" />
+            </div>
+          ))}
+        </>
+      ) : (
+        followedPeople.map((person) => {
+          const name = person.display_name || person.username
 
-        return (
-          <div key={person.id} className="flex w-6 shrink-0 flex-col items-center gap-[1px] sm:w-8">
-            <button type="button" aria-label={`View ${name}`} className="relative block h-5 w-5 sm:h-9 sm:w-9">
-              <span className="block h-full w-full rounded-full">
-                <span className="block h-full w-full rounded-full border-2 border-white p-[2px]">
-                  <img
-                    src={person.avatar_url || "/logo.svg"}
-                    alt=""
-                    className="h-full w-full rounded-full object-cover"
-                  />
+          return (
+            <div key={person.id} className="flex w-6 shrink-0 flex-col items-center gap-[1px] sm:w-8">
+              <button type="button" aria-label={`View ${name}`} className="relative block h-5 w-5 sm:h-9 sm:w-9">
+                <span className="block h-full w-full rounded-full">
+                  <span className="block h-full w-full rounded-full border-2 border-white p-[2px]">
+                    <img
+                      src={person.avatar_url || "/logo.svg"}
+                      alt=""
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  </span>
                 </span>
-              </span>
-            </button>
-          </div>
-        )
-      })}
+              </button>
+            </div>
+          )
+        })
+      )}
     </div>
   )
 }

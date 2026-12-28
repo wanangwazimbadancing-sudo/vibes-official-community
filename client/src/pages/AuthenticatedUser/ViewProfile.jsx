@@ -92,7 +92,7 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
                       label={label}
                       Icon={Icon}
                       active={activeTab === id}
-                      onClick={() => navigateToTab(id)}
+                      onClick={() =>{ navigateToTab(id);scrollTo(0, 0)}}
                     />
                   ))}
                 </nav>

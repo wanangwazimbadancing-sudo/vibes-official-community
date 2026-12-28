@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { Eye, Heart, MoreVertical, Play, Store, Video } from "lucide-react"
+import { Heart, MoreVertical, Play, ShoppingBag, Store, Video } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { supabase } from "../../lib/supabase"
 import { useAuth } from "../../lib/AuthContext"
-import { liveTrades } from "../../assets/LiveTradeData"
-import { formatProductPrice, productItems } from "../../assets/ProductDummyData"
 import ViewProfile from "./ViewProfile"
 import PageLoader from "../../Components/Loaders/PageLoader"
+import CardGridSkeleton from "../../Components/Loaders/CardGridSkeleton"
 
 const profileTabs = [
   { id: "videos", label: "Videos", Icon: Video },
@@ -35,12 +34,20 @@ const Profile = () => {
   const [activeProfileTab, setActiveProfileTab] = useState("videos")
   const [favoriteVideoIds, setFavoriteVideoIds] = useState(() => new Set())
   const [favoriteProductIds, setFavoriteProductIds] = useState(() => new Set())
+  const [profilePosts, setProfilePosts] = useState([])
+  const [loadedPostsUserId, setLoadedPostsUserId] = useState(null)
+  const [postsError, setPostsError] = useState("")
+  const [profileProducts, setProfileProducts] = useState([])
+  const [loadedProductsUserId, setLoadedProductsUserId] = useState(null)
+  const [productsError, setProductsError] = useState("")
   const mobileProfileMenuRef = useRef(null)
   const desktopProfileMenuRef = useRef(null)
   const isProfileHome = pathname === "/profile" || pathname === "/profile/"
   const profileLoading = Boolean(user?.id && loadedUserId !== user.id)
-  const favoriteVideos = liveTrades.filter((item) => favoriteVideoIds.has(item.id))
-  const favoriteProducts = productItems.filter((item) => favoriteProductIds.has(item.id))
+  const postsLoading = Boolean(user?.id && loadedPostsUserId !== user.id)
+  const productsLoading = Boolean(user?.id && loadedProductsUserId !== user.id)
+  const favoriteVideos = profilePosts.filter((item) => favoriteVideoIds.has(item.id))
+  const favoriteProducts = profileProducts.filter((item) => favoriteProductIds.has(item.id))
 
   useEffect(() => {
     if (!user?.id) return
@@ -56,6 +63,60 @@ const Profile = () => {
         if (cancelled) return
         console.error(error)
         setLoadedUserId(user.id)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+
+    let cancelled = false
+    supabase.from("videos").select("*").eq("owner_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) throw error
+        setPostsError("")
+        setProfilePosts(data)
+      })
+      .catch((error) => {
+        if (cancelled) return
+        console.error(error)
+        setPostsError("Unable to load your videos.")
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedPostsUserId(user.id)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+
+    let cancelled = false
+    supabase.from("stores").select("id, products(*)").eq("owner_id", user.id).maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) throw error
+        setProductsError("")
+        setProfileProducts((data?.products ?? []).map((product) => ({
+          ...product,
+          image: product.image_url,
+        })))
+      })
+      .catch((error) => {
+        if (cancelled) return
+        console.error(error)
+        setProductsError("Unable to load store products.")
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedProductsUserId(user.id)
       })
 
     return () => {
@@ -262,28 +323,90 @@ const Profile = () => {
               className="mx-auto w-full px-3 pt-4 md:col-start-2 md:row-start-2 md:mx-0 md:max-w-[600px] md:px-0"
             >
               {activeProfileTab === "videos" && (
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
-                  {liveTrades.map((item) => (
-                    <ProfileVideoCard
-                      key={item.id}
-                      item={item}
-                      isFavorite={favoriteVideoIds.has(item.id)}
-                      onToggleFavorite={() => toggleSetValue(setFavoriteVideoIds, item.id)}
-                    />
-                  ))}
-                </div>
+                postsLoading ? (
+                  <CardGridSkeleton
+                    label="profile videos"
+                    className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3"
+                  />
+                ) : postsError ? (
+                  <p role="alert" className="py-12 text-center text-sm text-red-600">
+                    {postsError}
+                  </p>
+                ) : profilePosts.length ? (
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
+                    {profilePosts.map((item) => (
+                      <ProfileVideoCard
+                        key={item.id}
+                        item={item}
+                        isFavorite={favoriteVideoIds.has(item.id)}
+                        onToggleFavorite={() => toggleSetValue(setFavoriteVideoIds, item.id)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div role="status" className="mx-auto flex w-full max-w-xl flex-col items-center pt-10 sm:pt-14">
+                    <div aria-hidden="true" className="mb-8 grid size-28 place-items-center rounded-3xl bg-zinc-100 text-zinc-500">
+                      <Video size={48} strokeWidth={1.4} />
+                    </div>
+                    <p className="w-full bg-[#f5f5f5] px-4 py-10 text-center text-sm text-[#666]">
+                      No videos uploaded yet.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/upload")}
+                      className="mt-8 rounded-xl bg-black px-5 py-3 text-base font-medium text-white transition hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      Upload a Video
+                    </button>
+                  </div>
+                )
               )}
               {activeProfileTab === "store" && (
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
-                  {productItems.map((item) => (
-                    <ProfileProductCard
-                      key={item.id}
-                      item={item}
-                      isFavorite={favoriteProductIds.has(item.id)}
-                      onToggleFavorite={() => toggleSetValue(setFavoriteProductIds, item.id)}
-                    />
-                  ))}
-                </div>
+                productsLoading ? (
+                  <CardGridSkeleton
+                    label="profile products"
+                    className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3"
+                  />
+                ) : productsError ? (
+                  <p role="alert" className="py-12 text-center text-sm text-red-600">
+                    {productsError}
+                  </p>
+                ) : profileProducts.length ? (
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
+                    {profileProducts.map((item) => (
+                      <ProfileProductCard
+                        key={item.id}
+                        item={item}
+                        isFavorite={favoriteProductIds.has(item.id)}
+                        onToggleFavorite={() => toggleSetValue(setFavoriteProductIds, item.id)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div role="status" className="mx-auto flex w-full max-w-xl flex-col items-center pt-10 sm:pt-14">
+                    <div aria-hidden="true" className="relative mb-8 flex h-28 w-56 items-center justify-center">
+                      <span className="absolute left-5 top-6 grid size-16 -rotate-12 place-items-center rounded-2xl border border-zinc-200 bg-white text-zinc-400 shadow-sm">
+                        <ShoppingBag size={25} strokeWidth={1.5} />
+                      </span>
+                      <span className="absolute right-5 top-6 grid size-16 rotate-12 place-items-center rounded-2xl border border-zinc-200 bg-white text-zinc-400 shadow-sm">
+                        <ShoppingBag size={25} strokeWidth={1.5} />
+                      </span>
+                      <span className="relative z-10 grid size-24 place-items-center rounded-2xl border-4 border-white bg-[#f5f5f5] text-zinc-700 shadow-md">
+                        <ShoppingBag size={38} strokeWidth={1.4} />
+                      </span>
+                    </div>
+                    <p className="w-full bg-[#f5f5f5] px-4 py-10 text-center text-sm text-[#666]">
+                      No products match these filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/upload", { state: { postType: "product" } })}
+                      className="mt-8 rounded-xl bg-black px-5 py-3 text-base font-medium text-white transition hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                    >
+                      Add a Product
+                    </button>
+                  </div>
+                )
               )}
               {activeProfileTab === "favorites" && (
                 favoriteVideos.length || favoriteProducts.length ? (
@@ -391,50 +514,63 @@ const ProfileStat = ({ value, label, loading }) => (
   </div>
 )
 
-const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite }) => (
-  <article className="min-w-0">
-    <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100">
-      <Link
-        to={`/live/${item.id}`}
-        aria-label={`Watch ${item.host}'s video`}
-        className="absolute inset-0"
-      >
-        <video
-          src={item.video}
-          poster={item.activeProduct?.image}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="size-full object-cover"
-        />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
-        <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/60 px-2 py-1 text-[10px] text-white">
-          <Eye size={12} aria-hidden="true" />
-          {item.viewers.toLocaleString()} views
-        </span>
-        <span className="absolute left-1/2 top-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white">
-          <Play size={18} fill="currentColor" aria-hidden="true" />
-        </span>
-      </Link>
+const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite }) => {
+  const isImage = item.media_type === "image"
+  const mediaUrl = isImage ? item.image_urls?.[0] || item.video_url : item.video_url
+  const title = item.caption || (isImage ? "Photo post" : "Video post")
+
+  return (
+    <article className="min-w-0">
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100">
+        <Link
+          to={`/post/${item.id}`}
+          aria-label={`View ${title}`}
+          className="absolute inset-0"
+        >
+          {isImage ? (
+            <img src={mediaUrl} alt={title} className="size-full object-cover" />
+          ) : (
+            <video
+              src={mediaUrl}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="size-full object-cover"
+            />
+          )}
+          {!isImage && (
+            <span className="absolute left-1/2 top-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white">
+              <Play size={18} fill="currentColor" aria-hidden="true" />
+            </span>
+          )}
+          {isImage && item.image_urls?.length > 1 && (
+            <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-1 text-[10px] text-white">
+              {item.image_urls.length} photos
+            </span>
+          )}
+        </Link>
       <button
         type="button"
-        aria-label={`${isFavorite ? "Remove" : "Add"} ${item.host}'s video ${isFavorite ? "from" : "to"} favorites`}
+        aria-label={`${isFavorite ? "Remove" : "Add"} ${title} ${isFavorite ? "from" : "to"} favorites`}
         aria-pressed={isFavorite}
         onClick={onToggleFavorite}
-        className={`absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-sm ${
+        className={`absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-white shadow-sm ${
           isFavorite ? "text-rose-500" : "text-zinc-900"
         }`}
       >
         <Heart size={17} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
       </button>
     </div>
-    <Link to={`/live/${item.id}`} className="mt-2 block min-w-0">
-      <h3 className="truncate text-xs font-medium text-zinc-900">{`Video from ${item.host}`}</h3>
-      <p className="mt-0.5 truncate text-[11px] text-zinc-500">{`${item.host} - ${item.language}`}</p>
+    <Link to={`/post/${item.id}`} className="mt-2 block min-w-0">
+      <h3 className="truncate text-xs font-medium text-zinc-900">{title}</h3>
+      <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+        {isImage ? "Photo" : "Video"} · {new Date(item.created_at).toLocaleDateString()}
+      </p>
     </Link>
   </article>
-)
+  )
+}
 
 const ProfileProductCard = ({ item, isFavorite, onToggleFavorite }) => (
   <article className="min-w-0">
@@ -457,7 +593,7 @@ const ProfileProductCard = ({ item, isFavorite, onToggleFavorite }) => (
     <Link to={`/store/${item.id}`} className="mt-2 block min-w-0">
       <h3 className="truncate text-xs font-medium text-zinc-900">{item.title}</h3>
       <p className="mt-0.5 truncate text-[11px] text-zinc-500">
-        {formatProductPrice(item)}
+        K {Number(item.price).toLocaleString()}
       </p>
     </Link>
   </article>

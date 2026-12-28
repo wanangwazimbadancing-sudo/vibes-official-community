@@ -95,7 +95,7 @@ const handleGoogleSignIn = async () => {
           type="button"
           disabled={googleLoading}
           aria-busy={googleLoading}
-          className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
+          className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
           aria-label="login with Google"
         >
           {googleLoading ? (
@@ -113,7 +113,7 @@ const handleGoogleSignIn = async () => {
 
         <button
           type="button"
-          className="mx-4 my-2 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
+          className="mx-4 my-2 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
           aria-label="login with facebook"
         >
           <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">

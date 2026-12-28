@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
 import { useLike } from '../../../lib/useLike'
 import { useShare } from '../../../lib/useShare'
 import { useFollow } from '../../../lib/useFollow'
@@ -34,6 +35,7 @@ const LiveTradePlayer = ({
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isVideoPlaying, setIsVideoPlaying] = useState(isActive)
+  const [isVideoMuted, setIsVideoMuted] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [videoDuration, setVideoDuration] = useState(0)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
@@ -123,11 +125,11 @@ const LiveTradePlayer = ({
       return
     }
 
-video.muted = false
-video.play().catch(() => {
-  video.muted = true
-  video.play().catch(() => setPlaybackError('Video playback could not be started.'))
-})
+    video.muted = false
+    video.play().catch(() => {
+      video.muted = true
+      video.play().catch(() => setPlaybackError('Video playback could not be started.'))
+    })
   }, [isActive, liveTrade.video])
 
   useEffect(() => {
@@ -196,9 +198,16 @@ const shareLiveTrade = async () => {
     }
   }
 
+  const toggleVideoMute = () => {
+    const video = liveVideoRef.current
+    if (!video) return
+
+    video.muted = !video.muted
+  }
+
   return (
     <div className="h-full w-full lg:flex lg:h-auto lg:items-center lg:justify-center lg:gap-8">
-      <div className="hidden shrink-0 flex-col gap-8 lg:flex">
+      <div className={`fixed left-20 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-8 ${isActive ? 'lg:flex' : ''}`}>
         <button
           type="button"
           onClick={onPrevious}
@@ -296,6 +305,7 @@ const shareLiveTrade = async () => {
   preload={isActive ? 'auto' : 'none'}
         onPlay={() => setIsVideoPlaying(true)}
         onPause={() => setIsVideoPlaying(false)}
+        onVolumeChange={(event) => setIsVideoMuted(event.currentTarget.muted)}
         onLoadedMetadata={(event) => {
           const duration = event.currentTarget.duration
           setVideoDuration(Number.isFinite(duration) ? duration : 0)
@@ -332,6 +342,19 @@ const shareLiveTrade = async () => {
         </button>
       )}
 
+      {liveTrade.isPost && liveTrade.activeProduct && (
+        <Link
+          to={`/store/${liveTrade.activeProduct.id}`}
+          className="absolute left-3 top-4 z-30 flex max-w-[75%] items-center gap-2 rounded-xl bg-white/90 p-2 text-zinc-900 shadow"
+        >
+          <img src={liveTrade.activeProduct.image} alt="" className="size-10 rounded-lg object-cover" />
+          <span className="min-w-0 text-xs font-semibold">
+            <span className="block truncate">{liveTrade.activeProduct.title}</span>
+            <span>K {liveTrade.activeProduct.price} · Shop</span>
+          </span>
+        </Link>
+      )}
+
       {playbackError && (
         <p role="alert" className="pointer-events-none absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
           {playbackError}
@@ -352,15 +375,17 @@ const shareLiveTrade = async () => {
             <div className="flex items-end gap-3 pr-14">
               <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/20 text-sm font-semibold text-white">
                 {liveTrade.avatarUrl ? (
-                  <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover" />
+                  <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover overflow-hidden" />
                 ) : (
                   liveTrade.host.split(' ').map((part) => part[0]).join('')
                 )}
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-white">{liveTrade.host}</h2>
+                <h2 className="truncate text-sm font-semibold text-white">
+                  {liveTrade.isPost ? liveTrade.title : liveTrade.host}
+                </h2>
                 <p className="mt-0.5 truncate text-xs text-white/80">
-                  @{liveTrade.host.replace(/\s+/g, '')}
+                  @{liveTrade.username || liveTrade.host.replace(/\s+/g, '')}
                 </p>
               </div>
               <button
@@ -376,6 +401,29 @@ const shareLiveTrade = async () => {
               </button>
             </div>
       </div>
+
+      {!liveTrade.images?.length && (
+        <button
+          type="button"
+          onClick={toggleVideoMute}
+          aria-label={isVideoMuted ? 'Unmute video' : 'Mute video'}
+          aria-pressed={!isVideoMuted}
+          className="absolute bottom-7 left-4 z-40 hidden size-8 place-items-center rounded-full bg-white/30 text-white transition hover:bg-white/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:grid"
+        >
+          {isVideoMuted
+            ? <VolumeX size={18} aria-hidden="true" />
+            : <Volume2 size={18} aria-hidden="true" />}
+        </button>
+      )}
+
+      {!liveTrade.images?.length && (
+        <span
+          aria-label={`Video time ${formatMediaTime(currentTime)} of ${formatMediaTime(videoDuration)}`}
+          className="absolute bottom-7 right-4 z-30 hidden rounded bg-[#f1f1f1]/40 px-1.5 py-0.5 text-[10px] font-black tabular-nums text-white lg:block"
+        >
+          {formatMediaTime(currentTime)} / {formatMediaTime(videoDuration)}
+        </span>
+      )}
 
       <input
         type="range"
@@ -405,14 +453,18 @@ const shareLiveTrade = async () => {
         <div className="flex w-full min-w-0 items-center gap-3">
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700">
             {liveTrade.avatarUrl ? (
-              <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover" />
+              <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover overflow-hidden" />
             ) : (
               liveTrade.host.split(' ').map((part) => part[0]).join('')
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-semibold text-zinc-900">{liveTrade.host}</h2>
-            <p className="mt-0.5 truncate text-xs text-zinc-500">@{liveTrade.host.replace(/\s+/g, '')}</p>
+            <h2 className="truncate text-sm font-semibold text-zinc-900">
+              {liveTrade.isPost ? liveTrade.title : liveTrade.host}
+            </h2>
+            <p className="mt-0.5 truncate text-xs text-zinc-500">
+              @{liveTrade.username || liveTrade.host.replace(/\s+/g, '')}
+            </p>
           </div>
           <button
             type="button"

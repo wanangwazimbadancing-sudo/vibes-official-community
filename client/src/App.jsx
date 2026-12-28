@@ -27,6 +27,8 @@ import Confirmed from "./Components/AuthComponents/Confirmed";
 import Onboarding from "./Components/AuthComponents/Onboarding";
 import UploadVideo from "./pages/AuthenticatedUser/UploadVideo";
 import PostView from "./Components/LiveTradeComponents/PostView";
+import StoreGate from "./pages/AuthenticatedUser/StoreGate";
+import Cart from "./pages/AuthenticatedUser/Cart";
 
 const App = () => {
 
@@ -86,8 +88,9 @@ const App = () => {
 <Route element={<ProtectedRoute />}>
   <Route path="/" element={<AuthenticatedUser />}>
     <Route index element={<DashboardHome />} />
-    <Route path="store" element={<MyStore />} />
+    <Route path="store" element={<StoreGate><MyStore /></StoreGate>} />
     <Route path="store/:productId" element={<ProductView />} />
+    <Route path="cart" element={<Cart />} />
     <Route path="new" element={<Create />} />
     <Route path="upload" element={<UploadVideo />} />
     <Route path="live/:liveId" element={<LiveTradeView />} />

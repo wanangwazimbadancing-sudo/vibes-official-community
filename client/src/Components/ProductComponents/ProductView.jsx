@@ -1,19 +1,48 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import {ArrowLeft,ChevronRight,Download,Heart,Share,ShoppingBag} from "lucide-react"
 import { formatProductPrice, productItems } from "../../assets/ProductDummyData"
 import { productTabs } from "../../assets/ProductDummy"
+import { supabase } from "../../lib/supabase"
 
 const visibleProductTabs = productTabs.filter((tab) => tab.id !== "discussion")
 
 const ProductDetails = ({ product }) => {
   const [activeTab, setActiveTab] = useState("details")
   const [actionStatus, setActionStatus] = useState("")
+  const [actionStatusIsError, setActionStatusIsError] = useState(false)
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "")
   const [isAddedToCart, setIsAddedToCart] = useState(false)
+  const [isAddingToCart, setIsAddingToCart] = useState(false)
   const [isLiked, setIsLiked] = useState(false)
   const hasSizes = Boolean(product.sizes?.length)
   const relatedProducts = productItems.filter((item) => item.id !== product.id).slice(0, 4)
+  const productPrice = product.isStoreProduct
+    ? `K ${Number(product.price).toLocaleString()}`
+    : formatProductPrice(product)
+
+  const addToCart = async () => {
+    setActionStatus("")
+    setActionStatusIsError(false)
+    setIsAddingToCart(true)
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+      if (sessionError) throw sessionError
+      if (!session?.user?.id) throw new Error("Please log in to add this product to your cart.")
+
+      const { error } = await supabase.from("cart_items")
+        .insert({ user_id: session.user.id, product_id: product.id })
+      if (error && error.code !== "23505") throw error
+
+      setIsAddedToCart(true)
+      setActionStatus(`${product.title} added to cart.`)
+    } catch (error) {
+      setActionStatus(error.message || "Unable to add this product to your cart.")
+      setActionStatusIsError(true)
+    } finally {
+      setIsAddingToCart(false)
+    }
+  }
 
   const shareProduct = async () => {
     try {
@@ -26,10 +55,12 @@ const ProductDetails = ({ product }) => {
       } else {
         await navigator.clipboard.writeText(window.location.href)
         setActionStatus("Product link copied.")
+        setActionStatusIsError(false)
       }
     } catch (error) {
       if (error.name !== "AbortError") {
         setActionStatus("Could not share this product.")
+        setActionStatusIsError(true)
       }
     }
   }
@@ -85,7 +116,10 @@ const ProductDetails = ({ product }) => {
                   <a
                     href={product.image}
                     download={downloadName}
-                    onClick={() => setActionStatus(`${product.title} download started.`)}
+                    onClick={() => {
+                      setActionStatus(`${product.title} download started.`)
+                      setActionStatusIsError(false)
+                    }}
                     aria-label={`Download ${product.title}`}
                     className="grid size-10 place-items-center rounded-md bg-white/90 text-[#171717] shadow-sm transition hover:bg-white"
                   >
@@ -105,9 +139,7 @@ const ProductDetails = ({ product }) => {
                 {product.title}
               </h1>
               <p className="mt-1 text-[15px] text-[#8b8b8b]">{product.category}</p>
-              <p className="mt-4 text-[24px] font-semibold leading-tight text-[#111]">
-                {formatProductPrice(product)}
-              </p>
+              <p className="mt-4 text-[24px] font-semibold leading-tight text-[#111]">{productPrice}</p>
               <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#333]">
                 {product.description}
               </p>
@@ -145,6 +177,7 @@ const ProductDetails = ({ product }) => {
                   onClick={() => {
                     setIsAddedToCart(true)
                     setActionStatus(`${product.title} (${selectedSize}) added to cart.`)
+                    setActionStatusIsError(false)
                   }}
                   className="mt-6 flex h-12 w-full items-center justify-center rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                 >
@@ -153,15 +186,27 @@ const ProductDetails = ({ product }) => {
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsAddedToCart(true)
-                    setActionStatus(`${product.title} added to cart.`)
-                  }}
-                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                  onClick={addToCart}
+                  disabled={isAddingToCart}
+                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-black px-5 text-sm font-medium text-white transition hover:bg-[#292929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <ShoppingBag size={16} aria-hidden="true" />
-                  Purchase
+                  {isAddingToCart ? "Adding..." : isAddedToCart ? "Added to cart" : "Add to cart"}
                 </button>
+              )}
+
+              {actionStatus && (
+                <p
+                  role={actionStatusIsError ? "alert" : "status"}
+                  className={`mt-2 text-sm ${actionStatusIsError ? "text-red-600" : "text-zinc-600"}`}
+                >
+                  {actionStatus}
+                </p>
+              )}
+              {isAddedToCart && !hasSizes && (
+                <Link to="/cart" className="mt-2 inline-block text-sm font-medium underline underline-offset-2">
+                  View cart
+                </Link>
               )}
 
               {product.measurements && (
@@ -257,7 +302,7 @@ const ProductDetails = ({ product }) => {
                 />
                 <div className="bg-white py-2">
                   <p className="truncate text-sm font-medium text-[#171717]">{item.title}</p>
-                  <p className="mt-1 text-sm text-[#555]">{formatPrice(item)}</p>
+                  <p className="mt-1 text-sm text-[#555]">{formatProductPrice(item)}</p>
                 </div>
               </Link>
             ))}
@@ -270,7 +315,59 @@ const ProductDetails = ({ product }) => {
 
 const ProductView = () => {
   const { productId } = useParams()
-  const product = productItems.find((item) => String(item.id) === productId)
+  const [product, setProduct] = useState(null)
+  const [loadedProductId, setLoadedProductId] = useState(null)
+  const [loadError, setLoadError] = useState(null)
+  const loading = loadedProductId !== productId
+  const error = loadError?.productId === productId ? loadError.message : ""
+
+  useEffect(() => {
+    let cancelled = false
+    const loadProduct = async () => {
+      try {
+        const { data, error } = await supabase.from("products")
+          .select("*")
+          .eq("id", productId)
+          .maybeSingle()
+        if (error) throw error
+
+        const storeProduct = data
+          ? {
+              ...data,
+              image: data.image_url,
+              format: "Physical product",
+              seller: "Vibes Creator",
+              description: data.description || "",
+              isStoreProduct: true,
+            }
+          : null
+        const item = storeProduct
+          || productItems.find((candidate) => String(candidate.id) === productId)
+
+        if (!cancelled) setProduct(item || null)
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to load product", error)
+          setLoadError({ productId, message: "Unable to load this product." })
+        }
+      } finally {
+        if (!cancelled) setLoadedProductId(productId)
+      }
+    }
+
+    loadProduct()
+    return () => {
+      cancelled = true
+    }
+  }, [productId])
+
+  if (loading) {
+    return <p role="status" className="p-6 text-sm text-zinc-500">Loading product...</p>
+  }
+
+  if (error) {
+    return <p role="alert" className="p-6 text-sm text-red-600">{error}</p>
+  }
 
   if (!product) {
     return (
