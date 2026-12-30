@@ -1,7 +1,7 @@
-import gogglesPink from "../assets/gifts/goggles_pink.svg"
-import gogglesGreen from "../assets/gifts/goggles_green.svg"
-import gogglesGold from "../assets/gifts/goggles_gold.svg"
-import gogglesBlack from "../assets/gifts/goggles_black.svg"
+import gogglesPink from "../assets/Gifts/goggles_pink.svg"
+import gogglesGreen from "../assets/Gifts/goggles_green.svg"
+import gogglesGold from "../assets/Gifts/goggles_gold.svg"
+import gogglesBlack from "../assets/Gifts/goggles_black.svg"
 
 const gogglesGifts = [
   { name: "Pink", color: "pink", price: 2000, saving: 20, quantity: 120, image: gogglesPink },
