@@ -7,7 +7,9 @@ const Following = () => {
   const [followedProfiles, setFollowedProfiles] = useState({ userId: null, profiles: [] })
   const [loadError, setLoadError] = useState(null)
   const followedPeople = followedProfiles.userId === user?.id ? followedProfiles.profiles : []
-  const error = loadError?.userId === user?.id ? loadError.message : ""
+  const error = user?.id && loadError?.userId === user.id
+    ? loadError?.message || "Unable to load followed profiles."
+    : ""
   const isLoading = Boolean(user?.id && followedProfiles.userId !== user.id && !error)
 
   useEffect(() => {
@@ -48,7 +50,7 @@ const Following = () => {
       if (!cancelled) {
         setLoadError({
           userId: user.id,
-          message: loadError.message || "Unable to load followed profiles.",
+          message: loadError?.message || "Unable to load followed profiles.",
         })
       }
     })

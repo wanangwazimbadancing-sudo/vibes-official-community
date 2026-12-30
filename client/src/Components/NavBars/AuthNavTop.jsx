@@ -12,7 +12,7 @@ const AuthNavTop = () => {
   const { user } = useAuth()
   const [avatar, setAvatar] = useState(null)
   const [loadedAvatarUserId, setLoadedAvatarUserId] = useState(null)
-  const avatarUrl = avatar?.userId === user?.id ? avatar.url : ""
+  const avatarUrl = user?.id && avatar?.userId === user.id ? avatar?.url || "" : ""
   const avatarLoading = Boolean(user?.id && loadedAvatarUserId !== user.id)
   const location = useLocation()
   const navigate = useNavigate()
@@ -29,7 +29,7 @@ const AuthNavTop = () => {
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) console.error(error)
-        else setAvatar({ userId: user.id, url: data.avatar_url || "" })
+        else setAvatar({ userId: user.id, url: data?.avatar_url || "" })
       })
       .catch((error) => {
         if (!cancelled) console.error(error)

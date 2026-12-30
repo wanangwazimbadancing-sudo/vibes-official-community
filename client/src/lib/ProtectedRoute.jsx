@@ -4,7 +4,7 @@ import { useAuth } from "./AuthContext"
 import { supabase } from "./supabase"
 import PageLoader from "../Components/Loaders/PageLoader"
 
-export default function ProtectedRoute() {
+export default function ProtectedRoute({ guestsAllowed = false }) {
   const { user, loading } = useAuth()
   const [check, setCheck] = useState(null)
 
@@ -18,7 +18,7 @@ export default function ProtectedRoute() {
   }, [user?.id])
 
   if (loading) return <PageLoader />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return guestsAllowed ? <Outlet /> : <Navigate to="/login" replace />
   if (check?.id !== user.id) return <PageLoader />
   if (!check.onboarded) return <Navigate to="/welcome" replace />
 

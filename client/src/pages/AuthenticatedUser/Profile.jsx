@@ -7,6 +7,7 @@ import { useAuth } from "../../lib/AuthContext"
 import ViewProfile from "./ViewProfile"
 import PageLoader from "../../Components/Loaders/PageLoader"
 import CardGridSkeleton from "../../Components/Loaders/CardGridSkeleton"
+import DeletePostButton from "../../Components/LiveTradeComponents/LiveTradeViewer/DeletePostButton"
 
 const profileTabs = [
   { id: "videos", label: "Videos", Icon: Video },
@@ -32,11 +33,13 @@ const Profile = () => {
   const [photoModalOpen, setPhotoModalOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [activeProfileTab, setActiveProfileTab] = useState("videos")
-  const [favoriteVideoIds, setFavoriteVideoIds] = useState(() => new Set())
   const [favoriteProductIds, setFavoriteProductIds] = useState(() => new Set())
   const [profilePosts, setProfilePosts] = useState([])
   const [loadedPostsUserId, setLoadedPostsUserId] = useState(null)
   const [postsError, setPostsError] = useState("")
+  const [likedVideos, setLikedVideos] = useState([])
+  const [loadedLikesUserId, setLoadedLikesUserId] = useState(null)
+  const [likesError, setLikesError] = useState("")
   const [profileProducts, setProfileProducts] = useState([])
   const [loadedProductsUserId, setLoadedProductsUserId] = useState(null)
   const [productsError, setProductsError] = useState("")
@@ -45,8 +48,10 @@ const Profile = () => {
   const isProfileHome = pathname === "/profile" || pathname === "/profile/"
   const profileLoading = Boolean(user?.id && loadedUserId !== user.id)
   const postsLoading = Boolean(user?.id && loadedPostsUserId !== user.id)
+  const likesLoading = Boolean(user?.id && loadedLikesUserId !== user.id)
   const productsLoading = Boolean(user?.id && loadedProductsUserId !== user.id)
-  const favoriteVideos = profilePosts.filter((item) => favoriteVideoIds.has(item.id))
+  const favoriteVideoIds = new Set(likedVideos.map((item) => item.id))
+  const favoriteVideos = likedVideos
   const favoriteProducts = profileProducts.filter((item) => favoriteProductIds.has(item.id))
 
   useEffect(() => {
@@ -65,6 +70,50 @@ const Profile = () => {
         setLoadedUserId(user.id)
       })
 
+    return () => {
+      cancelled = true
+    }
+  }, [user?.id])
+
+  useEffect(() => {
+    if (!user?.id) return
+
+    let cancelled = false
+    const loadLikedVideos = async () => {
+      try {
+        const { data: likes, error: likesQueryError } = await supabase.from("likes")
+          .select("post_id")
+          .eq("user_id", user.id)
+        if (likesQueryError) throw likesQueryError
+
+        const postIds = [...new Set((likes ?? []).map((like) => like.post_id))]
+        if (!postIds.length) {
+          if (!cancelled) {
+            setLikedVideos([])
+            setLikesError("")
+          }
+          return
+        }
+
+        const { data: posts, error: postsQueryError } = await supabase.from("videos")
+          .select("*")
+          .in("id", postIds)
+          .order("created_at", { ascending: false })
+        if (postsQueryError) throw postsQueryError
+
+        if (cancelled) return
+        setLikedVideos(posts ?? [])
+        setLikesError("")
+      } catch (error) {
+        if (cancelled) return
+        console.error("Failed to load liked videos", error)
+        setLikesError("Unable to load your liked videos.")
+      } finally {
+        if (!cancelled) setLoadedLikesUserId(user.id)
+      }
+    }
+
+    loadLikedVideos()
     return () => {
       cancelled = true
     }
@@ -153,6 +202,37 @@ const Profile = () => {
       document.removeEventListener("keydown", handleKeyDown)
     }
   }, [profileMenuOpen])
+
+  const toggleVideoLike = async (postId) => {
+    if (!user?.id) return
+
+    const isLiked = favoriteVideoIds.has(postId)
+    try {
+      const { error } = isLiked
+        ? await supabase.from("likes").delete().eq("post_id", postId).eq("user_id", user.id)
+        : await supabase.from("likes").insert({ post_id: postId, user_id: user.id })
+      if (error && !(error.code === "23505" && !isLiked)) throw error
+
+      if (isLiked) {
+        setLikedVideos((current) => current.filter((item) => item.id !== postId))
+      } else {
+        const post = profilePosts.find((item) => item.id === postId)
+        if (post) {
+          setLikedVideos((current) => (
+            current.some((item) => item.id === postId)
+              ? current
+              : [...current, post].sort((a, b) => (
+                new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+              ))
+          ))
+        }
+      }
+      setLikesError("")
+    } catch (error) {
+      console.error("Failed to update video like", error)
+      setLikesError("Unable to update liked videos.")
+    }
+  }
 
   const renderProfileMenu = (className) => profileMenuOpen && (
     <div role="menu" className={className}>
@@ -339,7 +419,8 @@ const Profile = () => {
                         key={item.id}
                         item={item}
                         isFavorite={favoriteVideoIds.has(item.id)}
-                        onToggleFavorite={() => toggleSetValue(setFavoriteVideoIds, item.id)}
+                        onToggleFavorite={() => toggleVideoLike(item.id)}
+                        showDelete
                       />
                     ))}
                   </div>
@@ -409,14 +490,23 @@ const Profile = () => {
                 )
               )}
               {activeProfileTab === "favorites" && (
-                favoriteVideos.length || favoriteProducts.length ? (
+                likesLoading ? (
+                  <CardGridSkeleton
+                    label="favorite videos"
+                    className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3"
+                  />
+                ) : likesError ? (
+                  <p role="alert" className="py-12 text-center text-sm text-red-600">
+                    {likesError}
+                  </p>
+                ) : favoriteVideos.length || favoriteProducts.length ? (
                   <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3">
                     {favoriteVideos.map((item) => (
                       <ProfileVideoCard
                         key={`video-${item.id}`}
                         item={item}
                         isFavorite
-                        onToggleFavorite={() => toggleSetValue(setFavoriteVideoIds, item.id)}
+                        onToggleFavorite={() => toggleVideoLike(item.id)}
                       />
                     ))}
                     {favoriteProducts.map((item) => (
@@ -514,7 +604,7 @@ const ProfileStat = ({ value, label, loading }) => (
   </div>
 )
 
-const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite }) => {
+const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite, showDelete = false }) => {
   const isImage = item.media_type === "image"
   const mediaUrl = isImage ? item.image_urls?.[0] || item.video_url : item.video_url
   const title = item.caption || (isImage ? "Photo post" : "Video post")
@@ -524,6 +614,7 @@ const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite }) => {
       <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100">
         <Link
           to={`/post/${item.id}`}
+          state={{ fromProfile: true }}
           aria-label={`View ${title}`}
           className="absolute inset-0"
         >
@@ -550,19 +641,27 @@ const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite }) => {
             </span>
           )}
         </Link>
-      <button
-        type="button"
-        aria-label={`${isFavorite ? "Remove" : "Add"} ${title} ${isFavorite ? "from" : "to"} favorites`}
-        aria-pressed={isFavorite}
-        onClick={onToggleFavorite}
-        className={`absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-white shadow-sm ${
-          isFavorite ? "text-rose-500" : "text-zinc-900"
-        }`}
-      >
-        <Heart size={17} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
-      </button>
+      {showDelete ? (
+        <DeletePostButton
+          postId={item.id}
+          iconSize={17}
+          className="absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-white text-zinc-900 shadow-sm disabled:opacity-50"
+        />
+      ) : (
+        <button
+          type="button"
+          aria-label={`${isFavorite ? "Remove" : "Add"} ${title} ${isFavorite ? "from" : "to"} favorites`}
+          aria-pressed={isFavorite}
+          onClick={onToggleFavorite}
+          className={`absolute bottom-2 right-2 grid size-8 place-items-center rounded-full bg-white shadow-sm ${
+            isFavorite ? "text-rose-500" : "text-zinc-900"
+          }`}
+        >
+          <Heart size={17} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
+        </button>
+      )}
     </div>
-    <Link to={`/post/${item.id}`} className="mt-2 block min-w-0">
+    <Link to={`/post/${item.id}`} state={{ fromProfile: true }} className="mt-2 block min-w-0">
       <h3 className="truncate text-xs font-medium text-zinc-900">{title}</h3>
       <p className="mt-0.5 truncate text-[11px] text-zinc-500">
         {isImage ? "Photo" : "Video"} · {new Date(item.created_at).toLocaleDateString()}

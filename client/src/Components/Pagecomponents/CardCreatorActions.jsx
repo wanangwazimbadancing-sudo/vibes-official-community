@@ -1,5 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { MoreVertical } from 'lucide-react'
+import { MoreHorizontal, MoreVertical } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/AuthContext'
+
+const REPORT_REASONS = ['Spam', 'Scam or fake product', 'Nudity', 'Violence', 'Hate or harassment', 'Other']
 
 const CardCreatorActions = ({
   creatorName,
@@ -7,9 +11,15 @@ const CardCreatorActions = ({
   isSubscribed,
   onToggleFollow,
   onSubscribe,
+  menuPlacement = 'bottom',
+  overlay = false,
+  postId,
+  onRequireLogin,
 }) => {
+  const { user } = useAuth()
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false)
   const headingId = useId()
   const menuId = useId()
   const menuRef = useRef(null)
@@ -32,9 +42,21 @@ const CardCreatorActions = ({
     }
   }, [isMenuOpen])
 
+  const report = async (reason) => {
+    if (!user) {
+      alert('Please log in to report this post.')
+      return
+    }
+    const { error } = await supabase.from('reports')
+      .insert({ post_id: postId, reporter_id: user.id, reason })
+    setIsReportModalOpen(false)
+    if (error?.code === '23505') alert('You already reported this post.')
+    else alert(error ? error.message : 'Thanks, your report was sent.')
+  }
+
   return (
     <>
-      <div ref={menuRef} className="relative shrink-0 self-end">
+      <div ref={menuRef} className={`relative shrink-0 ${overlay ? 'self-center' : 'self-end'}`}>
         <button
           type="button"
           aria-label={`More options for ${creatorName}`}
@@ -42,24 +64,36 @@ const CardCreatorActions = ({
           aria-expanded={isMenuOpen}
           aria-controls={menuId}
           onClick={() => setIsMenuOpen((open) => !open)}
-          className="rounded-full p-2 text-black transition-colors hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          className={`rounded-full p-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            overlay
+              ? 'text-white focus-visible:outline-white'
+              : 'text-black hover:bg-zinc-200 focus-visible:outline-black'
+          }`}
         >
-          <MoreVertical size={20} aria-hidden="true" />
+          {overlay
+            ? <MoreHorizontal size={20} aria-hidden="true" />
+            : <MoreVertical size={20} aria-hidden="true" />}
         </button>
         {isMenuOpen && (
           <div
             id={menuId}
             role="menu"
-            className="absolute right-0 top-full z-30 mt-1 min-w-40 overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 py-1 text-sm text-zinc-100 shadow-xl"
+            className={`absolute right-0 z-30 min-w-40 overflow-hidden rounded-lg border border-zinc-100 bg-white py-1 text-sm text-zinc-100 shadow-xl ${
+              menuPlacement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
+            }`}
           >
             <button
               type="button"
               role="menuitem"
               onClick={() => {
-                onToggleFollow()
+                if (!user && onRequireLogin) {
+                  onRequireLogin()
+                } else {
+                  onToggleFollow()
+                }
                 setIsMenuOpen(false)
               }}
-              className="block w-full px-4 py-2 text-left hover:bg-zinc-800"
+              className="block w-full px-4 py-2 text-left hover:bg-zinc-100"
             >
               {isFollowing ? 'Unfollow' : 'Follow'}
             </button>
@@ -69,19 +103,26 @@ const CardCreatorActions = ({
               disabled={isSubscribed}
               onClick={() => {
                 setIsMenuOpen(false)
-                setIsSubscribeModalOpen(true)
+                if (!user && onRequireLogin) onRequireLogin()
+                else setIsSubscribeModalOpen(true)
               }}
-              className="block w-full px-4 py-2 text-left hover:bg-zinc-800 disabled:cursor-default disabled:text-zinc-500 disabled:hover:bg-transparent"
+              className="block w-full px-4 py-2 text-left hover:bg-zinc-100 disabled:cursor-default disabled:text-zinc-500 disabled:hover:bg-transparent"
             >
               {isSubscribed ? 'Subscribed' : 'Subscribe'}
             </button>
             <button
               type="button"
               role="menuitem"
-              onClick={() => setIsMenuOpen(false)}
-              className="block w-full px-4 py-2 text-left text-red-400 hover:bg-zinc-800"
+              disabled={!postId}
+              onClick={() => {
+                setIsMenuOpen(false)
+                if (!user && onRequireLogin) onRequireLogin()
+                else setIsReportModalOpen(true)
+              }}
+              title={postId ? 'Report this post.' : 'Reporting is not available yet.'}
+              className="block w-full px-4 py-2 text-left text-red-400/60 disabled:cursor-not-allowed disabled:text-red-400/60"
             >
-              Report
+              {postId ? 'Report' : 'Report (coming soon)'}
             </button>
           </div>
         )}
@@ -122,6 +163,24 @@ const CardCreatorActions = ({
               </button>
             </div>
           </section>
+        </div>
+      )}
+
+      {isReportModalOpen && (
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-black/70 p-4">
+          <div className="w-full max-w-xs rounded-2xl bg-white p-4 text-zinc-900">
+            <h2 className="mb-3 font-semibold">Why are you reporting this?</h2>
+            {REPORT_REASONS.map((reason) => (
+              <button key={reason} type="button" onClick={() => report(reason)}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-zinc-100">
+                {reason}
+              </button>
+            ))}
+            <button type="button" onClick={() => setIsReportModalOpen(false)}
+              className="mt-2 w-full py-2 text-sm text-zinc-500">
+              Cancel
+            </button>
+          </div>
         </div>
       )}
     </>

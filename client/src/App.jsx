@@ -84,10 +84,15 @@ const App = () => {
 
       <Route path="/docs" element={<LandingPage /> }/>
 
-      {/* protected routes for authenticated users */}
-<Route element={<ProtectedRoute />}>
-  <Route path="/" element={<AuthenticatedUser />}>
+<Route path="/" element={<AuthenticatedUser />}>
+  {/* guests can see this */}
+  <Route element={<ProtectedRoute guestsAllowed />}>
     <Route index element={<DashboardHome />} />
+    <Route path="post/:postId" element={<PostView />} />
+  </Route>
+
+  {/* login required */}
+  <Route element={<ProtectedRoute />}>
     <Route path="store" element={<StoreGate><MyStore /></StoreGate>} />
     <Route path="store/:productId" element={<ProductView />} />
     <Route path="cart" element={<Cart />} />
@@ -98,7 +103,6 @@ const App = () => {
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>
-<Route path="post/:postId" element={<PostView />} />
 <Route path="/welcome" element={<Onboarding />} />
 
         {/*------------ Auth Routes ----------------*/}

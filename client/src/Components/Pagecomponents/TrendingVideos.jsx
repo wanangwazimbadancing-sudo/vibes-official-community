@@ -2,7 +2,13 @@ import { usePosts } from '../../lib/usePosts'
 import { Link } from 'react-router-dom'
 import CardGridSkeleton from '../Loaders/CardGridSkeleton'
 import { Bot } from 'lucide-react'
+import { useState } from 'react'
+import { useFollow } from '../../lib/useFollow'
+import CardCreatorActions from './CardCreatorActions'
+
 const PostCard = ({ post }) => {
+  const [isSubscribed, setIsSubscribed] = useState(false)
+  const follow = useFollow(post.owner_id, true)
   const name = post.owner?.display_name || post.owner?.username || 'Vibes member'
 
   return (
@@ -28,7 +34,7 @@ const PostCard = ({ post }) => {
           </span>
         )}
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex min-w-0 items-center gap-3">
         {post.owner?.avatar_url ? (
           <img src={post.owner.avatar_url} alt="" className="size-9 rounded-full object-cover" />
         ) : (
@@ -36,10 +42,19 @@ const PostCard = ({ post }) => {
             {name[0].toUpperCase()}
           </span>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{post.caption || post.category}</h3>
           <p className="truncate text-sm text-zinc-500">{name}</p>
         </div>
+        {!follow.isOwn && (
+          <CardCreatorActions
+            creatorName={name}
+            isFollowing={follow.following}
+            isSubscribed={isSubscribed}
+            onToggleFollow={follow.toggle}
+            onSubscribe={() => setIsSubscribed(true)}
+          />
+        )}
       </div>
     </article>
   )

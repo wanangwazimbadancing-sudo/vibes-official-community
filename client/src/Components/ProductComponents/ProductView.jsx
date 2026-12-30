@@ -4,6 +4,9 @@ import {ArrowLeft,ChevronRight,Download,Heart,Share,ShoppingBag} from "lucide-re
 import { formatProductPrice, productItems } from "../../assets/ProductDummyData"
 import { productTabs } from "../../assets/ProductDummy"
 import { supabase } from "../../lib/supabase"
+import PageLoader from "../Loaders/PageLoader"
+import PagenotFound from "../AlertComponents/PagenotFound"
+import FailureAlert from "../AlertComponents/FailureAlert"
 
 const visibleProductTabs = productTabs.filter((tab) => tab.id !== "discussion")
 
@@ -11,6 +14,7 @@ const ProductDetails = ({ product }) => {
   const [activeTab, setActiveTab] = useState("details")
   const [actionStatus, setActionStatus] = useState("")
   const [actionStatusIsError, setActionStatusIsError] = useState(false)
+  const [isOwner, setIsOwner] = useState(false)
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] ?? "")
   const [isAddedToCart, setIsAddedToCart] = useState(false)
   const [isAddingToCart, setIsAddingToCart] = useState(false)
@@ -20,6 +24,22 @@ const ProductDetails = ({ product }) => {
   const productPrice = product.isStoreProduct
     ? `K ${Number(product.price).toLocaleString()}`
     : formatProductPrice(product)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) =>
+      setIsOwner(data.session?.user.id === product.stores?.owner_id))
+  }, [product])
+
+  const deleteProduct = async () => {
+    if (!window.confirm("Delete this product?")) return
+    const { error } = await supabase.from("products").delete().eq("id", product.id)
+    if (error) return setActionStatus(error.message)
+
+    // remove the photo only if it was uploaded just for this product
+    const path = product.image_url?.split("/videos/")[1]
+    if (path?.includes("/product-")) await supabase.storage.from("videos").remove([path])
+    window.location.assign("/store")
+  }
 
   const addToCart = async () => {
     setActionStatus("")
@@ -72,11 +92,11 @@ const ProductDetails = ({ product }) => {
       <div className="mx-auto max-w-6xl">
         <div className="mb-4">
           <Link
-            to="/store"
+            to="/"
             className="inline-flex items-center gap-2 rounded-lg py-2 text-sm text-[#737373] transition hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
           >
             <ArrowLeft size={18} aria-hidden="true" />
-            Back to store
+            Back
           </Link>
         </div>
 
@@ -228,6 +248,13 @@ const ProductDetails = ({ product }) => {
 
             </section>
 
+            {isOwner && (
+              <button type="button" onClick={deleteProduct}
+                className="mt-3 h-12 w-full rounded-[4px] border border-red-200 text-sm font-medium text-red-600">
+                Delete product
+              </button>
+            )}
+
             <div
               role="tablist"
               aria-label="Product information"
@@ -326,7 +353,7 @@ const ProductView = () => {
     const loadProduct = async () => {
       try {
         const { data, error } = await supabase.from("products")
-          .select("*")
+          .select("*, stores(name, owner_id)")
           .eq("id", productId)
           .maybeSingle()
         if (error) throw error
@@ -362,11 +389,14 @@ const ProductView = () => {
   }, [productId])
 
   if (loading) {
-    return <p role="status" className="p-6 text-sm text-zinc-500">Loading product...</p>
+    return <PageLoader />
   }
 
   if (error) {
-    return <p role="alert" className="p-6 text-sm text-red-600">{error}</p>
+    return (<>
+          <FailureAlert message={error} />
+          <PagenotFound />
+          </>)
   }
 
   if (!product) {
@@ -378,11 +408,11 @@ const ProductView = () => {
             This product may have been removed or the link is incorrect.
           </p>
           <Link
-            to="/store"
+            to="/"
             className="mt-5 inline-flex items-center gap-2 text-sm text-[#171717] underline underline-offset-4"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            Back to store
+            Back
           </Link>
         </div>
       </section>

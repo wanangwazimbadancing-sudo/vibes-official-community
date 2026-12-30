@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase"
 const MobileNav = ({ onOpenSearch}) => {
   const { user } = useAuth()
   const [avatar, setAvatar] = useState(null)
-  const avatarUrl = avatar?.userId === user?.id ? avatar.url : ""
+  const avatarUrl = user?.id && avatar?.userId === user.id ? avatar?.url || "" : ""
   const location = useLocation()
 
   useEffect(() => {
@@ -18,7 +18,7 @@ const MobileNav = ({ onOpenSearch}) => {
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) console.error(error)
-        else setAvatar({ userId: user.id, url: data.avatar_url || "" })
+        else setAvatar({ userId: user.id, url: data?.avatar_url || "" })
       })
       .catch((error) => {
         if (!cancelled) console.error(error)

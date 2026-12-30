@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
 import { useLike } from '../../../lib/useLike'
 import { useShare } from '../../../lib/useShare'
 import { useFollow } from '../../../lib/useFollow'
+import CardCreatorActions from '../../Pagecomponents/CardCreatorActions'
+import DeletePostButton from './DeletePostButton'
+import { useAuth } from '../../../lib/AuthContext'
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
 
@@ -20,7 +23,10 @@ const LiveTradePlayer = ({
   onToggleChat,
   onPrevious,
   onNext,
+  isProfilePost = false,
 }) => {
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [playbackError, setPlaybackError] = useState('')
   const [shareStatus, setShareStatus] = useState('')
   const [isFollowing, setIsFollowing] = useState(false)
@@ -30,7 +36,11 @@ const LiveTradePlayer = ({
   const follow = useFollow(liveTrade.ownerId, Boolean(liveTrade.isPost && isActive))
   const following = liveTrade.isPost ? follow.following : isFollowing
   const hideFollow = liveTrade.isPost && follow.isOwn
-  const toggleFollow = liveTrade.isPost ? follow.toggle : () => setIsFollowing((v) => !v)
+  const toggleFollow = () => {
+    if (!user) return requireLogin()
+    if (liveTrade.isPost) return follow.toggle()
+    setIsFollowing((v) => !v)
+  }
   const liked = liveTrade.isPost ? postLike.liked : isLiked
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
@@ -45,6 +55,7 @@ const LiveTradePlayer = ({
   const likeCount = liveTrade.isPost ? postLike.count : 1_000_000 + (isLiked ? 1 : 0)
   const commentCount = liveTrade.comments ?? liveTrade.viewers
   const shareCount = liveTrade.isPost ? postShare.count : liveTrade.shares ?? 2_000
+  const requireLogin = () => navigate('/login')
 
   const formatCount = (count) => {
     if (count >= 1_000_000) return `${Math.floor(count / 1_000_000)}M`
@@ -63,7 +74,7 @@ const LiveTradePlayer = ({
     <div className={`flex flex-col items-center ${overlay ? 'gap-4' : 'gap-5'}`}>
       <button
         type="button"
-        onClick={() => setIsSubscribeModalOpen(true)}
+        onClick={() => user ? setIsSubscribeModalOpen(true) : requireLogin()}
         aria-label={isSubscribed ? 'Subscribed' : 'Send a gift to the creator'}
         disabled={isSubscribed}
         className={`grid size-10 place-items-center rounded-full shadow-sm transition ${
@@ -78,7 +89,9 @@ const LiveTradePlayer = ({
   Icon={Heart}
   count={formatCount(likeCount)}
   label={liked ? 'Unlike video' : 'Like video'}
-  onClick={liveTrade.isPost ? postLike.toggle : () => setIsLiked((v) => !v)}
+  onClick={liveTrade.isPost
+    ? () => user ? postLike.toggle() : requireLogin()
+    : () => setIsLiked((v) => !v)}
   pressed={liked}
   overlay={overlay}
   activeColor={overlay ? 'text-white' : 'text-black'}
@@ -87,7 +100,7 @@ const LiveTradePlayer = ({
         Icon={MessageCircle}
         count={formatCount(commentCount)}
         label={isChatOpen ? 'Hide comments' : 'Show comments'}
-        onClick={onToggleChat}
+        onClick={() => user ? onToggleChat() : requireLogin()}
         pressed={isChatOpen}
         overlay={overlay}
         activeColor="text-black"
@@ -99,6 +112,19 @@ const LiveTradePlayer = ({
         onClick={shareLiveTrade}
         overlay={overlay}
       />
+      {overlay && liveTrade.isPost && !hideFollow && (
+        <CardCreatorActions
+          creatorName={liveTrade.host}
+          isFollowing={following}
+          isSubscribed={isSubscribed}
+          onToggleFollow={toggleFollow}
+          onSubscribe={() => setIsSubscribed(true)}
+          onRequireLogin={requireLogin}
+          menuPlacement="top"
+          overlay
+          postId={liveTrade.id}
+        />
+      )}
     </div>
   )
 
@@ -355,6 +381,9 @@ const shareLiveTrade = async () => {
         </Link>
       )}
 
+      {liveTrade.isPost && follow.isOwn && (
+        !isProfilePost && <DeletePostButton postId={liveTrade.id} />
+      )}
       {playbackError && (
         <p role="alert" className="pointer-events-none absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
           {playbackError}
@@ -381,24 +410,31 @@ const shareLiveTrade = async () => {
                 )}
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-white">
-                  {liveTrade.isPost ? liveTrade.title : liveTrade.host}
+                <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-white">
+                  <span className="truncate">{liveTrade.isPost ? liveTrade.title : liveTrade.host}</span>
+                  {liveTrade.aiGenerated && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-500/80 px-1.5 py-0.5 text-[10px] font-medium text-black">
+                      AI <Bot size={11} strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                  )}
                 </h2>
                 <p className="mt-0.5 truncate text-xs text-white/80">
                   @{liveTrade.username || liveTrade.host.replace(/\s+/g, '')}
                 </p>
               </div>
-              <button
-                type="button"
-                aria-pressed={following}
-                onClick={toggleFollow}
-                hidden={hideFollow}
-                className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-                  following ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
-                }`}
-              >
-                {following ? 'Following' : 'Follow'}
-              </button>
+              {!liveTrade.isPost && (
+                <button
+                  type="button"
+                  aria-pressed={following}
+                  onClick={toggleFollow}
+                  hidden={hideFollow}
+                  className={`pointer-events-auto ml-auto shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                    following ? 'bg-white/80 text-zinc-700' : 'bg-white text-zinc-900'
+                  }`}
+                >
+                  {following ? 'Following' : 'Follow'}
+                </button>
+              )}
             </div>
       </div>
 
@@ -459,26 +495,46 @@ const shareLiveTrade = async () => {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-semibold text-zinc-900">
-              {liveTrade.isPost ? liveTrade.title : liveTrade.host}
+            <h2 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-zinc-900">
+              <span className="truncate">{liveTrade.isPost ? liveTrade.title : liveTrade.host}</span>
+              {liveTrade.aiGenerated && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-500/80 px-1.5 py-0.5 text-[10px] font-medium text-black">
+                  AI <Bot size={11} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+              )}
             </h2>
             <p className="mt-0.5 truncate text-xs text-zinc-500">
               @{liveTrade.username || liveTrade.host.replace(/\s+/g, '')}
             </p>
           </div>
-          <button
-            type="button"
-            aria-pressed={following}
-            onClick={toggleFollow}
-            hidden={hideFollow}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-              following
-                ? 'bg-zinc-200 text-zinc-600'
-                : 'bg-black text-white hover:bg-black/80'
-            }`}
-          >
-            {following ? 'Following' : 'Follow'}
-          </button>
+          {liveTrade.isPost ? (
+            !hideFollow && (
+              <CardCreatorActions
+                creatorName={liveTrade.host}
+                isFollowing={following}
+                isSubscribed={isSubscribed}
+                onToggleFollow={toggleFollow}
+                onSubscribe={() => setIsSubscribed(true)}
+                onRequireLogin={requireLogin}
+                menuPlacement="top"
+                postId={liveTrade.id}
+              />
+            )
+          ) : (
+            <button
+              type="button"
+              aria-pressed={following}
+              onClick={toggleFollow}
+              hidden={hideFollow}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                following
+                  ? 'bg-zinc-200 text-zinc-600'
+                  : 'bg-black text-white hover:bg-black/80'
+              }`}
+            >
+              {following ? 'Following' : 'Follow'}
+            </button>
+          )}
         </div>
       </aside>
       {isSubscribeModalOpen && (

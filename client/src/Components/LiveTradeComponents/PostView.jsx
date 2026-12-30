@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { usePosts } from '../../lib/usePosts'
 import LiveTradeChat from './LiveTradeViewer/LiveTradeChat'
 import LiveTradePlayer from './LiveTradeViewer/LiveTradePlayer'
@@ -33,11 +33,12 @@ const toTrade = (post) => {
     viewers: 0,
     messages: [],
     isPost: true,
+    aiGenerated: post.ai_generated,
     ownerId: post.owner_id,
   }
 }
 
-const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext }) => {
+const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext, isProfilePost }) => {
   const { comments, send } = useComments(post.id, isActive)
   const trade = { ...toTrade(post), comments: comments.length, messages: comments, onSend: send }
 
@@ -47,7 +48,7 @@ const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious
       <div className={`relative h-full w-full lg:h-auto ${chatOpen ? 'lg:max-w-[1200px]' : 'lg:max-w-[1040px]'}`}>
         <LiveTradePlayer liveTrade={trade} viewerCount={null} isActive={isActive}
           isChatOpen={chatOpen} onToggleChat={onToggleChat}
-          onPrevious={onPrevious} onNext={onNext} />
+          onPrevious={onPrevious} onNext={onNext} isProfilePost={isProfilePost} />
         <LiveTradeChat liveTrade={trade} isChatOpen={chatOpen} onClose={onClose} />
       </div>
     </section>
@@ -56,6 +57,7 @@ const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious
 
 const PostView = () => {
   const { postId } = useParams()
+  const location = useLocation()
   const { posts, loading, error } = usePosts()
   const [activeId, setActiveId] = useState(postId)
   const [isChatOpen, setIsChatOpen] = useState(false)
@@ -87,7 +89,7 @@ const PostView = () => {
   if (error) return <p className="p-6 text-red-500">{error}</p>
 
   return (
-    <main className="h-screen overflow-hidden bg-white text-zinc-900">
+    <main className="h-[calc(100vh-72px)] overflow-hidden bg-white text-zinc-900 md:h-screen">
       <div ref={feedRef} className="live-trade-container h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain">
 {posts.map((post, i) => (
   <PostSlide key={post.id} post={post}
@@ -96,7 +98,8 @@ const PostView = () => {
     onToggleChat={() => setIsChatOpen((open) => !open)}
     onClose={() => setIsChatOpen(false)}
     onPrevious={() => goTo(posts[(i - 1 + posts.length) % posts.length].id)}
-    onNext={() => goTo(posts[(i + 1) % posts.length].id)} />
+    onNext={() => goTo(posts[(i + 1) % posts.length].id)}
+    isProfilePost={location.state?.fromProfile} />
 ))}
       </div>
     </main>

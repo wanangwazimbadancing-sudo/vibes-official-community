@@ -1,8 +1,8 @@
 import { useState } from "react"
 import {
   ArrowLeft,
+  Camera,
   Megaphone,
-  Package,
   Radio,
 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
@@ -12,7 +12,7 @@ const creationTypes = [
     id: "product",
     title: "Product",
     description: "Add a product to your store",
-    Icon: Package,
+    Icon: Camera,
   },
   {
     id: "live-stream",
@@ -62,7 +62,7 @@ const Create = () => {
               return (
                 <label
                   key={id}
-                  className={`flex min-h-[210px] cursor-pointer flex-col items-center rounded-[17px] border bg-white px-4 pb-5 pt-7 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2871f5] ${
+                  className={`flex min-h-[210px] cursor-pointer flex-col items-center rounded-[17px] border bg-white px-4 pb-5 pt-7  ${
                     isSelected
                       ? "border-[#f4f8fb] shadow-[0_0_0_1px_rgba(91,155,232,0.12)]"
                       : "border-[#e8e8e8] hover:border-[#b8d2f3]"
