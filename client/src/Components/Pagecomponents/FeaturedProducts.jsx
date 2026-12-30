@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import CardCreatorActions from './CardCreatorActions'
 import { formatProductPrice, productItems } from '../../assets/ProductDummyData'
+import { useAuth } from '../../lib/AuthContext'
 
 const FeaturedProductCard = ({ product }) => {
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [isFollowing, setIsFollowing] = useState(false)
   const [isSubscribed, setIsSubscribed] = useState(false)
   const [isLiked, setIsLiked] = useState(false)
@@ -24,7 +27,7 @@ const FeaturedProductCard = ({ product }) => {
         </Link>
         <button
           type="button"
-          onClick={() => setIsLiked((liked) => !liked)}
+          onClick={() => user ? setIsLiked((liked) => !liked) : navigate('/login')}
           aria-label={`${isLiked ? 'Unlike' : 'Like'} ${product.title}`}
           aria-pressed={isLiked}
           className={`absolute bottom-3 right-3 grid size-9 place-items-center rounded-lg bg-white shadow-md transition duration-200 hover:scale-105 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 ${

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, MoreVertical } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/AuthContext'
@@ -13,16 +14,22 @@ const CardCreatorActions = ({
   onSubscribe,
   menuPlacement = 'bottom',
   overlay = false,
+  hideSubscribe = false,
   postId,
   onRequireLogin,
 }) => {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
   const headingId = useId()
   const menuId = useId()
   const menuRef = useRef(null)
+  const requireLogin = () => {
+    if (onRequireLogin) onRequireLogin()
+    else navigate('/login')
+  }
 
   useEffect(() => {
     if (!isMenuOpen) return undefined
@@ -44,7 +51,7 @@ const CardCreatorActions = ({
 
   const report = async (reason) => {
     if (!user) {
-      alert('Please log in to report this post.')
+      requireLogin()
       return
     }
     const { error } = await supabase.from('reports')
@@ -86,37 +93,36 @@ const CardCreatorActions = ({
               type="button"
               role="menuitem"
               onClick={() => {
-                if (!user && onRequireLogin) {
-                  onRequireLogin()
-                } else {
-                  onToggleFollow()
-                }
+                if (!user) requireLogin()
+                else onToggleFollow()
                 setIsMenuOpen(false)
               }}
               className="block w-full px-4 py-2 text-left hover:bg-zinc-100"
             >
               {isFollowing ? 'Unfollow' : 'Follow'}
             </button>
-            <button
-              type="button"
-              role="menuitem"
-              disabled={isSubscribed}
-              onClick={() => {
-                setIsMenuOpen(false)
-                if (!user && onRequireLogin) onRequireLogin()
-                else setIsSubscribeModalOpen(true)
-              }}
-              className="block w-full px-4 py-2 text-left hover:bg-zinc-100 disabled:cursor-default disabled:text-zinc-500 disabled:hover:bg-transparent"
-            >
-              {isSubscribed ? 'Subscribed' : 'Subscribe'}
-            </button>
+            {!hideSubscribe && (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={isSubscribed}
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  if (!user) requireLogin()
+                  else setIsSubscribeModalOpen(true)
+                }}
+                className="block w-full px-4 py-2 text-left hover:bg-zinc-100 disabled:cursor-default disabled:text-zinc-500 disabled:hover:bg-transparent"
+              >
+                {isSubscribed ? 'Subscribed' : 'Subscribe'}
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
               disabled={!postId}
               onClick={() => {
                 setIsMenuOpen(false)
-                if (!user && onRequireLogin) onRequireLogin()
+                if (!user) requireLogin()
                 else setIsReportModalOpen(true)
               }}
               title={postId ? 'Report this post.' : 'Reporting is not available yet.'}

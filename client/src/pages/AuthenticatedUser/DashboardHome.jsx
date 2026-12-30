@@ -1,14 +1,12 @@
 import LiveTrade from "../../Components/Pagecomponents/LiveTrade"
 import Recommended from "../../Components/Pagecomponents/Recommended"
-import TrendingVideos from "../../Components/Pagecomponents/TrendingVideos"
-import FeaturedProducts from "../../Components/Pagecomponents/FeaturedProducts"
+import PostCategories from "../../Components/Pagecomponents/TrendingVideos"
 
 const DashboardHome = () => (
   <div className="mb-5">
      <Recommended />
      <LiveTrade />
-     <TrendingVideos />
-     <FeaturedProducts />
+     <PostCategories />
   </div>
 )
 

@@ -44,7 +44,7 @@ const DeletePostButton = ({
         <Trash2 size={iconSize} />
       </button>
       {confirmOpen && (
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-[120] grid place-items-center bg-transparent p-4">
           <section role="dialog" aria-modal="true" aria-labelledby={headingId}
             className="w-full max-w-sm rounded-2xl bg-white p-5 text-zinc-900 shadow-2xl">
             <h2 id={headingId} className="text-lg font-semibold">

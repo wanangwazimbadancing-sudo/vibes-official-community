@@ -15,6 +15,7 @@ export function useFollow(ownerId, enabled) {
   }, [ownerId, enabled, user?.id, isOwn])
 
   const toggle = async () => {
+    if (!user?.id) return
     const next = !following
     setFollowing(next)
 

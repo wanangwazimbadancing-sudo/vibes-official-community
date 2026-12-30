@@ -1,19 +1,31 @@
 import { useEffect, useState } from "react"
 import { supabase } from "./supabase"
 
-export function usePosts() {
+export function usePosts({ recentWithinMs = null, limit = 30 } = {}) {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
   useEffect(() => {
     const load = async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("videos")
         .select("*, products(id, title, price, image_url)")
         .order("created_at", { ascending: false })
-        .limit(30)
+      if (recentWithinMs !== null) {
+        const now = Date.now()
+        query = query
+          .gte("created_at", new Date(now - recentWithinMs).toISOString())
+          .lte("created_at", new Date(now).toISOString())
+      }
+      if (limit !== null) query = query.limit(limit)
+
+      const { data, error } = await query
       if (error) throw error
+      if (!data.length) {
+        setPosts([])
+        return
+      }
 
       const ownerIds = [...new Set(data.map((post) => post.owner_id))]
       const { data: owners, error: ownerError } = await supabase
@@ -31,7 +43,7 @@ export function usePosts() {
     load()
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [recentWithinMs, limit])
 
   return { posts, loading, error }
 }

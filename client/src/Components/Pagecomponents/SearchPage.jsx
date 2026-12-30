@@ -1,46 +1,103 @@
 import { useEffect, useRef, useState } from "react"
-import { ChevronLeft, ChevronRight, Compass, Radio, Store, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Link } from "react-router-dom"
-import { mobileNavigationItems } from "../../assets/NavDummyData"
-import { liveTrades } from "../../assets/LiveTradeData"
-import { storeData } from "../../assets/StoreDummyData"
+import { supabase } from "../../lib/supabase"
 
-const categories = ["All", "Stores", "Live", "Pages"]
-
-const searchItems = [
-  ...storeData.map((store) => ({
-    id: `store-${store.id}`,
-    category: "Stores",
-    title: store.name,
-    description: `${store.location} · ${store.description}`,
-    keywords: store.description,
-    image: store.img,
-    to: "/store",
-  })),
-  ...liveTrades.map((trade) => ({
-    id: `live-${trade.id}`,
-    category: "Live",
-    title: trade.host,
-    description: `${trade.viewers.toLocaleString()} watching · Live trade`,
-    keywords: "live trade stream",
-    to: `/live/${trade.id}`,
-  })),
-  ...mobileNavigationItems.filter(({ to }) => to).map((page) => ({
-    id: `page-${page.to}`,
-    category: "Pages",
-    title: page.label,
-    description: "Platform page",
-    keywords: page.label,
-    to: page.to,
-  })),
-]
+const categories = ["All", "Posts"]
+const POST_FIELDS = "*, products(id, title, price, image_url)"
 
 const SearchPage = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState("All")
   const [recentSearches, setRecentSearches] = useState([])
+  const [searchResult, setSearchResult] = useState({ query: "", items: [], error: "" })
   const inputRef = useRef(null)
   const dialogRef = useRef(null)
+  const normalizedQuery = query.trim()
+  const searchLoading = Boolean(normalizedQuery && searchResult.query !== normalizedQuery)
+  const visibleItems = searchResult.query === normalizedQuery
+    ? searchResult.items
+      .filter((item) => activeCategory === "All" || item.categoryType === activeCategory)
+      .slice(0, 8)
+    : []
+
+  useEffect(() => {
+    if (!isOpen || !normalizedQuery) return undefined
+
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      try {
+        const escapedQuery = normalizedQuery.replace(/[\\%_]/g, "\\$&")
+        const pattern = `%${escapedQuery}%`
+        const [captionResult, categoryResult, usernameResult, displayNameResult] = await Promise.all([
+          supabase.from("videos").select(POST_FIELDS)
+            .ilike("caption", pattern).order("created_at", { ascending: false }).limit(20),
+          supabase.from("videos").select(POST_FIELDS)
+            .ilike("category", pattern).order("created_at", { ascending: false }).limit(20),
+          supabase.from("public_profiles").select("id")
+            .ilike("username", pattern).limit(20),
+          supabase.from("public_profiles").select("id")
+            .ilike("display_name", pattern).limit(20),
+        ])
+        const queryError = [captionResult, categoryResult, usernameResult, displayNameResult]
+          .find((result) => result.error)?.error
+        if (queryError) throw queryError
+
+        const creatorIds = [...new Set([
+          ...usernameResult.data.map(({ id }) => id),
+          ...displayNameResult.data.map(({ id }) => id),
+        ])]
+        const creatorPostsResult = creatorIds.length
+          ? await supabase.from("videos").select(POST_FIELDS)
+            .in("owner_id", creatorIds).order("created_at", { ascending: false }).limit(20)
+          : { data: [], error: null }
+        if (creatorPostsResult.error) throw creatorPostsResult.error
+
+        const postsById = new Map([
+          ...captionResult.data,
+          ...categoryResult.data,
+          ...creatorPostsResult.data,
+        ].map((post) => [post.id, post]))
+        const posts = [...postsById.values()]
+        const ownerIds = [...new Set(posts.map((post) => post.owner_id))]
+        const ownersResult = ownerIds.length
+          ? await supabase.from("public_profiles").select("id, username, display_name, avatar_url")
+            .in("id", ownerIds)
+          : { data: [], error: null }
+        if (ownersResult.error) throw ownersResult.error
+
+        const ownersById = new Map(ownersResult.data.map((owner) => [owner.id, owner]))
+        const items = posts
+          .map((post) => {
+            const owner = ownersById.get(post.owner_id)
+            const ownerName = owner?.display_name || owner?.username
+            return {
+              ...post,
+              owner,
+              categoryType: "Posts",
+              title: post.caption?.trim() || (post.media_type === "image" ? "Photo post" : "Video post"),
+              description: [post.category, ownerName].filter(Boolean).join(" · "),
+            }
+          })
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+          .slice(0, 8)
+
+        if (!cancelled) setSearchResult({ query: normalizedQuery, items, error: "" })
+      } catch (searchError) {
+        console.error("Failed to search posts", searchError)
+        if (!cancelled) setSearchResult({
+          query: normalizedQuery,
+          items: [],
+          error: "Unable to search posts right now.",
+        })
+      }
+    }, 250)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [isOpen, normalizedQuery])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -82,16 +139,6 @@ const SearchPage = ({ isOpen, onClose }) => {
     }
   }, [isOpen, onClose])
 
-  const matchingItems = searchItems.filter((item) => {
-    const matchesCategory = activeCategory === "All" || item.category === activeCategory
-    const searchableText = `${item.title} ${item.description} ${item.keywords}`.toLowerCase()
-    const matchesQuery = searchableText.includes(query.trim().toLowerCase())
-
-    return matchesCategory && matchesQuery
-  })
-
-  const visibleItems = query.trim() ? matchingItems.slice(0, 8) : matchingItems.slice(0, 5)
-
   const rememberSearch = (searchTerm) => {
     const normalizedTerm = searchTerm.trim()
     if (!normalizedTerm) return
@@ -105,12 +152,6 @@ const SearchPage = ({ isOpen, onClose }) => {
   const handleSubmit = (event) => {
     event.preventDefault()
     rememberSearch(query)
-  }
-
-  const resultIcon = (category) => {
-    if (category === "Stores") return <Store size={18} aria-hidden="true" />
-    if (category === "Live") return <Radio size={18} aria-hidden="true" />
-    return <Compass size={18} aria-hidden="true" />
   }
 
   if (!isOpen) return null
@@ -139,8 +180,8 @@ const SearchPage = ({ isOpen, onClose }) => {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search anything on Vibes"
-              aria-label="Search stores, live trades, and pages"
+              placeholder="Search posts by caption, category, or creator"
+              aria-label="Search posts by caption, category, or creator"
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-400 dark:placeholder:text-zinc-500"
             />
@@ -200,18 +241,47 @@ const SearchPage = ({ isOpen, onClose }) => {
                 </li>
               ))}
             </ul>
+          ) : !normalizedQuery ? (
+            <p className="rounded-2xl bg-[#e9e9e9] px-4 py-8 text-center text-sm text-neutral-600 dark:bg-zinc-800 dark:text-zinc-300">
+              Search posts by caption, category, or creator.
+            </p>
+          ) : searchLoading ? (
+            <p role="status" className="px-3 py-6 text-center text-sm text-neutral-500">
+              Searching posts…
+            </p>
+          ) : searchResult.error ? (
+            <p role="alert" className="px-3 py-6 text-center text-sm text-red-600">
+              {searchResult.error}
+            </p>
           ) : visibleItems.length > 0 ? (
             <ul className="max-h-[min(48vh,400px)] space-y-1 overflow-y-auto">
               {visibleItems.map((item) => (
                 <li key={item.id}>
                   <Link
-                    to={item.to}
+                    to={`/post/${item.id}`}
                     onClick={() => {
                       rememberSearch(query || item.title)
                       onClose()
                     }}
                     className="flex min-w-0 items-center gap-3 rounded-xl  px-3 py-2.5 transition hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                   >
+                    {item.media_type === "image" ? (
+                      <img
+                        src={item.image_urls?.[0] || item.video_url}
+                        alt=""
+                        className="size-10 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <video
+                        src={item.video_url}
+                        poster={item.cover_url || undefined}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        aria-hidden="true"
+                        className="size-10 shrink-0 rounded-lg bg-zinc-200 object-cover"
+                      />
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{item.title}</span>
                       <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-zinc-400">

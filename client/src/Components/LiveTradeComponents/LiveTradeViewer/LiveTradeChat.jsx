@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
+import { Bot, Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
+import gogglesGifts from '../../../data/gogglesGifts'
+import { useAuth } from '../../../lib/AuthContext'
 
 const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const requireLogin = () => navigate('/login')
   const [messages, setMessages] = useState(liveTrade.messages ?? initialMessages)
   const [messageText, setMessageText] = useState('')
   const [likedMessageIds, setLikedMessageIds] = useState(() => new Set())
@@ -30,6 +34,8 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
 
   const sendMessage = async (event) => {
     event.preventDefault()
+    if (!user) return requireLogin()
+
     const text = messageText.trim()
 
     if (!text) return
@@ -47,6 +53,8 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   }
 
   const sendHeartReaction = () => {
+    if (!user) return requireLogin()
+
     const driftOffsets = [-28, 0, 28]
     const newReactions = driftOffsets.map((drift, index) => ({
       id: ++reactionIdRef.current,
@@ -56,7 +64,23 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
     setFloatingReactions((currentReactions) => [...currentReactions, ...newReactions])
   }
 
+  const sendGogglesReaction = (gift) => {
+    if (!user) return requireLogin()
+
+    setFloatingReactions((currentReactions) => [
+      ...currentReactions,
+      {
+        id: ++reactionIdRef.current,
+        drift: 0,
+        delay: 0,
+        image: gift.image,
+      },
+    ])
+  }
+
   const openOrderConfirmation = () => {
+    if (!user) return requireLogin()
+
     setOrderConfirmed(false)
     setIsOrderOpen(true)
   }
@@ -116,7 +140,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
       className={`min-h-0 flex-col overflow-hidden border border-zinc-200 bg-white shadow-xl ${
         !isChatOpen
           ? 'hidden'
-          : 'absolute inset-x-0 bottom-0 top-[23dvh] z-[80] flex rounded-t-2xl lg:bottom-auto lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:h-[min(56dvh,460px)] lg:w-[420px] lg:rounded-2xl'
+          : 'absolute inset-x-0 bottom-0 top-[23dvh] z-[80] flex rounded-t-2xl lg:left-auto lg:-right-8 lg:top-0 lg:z-40 lg:w-[420px] lg:rounded-2xl'
       }`}
     >
       <header
@@ -124,15 +148,34 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
         onPointerMove={movePanelDrag}
         onPointerUp={finishPanelDrag}
         onPointerCancel={cancelPanelDrag}
-        className="relative flex h-14 shrink-0 touch-none cursor-grab items-center justify-start border-b border-zinc-100 pl-12 pr-4 active:cursor-grabbing lg:h-16 lg:touch-auto lg:cursor-default lg:justify-center lg:px-4"
+        className="relative flex h-16 shrink-0 touch-none cursor-grab items-center justify-center border-b border-zinc-100 px-12 active:cursor-grabbing lg:touch-auto lg:cursor-default"
       >
         <span aria-hidden="true" className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-zinc-300 lg:hidden" />
-        <h2 id="live-chat-heading" className="text-sm font-semibold text-zinc-900">
-          Comment section
-        </h2>
         <span className="absolute left-4 hidden text-xs text-zinc-500 lg:block">
           {liveTrade.comments?.toLocaleString() ?? liveTrade.viewers.toLocaleString()}
         </span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-200 text-xs font-semibold text-zinc-700">
+            {liveTrade.avatarUrl ? (
+              <img src={liveTrade.avatarUrl} alt="" className="size-full object-cover" />
+            ) : (
+              (liveTrade.host || 'Vibes member').split(' ').map((part) => part[0]).join('')
+            )}
+          </span>
+          <div className="min-w-0">
+            <h2 id="live-chat-heading" className="flex min-w-0 items-center gap-1 text-sm font-semibold text-zinc-900">
+              <span className="truncate">{liveTrade.isPost ? liveTrade.title : liveTrade.host}</span>
+              {liveTrade.aiGenerated && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-500/80 px-1.5 py-0.5 text-[10px] font-medium text-black">
+                  AI <Bot size={11} strokeWidth={2.5} aria-hidden="true" />
+                </span>
+              )}
+            </h2>
+            <p className="truncate text-xs text-zinc-500">
+              @{liveTrade.username || (liveTrade.host || 'Vibes member').replace(/\s+/g, '')}
+            </p>
+          </div>
+        </div>
         <button
           type="button"
           onClick={onClose}
@@ -209,7 +252,9 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
                 <span>{message.time ?? '1m'}</span>
                 <button
                   type="button"
-                  onClick={() => setMessageText((current) => `${current}${current ? ' ' : ''}@${message.author} `)}
+                  onClick={() => user
+                    ? setMessageText((current) => `${current}${current ? ' ' : ''}@${message.author} `)
+                    : requireLogin()}
                   className="hover:text-zinc-700"
                 >
                   Reply
@@ -220,12 +265,15 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
               type="button"
               aria-label={`${isLiked ? 'Unlike' : 'Like'} ${message.author}'s comment`}
               aria-pressed={isLiked}
-              onClick={() => setLikedMessageIds((current) => {
-                const next = new Set(current)
-                if (next.has(message.id)) next.delete(message.id)
-                else next.add(message.id)
-                return next
-              })}
+              onClick={() => {
+                if (!user) return requireLogin()
+                setLikedMessageIds((current) => {
+                  const next = new Set(current)
+                  if (next.has(message.id)) next.delete(message.id)
+                  else next.add(message.id)
+                  return next
+                })
+              }}
               className={`flex shrink-0 flex-col items-center gap-0.5 ${
                 isLiked ? 'text-rose-500' : 'text-zinc-400'
               }`}
@@ -240,32 +288,66 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
 
       <div aria-hidden="true" className="pointer-events-none absolute bottom-20 right-7 z-20 h-44 w-12">
         {floatingReactions.map((reaction) => (
-          <Heart
-            key={reaction.id}
-            fill="currentColor"
-            className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-6 text-rose-500"
-            style={{
-              '--heart-drift': `${reaction.drift}px`,
-              animationDelay: `${reaction.delay}ms`,
-            }}
-            onAnimationEnd={() => {
-              setFloatingReactions((currentReactions) => (
-                currentReactions.filter(({ id }) => id !== reaction.id)
-              ))
-            }}
-          />
+          reaction.image ? (
+            <img
+              key={reaction.id}
+              src={reaction.image}
+              alt=""
+              className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-8 object-contain"
+              style={{
+                '--heart-drift': `${reaction.drift}px`,
+                animationDelay: `${reaction.delay}ms`,
+              }}
+              onAnimationEnd={() => {
+                setFloatingReactions((currentReactions) => (
+                  currentReactions.filter(({ id }) => id !== reaction.id)
+                ))
+              }}
+            />
+          ) : (
+            <Heart
+              key={reaction.id}
+              fill="currentColor"
+              className="live-chat-reaction-heart absolute bottom-0 left-1/2 size-6 text-rose-500"
+              style={{
+                '--heart-drift': `${reaction.drift}px`,
+                animationDelay: `${reaction.delay}ms`,
+              }}
+              onAnimationEnd={() => {
+                setFloatingReactions((currentReactions) => (
+                  currentReactions.filter(({ id }) => id !== reaction.id)
+                ))
+              }}
+            />
+          )
         ))}
       </div>
 
       <form onSubmit={sendMessage} className="shrink-0 border-t border-zinc-100 bg-white p-3">
+        <div className="mb-2 flex items-center gap-1.5 px-2">
+          {gogglesGifts.map((gift) => (
+            <button
+              key={gift.name}
+              type="button"
+              onClick={() => sendGogglesReaction(gift)}
+              aria-label={`Send ${gift.name.toLowerCase()} goggles gift; ${gift.quantity} available`}
+              className="flex w-9 flex-col items-center gap-0.5 rounded-full py-0.5 transition-colors hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-400"
+            >
+              <img src={gift.image} alt="" className="w-7 h-8 object-contain" />
+              <span className="text-[10px] leading-none text-[#000] font-[extrabold]">{gift.quantity}</span>
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-2 focus-within:ring-2 focus-within:ring-zinc-300">
           <Smile size={19} className="shrink-0 text-zinc-500" aria-hidden="true" />
           <input
             type="text"
             value={messageText}
             onChange={(event) => setMessageText(event.target.value)}
+            onClick={!user ? requireLogin : undefined}
+            readOnly={!user}
             aria-label="Send a chat message"
-            placeholder="Add a comment..."
+            placeholder={user ? 'Add a comment...' : 'Log in to comment'}
             className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-zinc-900 outline-none placeholder:text-zinc-500"
           />
           <button

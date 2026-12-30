@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../lib/AuthContext"
 import { supabase } from "../../lib/supabase"
 
 const Following = () => {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [followedProfiles, setFollowedProfiles] = useState({ userId: null, profiles: [] })
   const [loadError, setLoadError] = useState(null)
   const followedPeople = followedProfiles.userId === user?.id ? followedProfiles.profiles : []
@@ -89,7 +91,12 @@ const Following = () => {
 
           return (
             <div key={person.id} className="flex w-6 shrink-0 flex-col items-center gap-[1px] sm:w-8">
-              <button type="button" aria-label={`View ${name}`} className="relative block h-5 w-5 sm:h-9 sm:w-9">
+              <button
+                type="button"
+                aria-label={`View ${name}`}
+                onClick={() => navigate(`/profile/user/${person.id}`)}
+                className="relative block h-5 w-5 sm:h-9 sm:w-9"
+              >
                 <span className="block h-full w-full rounded-full">
                   <span className="block h-full w-full rounded-full border-2 border-white p-[2px]">
                     <img

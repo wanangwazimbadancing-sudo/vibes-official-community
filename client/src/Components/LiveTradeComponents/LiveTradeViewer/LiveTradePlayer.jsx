@@ -5,6 +5,7 @@ import { useLike } from '../../../lib/useLike'
 import { useShare } from '../../../lib/useShare'
 import { useFollow } from '../../../lib/useFollow'
 import CardCreatorActions from '../../Pagecomponents/CardCreatorActions'
+import VibesGogglesModal from '../../Pagecomponents/VibesGogglesModal'
 import DeletePostButton from './DeletePostButton'
 import { useAuth } from '../../../lib/AuthContext'
 const formatMediaTime = (time) => {
@@ -43,7 +44,7 @@ const LiveTradePlayer = ({
   }
   const liked = liveTrade.isPost ? postLike.liked : isLiked
   const [isSubscribed, setIsSubscribed] = useState(false)
-  const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
+  const [isGogglesModalOpen, setIsGogglesModalOpen] = useState(false)
   const [isVideoPlaying, setIsVideoPlaying] = useState(isActive)
   const [isVideoMuted, setIsVideoMuted] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
@@ -74,14 +75,9 @@ const LiveTradePlayer = ({
     <div className={`flex flex-col items-center ${overlay ? 'gap-4' : 'gap-5'}`}>
       <button
         type="button"
-        onClick={() => user ? setIsSubscribeModalOpen(true) : requireLogin()}
-        aria-label={isSubscribed ? 'Subscribed' : 'Send a gift to the creator'}
-        disabled={isSubscribed}
-        className={`grid size-10 place-items-center rounded-full shadow-sm transition ${
-          isSubscribed
-            ? 'cursor-default bg-black text-white'
-            : 'bg-black text-white hover:bg-zinc-700'
-        }`}
+        onClick={() => user ? setIsGogglesModalOpen(true) : requireLogin()}
+        aria-label="Send a gift to the creator"
+        className="grid size-10 place-items-center rounded-full bg-black text-white shadow-sm transition hover:bg-zinc-700"
       >
         <Gift size={overlay ? 22 : 25} fill="currentColor" stroke='#000' aria-hidden="true" />
       </button>
@@ -91,7 +87,7 @@ const LiveTradePlayer = ({
   label={liked ? 'Unlike video' : 'Like video'}
   onClick={liveTrade.isPost
     ? () => user ? postLike.toggle() : requireLogin()
-    : () => setIsLiked((v) => !v)}
+    : () => user ? setIsLiked((v) => !v) : requireLogin()}
   pressed={liked}
   overlay={overlay}
   activeColor={overlay ? 'text-white' : 'text-black'}
@@ -100,7 +96,7 @@ const LiveTradePlayer = ({
         Icon={MessageCircle}
         count={formatCount(commentCount)}
         label={isChatOpen ? 'Hide comments' : 'Show comments'}
-        onClick={() => user ? onToggleChat() : requireLogin()}
+        onClick={onToggleChat}
         pressed={isChatOpen}
         overlay={overlay}
         activeColor="text-black"
@@ -122,25 +118,12 @@ const LiveTradePlayer = ({
           onRequireLogin={requireLogin}
           menuPlacement="top"
           overlay
+          hideSubscribe
           postId={liveTrade.id}
         />
       )}
     </div>
   )
-
-  useEffect(() => {
-    if (!isSubscribeModalOpen) return undefined
-
-    const previousBodyOverflow = document.body.style.overflow
-    const previousRootOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = previousBodyOverflow
-      document.documentElement.style.overflow = previousRootOverflow
-    }
-  }, [isSubscribeModalOpen])
 
   useEffect(() => {
     const video = liveVideoRef.current
@@ -382,7 +365,7 @@ const shareLiveTrade = async () => {
       )}
 
       {liveTrade.isPost && follow.isOwn && (
-        !isProfilePost && <DeletePostButton postId={liveTrade.id} />
+        liveTrade.isPost && !isProfilePost && follow.isOwn && <DeletePostButton postId={liveTrade.id} />
       )}
       {playbackError && (
         <p role="alert" className="pointer-events-none absolute right-4 top-16 z-20 rounded-lg bg-black/75 px-3 py-2 text-xs text-white">
@@ -486,7 +469,7 @@ const shareLiveTrade = async () => {
         <div className="ml-2 flex w-20 justify-center">
           {renderEngagementRail()}
         </div>
-        <div className="flex w-full min-w-0 items-center gap-3">
+        <div className={`${isChatOpen ? 'hidden' : 'flex'} w-full min-w-0 items-center gap-3`}>
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700">
             {liveTrade.avatarUrl ? (
               <img src={liveTrade.avatarUrl} alt="" className="size-full rounded-full object-cover overflow-hidden" />
@@ -517,6 +500,7 @@ const shareLiveTrade = async () => {
                 onSubscribe={() => setIsSubscribed(true)}
                 onRequireLogin={requireLogin}
                 menuPlacement="top"
+                hideSubscribe
                 postId={liveTrade.id}
               />
             )
@@ -537,44 +521,8 @@ const shareLiveTrade = async () => {
           )}
         </div>
       </aside>
-      {isSubscribeModalOpen && (
-        <div className="fixed inset-0 z-[80] grid place-items-center bg-black/75 p-4">
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="subscribe-dialog-heading"
-            className="w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-950 p-5 text-zinc-100 shadow-2xl"
-          >
-            <h2 id="subscribe-dialog-heading" className="text-lg font-semibold">
-              Subscribe
-            </h2>
-            <p className="mt-2 text-sm text-zinc-300">
-              Subscribe K2500 to support the content creator.
-            </p>
-            <p className="mt-2 text-xs text-zinc-500">
-              Demo only. No payment will be charged.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsSubscribeModalOpen(false)}
-                className="rounded-md px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsSubscribed(true)
-                  setIsSubscribeModalOpen(false)
-                }}
-                className="rounded-md bg-green-800 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
-              >
-                Confirm subscription
-              </button>
-            </div>
-          </section>
-        </div>
+      {isGogglesModalOpen && (
+        <VibesGogglesModal onClose={() => setIsGogglesModalOpen(false)} />
       )}
     </div>
   )

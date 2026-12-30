@@ -1,15 +1,19 @@
-import {Crown, Gem, Hand, RectangleGoggles} from 'lucide-react'
+import {Hand, Inbox, RectangleGoggles} from 'lucide-react'
 import { createPortal } from 'react-dom'
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
 import { signOut } from "../../lib/auth"
+import { getInboxActivityCount, markInboxActivityRead } from "../../lib/inboxActivity"
 import { supabase } from "../../lib/supabase"
 import ButtonSpinnerLoader from '../Loaders/ButtonSpinnerLoader';
+import InboxNotificationsModal from './InboxNotificationsModal'
+import VibesGogglesModal from '../Pagecomponents/VibesGogglesModal'
 
 const AuthNavTop = () => {
 
   const { user } = useAuth()
+  const userId = user?.id
   const [avatar, setAvatar] = useState(null)
   const [loadedAvatarUserId, setLoadedAvatarUserId] = useState(null)
   const avatarUrl = user?.id && avatar?.userId === user.id ? avatar?.url || "" : ""
@@ -20,6 +24,11 @@ const AuthNavTop = () => {
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState("")
+  const [gogglesModalOpen, setGogglesModalOpen] = useState(false)
+  const [inboxModalOpen, setInboxModalOpen] = useState(false)
+  const [inboxCountState, setInboxCountState] = useState({ userId: null, count: 0, error: "" })
+  const inboxCount = inboxCountState.userId === user?.id ? inboxCountState.count : 0
+  const inboxCountError = inboxCountState.userId === user?.id ? inboxCountState.error : ""
 
   useEffect(() => {
     if (!user?.id) return undefined
@@ -43,6 +52,30 @@ const AuthNavTop = () => {
     }
   }, [user?.id])
 
+  useEffect(() => {
+    if (!user?.id) return undefined
+
+    let cancelled = false
+    const refreshInboxCount = async () => {
+      const result = await getInboxActivityCount(user.id)
+      if (cancelled) return
+      if (result.error) {
+        console.error("Failed to load inbox activity count", result.error)
+        setInboxCountState({ userId: user.id, count: 0, error: "Inbox activity count unavailable" })
+        return
+      }
+
+      setInboxCountState({ userId: user.id, count: result.count, error: "" })
+    }
+
+    refreshInboxCount()
+    const intervalId = window.setInterval(refreshInboxCount, 60000)
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [user?.id])
+
   const handleLogout = async () => {
     setLoggingOut(true)
     setLogoutError("")
@@ -55,6 +88,21 @@ const AuthNavTop = () => {
     } finally {
       setLoggingOut(false)
     }
+  }
+
+  const markInboxSeen = useCallback(() => {
+    if (!userId) return
+    markInboxActivityRead(userId)
+    setInboxCountState({ userId, count: 0, error: "" })
+  }, [userId])
+
+  const openInbox = () => {
+    if (!user?.id) {
+      navigate("/login")
+      return
+    }
+
+    setInboxModalOpen(true)
   }
 
   return (
@@ -75,9 +123,31 @@ const AuthNavTop = () => {
 
 
 
-                    <RectangleGoggles strokeWidth='1.3' size={20} aria-hidden="true" />
-                    <Gem strokeWidth='1.3' size={20} aria-hidden="true" />
-                    <Crown strokeWidth='1.3' size={20} aria-hidden="true" />
+                    <button
+                      type="button"
+                      onClick={() => user ? setGogglesModalOpen(true) : navigate("/login")}
+                      aria-label="Buy Vibes Goggles"
+                      className="grid size-8 place-items-center rounded-full transition hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
+                    >
+                      <RectangleGoggles strokeWidth='1.3' size={20} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openInbox}
+                      aria-label={inboxCount ? `Open inbox, ${inboxCount} activity notifications` : "Open inbox"}
+                      title={inboxCountError || undefined}
+                      className="relative grid size-8 place-items-center rounded-full transition hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
+                    >
+                      <Inbox strokeWidth='1.3' size={20} aria-hidden="true" />
+                      {inboxCount > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+                        >
+                          {inboxCount > 99 ? "99+" : inboxCount}
+                        </span>
+                      )}
+                    </button>
 
       {user ? (
         <div className="relative hidden lg:block">
@@ -200,6 +270,17 @@ const AuthNavTop = () => {
           </div>
         </div>,
         document.body,
+      )}
+
+      {gogglesModalOpen && (
+        <VibesGogglesModal onClose={() => setGogglesModalOpen(false)} />
+      )}
+      {inboxModalOpen && user && (
+        <InboxNotificationsModal
+          userId={user.id}
+          onActivitySeen={markInboxSeen}
+          onClose={() => setInboxModalOpen(false)}
+        />
       )}
 
                   </span>

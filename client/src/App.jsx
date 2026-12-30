@@ -16,6 +16,7 @@ import AuthenticatedUser from "./pages/AuthenticatedUser/AuthenticatedUser"
 import NetworkError from "./Components/AlertComponents/NetworkError"
 
 import Profile from "./pages/AuthenticatedUser/Profile"
+import PublicProfile from "./pages/AuthenticatedUser/PublicProfile"
 import DashboardHome from "./pages/AuthenticatedUser/DashboardHome"
 import AdminPage from "./pages/AdminUser/AdminHome"
 import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
@@ -89,6 +90,8 @@ const App = () => {
   <Route element={<ProtectedRoute guestsAllowed />}>
     <Route index element={<DashboardHome />} />
     <Route path="post/:postId" element={<PostView />} />
+    <Route path="live/:liveId" element={<LiveTradeView />} />
+    <Route path="profile/user/:profileId" element={<PublicProfile />} />
   </Route>
 
   {/* login required */}
@@ -98,7 +101,6 @@ const App = () => {
     <Route path="cart" element={<Cart />} />
     <Route path="new" element={<Create />} />
     <Route path="upload" element={<UploadVideo />} />
-    <Route path="live/:liveId" element={<LiveTradeView />} />
     <Route path="profile/*" element={<Profile />} />
     <Route path="admin" element={<AdminPage />} />
   </Route>
