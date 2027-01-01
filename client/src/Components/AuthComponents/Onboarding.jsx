@@ -7,7 +7,7 @@ import { useAuth } from "../../lib/AuthContext"
 const MIN_AGE = 13
 const PEOPLE_PER_PAGE = 3
 
-const Onboarding = () => {
+const Onboarding = ({ isModal = false }) => {
   const { user } = useAuth()
   const [step, setStep] = useState(1)
   const [birthDate, setBirthDate] = useState("")
@@ -59,6 +59,14 @@ useEffect(() => {
     })
 }, [user?.id])
 
+  useEffect(() => {
+    if (!isModal) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isModal])
 
   const handleAge = async (event) => {
     event.preventDefault()
@@ -133,11 +141,11 @@ useEffect(() => {
 
   const inputClass = "mt-1 w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm"
 
-  return step === 1 ? (
-    <div className="grid min-h-screen place-items-center bg-white p-6">
+  const content = step === 1 ? (
+    <div className={`grid place-items-center bg-white ${isModal ? "p-2" : "min-h-screen p-6"}`}>
       <Logo />
       <form onSubmit={handleAge} className="w-full max-w-sm space-y-4">
-        <h2 className="text-center text-2xl font-bold">Welcome to Vibes</h2>
+        <h2 id="onboarding-welcome-title" className="text-center text-2xl font-bold">Welcome to Vibes</h2>
         <label className="block text-sm text-zinc-700">
           Name
           <input
@@ -178,9 +186,9 @@ useEffect(() => {
       </form>
     </div>
   ) : (
-    <main className="min-h-screen bg-white px-4 pb-10 pt-7 sm:px-8">
+    <main className={`bg-white px-4 pb-10 pt-7 sm:px-8 ${isModal ? "" : "min-h-screen"}`}>
       <header className="relative flex min-h-14 items-center justify-center">
-        <h1 className="absolute left-1/2 w-[calc(100%-7rem)] -translate-x-1/2 text-center text-sm font-medium text-black sm:static sm:w-auto sm:translate-x-0 sm:px-28 sm:text-2xl">
+        <h1 id="onboarding-follow-title" className="absolute left-1/2 w-[calc(100%-7rem)] -translate-x-1/2 text-center text-sm font-medium text-black sm:static sm:w-auto sm:translate-x-0 sm:px-28 sm:text-2xl">
           At least follow three people
         </h1>
         <button
@@ -263,6 +271,23 @@ useEffect(() => {
         </p>
       )}
     </main>
+  )
+
+  if (!isModal) return content
+
+  return (
+    <div className="fixed inset-0 z-[13000] flex items-center justify-center bg-black/30 p-3 sm:p-6">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={step === 1 ? "onboarding-welcome-title" : "onboarding-follow-title"}
+        className={`max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto rounded-2xl bg-white shadow-xl sm:max-h-[calc(100dvh-3rem)] ${
+          step === 1 ? "max-w-md p-5 sm:p-8" : "max-w-6xl"
+        }`}
+      >
+        {content}
+      </section>
+    </div>
   )
 }
 

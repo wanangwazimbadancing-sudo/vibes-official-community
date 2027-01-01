@@ -90,7 +90,7 @@ const uploadWithProgress = (path, file, token, onProgress) =>
     xhr.send(file)
   })
 
-const UploadVideo = () => {
+const UploadVideo = ({ isModal = false, onClose }) => {
   const { user } = useAuth()
   const location = useLocation()
   const [files, setFiles] = useState([])
@@ -127,6 +127,24 @@ const UploadVideo = () => {
     activePreviewUrls.current.forEach((url) => URL.revokeObjectURL(url))
     activePreviewUrls.current.clear()
   }, [])
+
+  useEffect(() => {
+    if (!isModal) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isModal])
+
+  useEffect(() => {
+    if (!isModal) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !uploading) onClose?.()
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isModal, onClose, uploading])
 
   const replaceFiles = (nextFiles) => {
     const nextPreviews = nextFiles.map((file) => {
@@ -288,8 +306,8 @@ const UploadVideo = () => {
     }
   }
 
-  return (
-    <main className="mx-auto box-border w-full min-w-0 max-w-5xl p-4 sm:p-6 md:p-8">
+  const content = (
+    <>
       {toast?.type === "success" ? (
         <SuccessAlert key={toast.id} message={toast.message} />
       ) : toast ? (
@@ -300,7 +318,7 @@ const UploadVideo = () => {
         className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-12"
       >
         <div className="min-w-0 space-y-4">
-          <h1 className="text-2xl font-bold">Create a post</h1>
+          {!isModal && <h1 className="text-2xl font-bold">Create a post</h1>}
         <div className="w-full min-w-0 rounded-[28px] bg-zinc-50 p-3">
           <input
             id="post-media-upload"
@@ -488,6 +506,46 @@ const UploadVideo = () => {
         </button>
         </div>
       </form>
+    </>
+  )
+
+  if (isModal) {
+    return (
+      <div
+        className="fixed inset-0 z-[12000] flex items-center justify-center bg-black/50 p-3 sm:p-6"
+        onClick={(event) => {
+          if (event.target === event.currentTarget && !uploading) onClose?.()
+        }}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="upload-dialog-title"
+          className="w-full max-w-5xl overflow-hidden rounded-2xl bg-white text-zinc-900 shadow-2xl"
+        >
+          <header className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+            <h1 id="upload-dialog-title" className="text-xl font-semibold">Create a post</h1>
+            <button
+              type="button"
+              aria-label="Close upload dialog"
+              disabled={uploading}
+              onClick={onClose}
+              className="grid size-9 place-items-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="max-h-[calc(92dvh-4rem)] overflow-y-auto p-4 sm:p-6 md:p-8">
+            {content}
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  return (
+    <main className="mx-auto box-border w-full min-w-0 max-w-5xl p-4 sm:p-6 md:p-8">
+      {content}
     </main>
   )
 }

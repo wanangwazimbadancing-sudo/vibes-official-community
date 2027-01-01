@@ -1,9 +1,9 @@
-import {  Route, Routes } from "react-router-dom"
-import { useEffect, useState } from "react"
+import {  Route, Routes, useLocation, useNavigate } from "react-router-dom"
+import { useCallback, useEffect, useState } from "react"
 import ProtectedRoute from "./lib/ProtectedRoute";
 
-import SignUp from "./Components/AuthComponents/SignUp"
-import Login from "./Components/AuthComponents/Login"
+import AuthModalHost from "./Components/AuthComponents/AuthModalHost"
+import { AuthModalContext } from "./lib/AuthModalContext"
 import Verification from "./Components/AuthComponents/Verification"
 import PasswordReset from "./Components/AuthComponents/PasswordReset"
 
@@ -22,7 +22,6 @@ import AdminPage from "./pages/AdminUser/AdminHome"
 import LiveTradeView from "./Components/LiveTradeComponents/LiveTradeView"
 import MyStore from "./pages/AuthenticatedUser/MyStore"
 import ProductView from "./Components/ProductComponents/ProductView"
-import Create from "./pages/AuthenticatedUser/Create"
 import UpdatePassword from "./Components/AuthComponents/UpdatePassword";
 import Confirmed from "./Components/AuthComponents/Confirmed";
 import Onboarding from "./Components/AuthComponents/Onboarding";
@@ -30,8 +29,25 @@ import UploadVideo from "./pages/AuthenticatedUser/UploadVideo";
 import PostView from "./Components/LiveTradeComponents/PostView";
 import StoreGate from "./pages/AuthenticatedUser/StoreGate";
 import Cart from "./pages/AuthenticatedUser/Cart";
+import Messages from "./pages/AuthenticatedUser/Messages"
 
 const App = () => {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const backgroundLocation = location.state?.backgroundLocation
+  const [authModalMode, setAuthModalMode] = useState("login")
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  const openAuthModal = useCallback((mode = "login") => {
+    setAuthModalMode(mode)
+    setIsAuthModalOpen(true)
+  }, [])
+  const closeAuthModal = useCallback(() => setIsAuthModalOpen(false), [])
+  const authModalValue = {
+    mode: authModalMode,
+    isOpen: isAuthModalOpen,
+    openAuthModal,
+    closeAuthModal,
+  }
 
 //------------- internet connection
 
@@ -75,9 +91,10 @@ const App = () => {
 
   return (
 
+    <AuthModalContext.Provider value={authModalValue}>
     <div className="App">
 
-      <Routes>
+      <Routes location={backgroundLocation || location}>
 
 {/*----------------------  pages --------------------- */}
 
@@ -99,18 +116,16 @@ const App = () => {
     <Route path="store" element={<StoreGate><MyStore /></StoreGate>} />
     <Route path="store/:productId" element={<ProductView />} />
     <Route path="cart" element={<Cart />} />
-    <Route path="new" element={<Create />} />
+    <Route path="message" element={<Messages />} />
     <Route path="upload" element={<UploadVideo />} />
     <Route path="profile/*" element={<Profile />} />
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>
-<Route path="/welcome" element={<Onboarding />} />
+<Route path="/welcome" element={<Onboarding isModal />} />
 
         {/*------------ Auth Routes ----------------*/}
 
-      <Route path="/join" element={<SignUp />} />
-      <Route path="/login" element={<Login />} />
       <Route path="/resetpassword" element={<PasswordReset />} />
       <Route path="/verify" element={<Verification />} />
       <Route path="/passwordupdate" element={<UpdatePassword />} />
@@ -119,6 +134,21 @@ const App = () => {
    {/*------------------ error handlers ----------------- */}
       <Route path='*'  element={<PagenotFound/>}/>
     </Routes>
+    {backgroundLocation && (
+      <Routes>
+        <Route
+          path="/profile/user/:profileId"
+          element={<PublicProfile isModal onClose={() => navigate(-1)} />}
+        />
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/upload"
+            element={<UploadVideo isModal onClose={() => navigate(-1)} />}
+          />
+        </Route>
+      </Routes>
+    )}
+    <AuthModalHost />
 
 {/*----------- offline alert ----------- */}
 
@@ -126,6 +156,7 @@ const App = () => {
 
 
     </div>
+    </AuthModalContext.Provider>
 
 
 

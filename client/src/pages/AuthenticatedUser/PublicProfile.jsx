@@ -1,10 +1,19 @@
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { Store, Video } from "lucide-react"
+import { AtSign, Store, Video, X } from "lucide-react"
 import { supabase } from "../../lib/supabase"
+import { useAuth } from "../../lib/AuthContext"
+import { useAuthModal } from "../../lib/AuthModalContext"
+import { useFollow } from "../../lib/useFollow"
+import MessageButton from "../../Components/MessageButton"
+import VideoThumbnail from "../../Components/VideoThumbnail"
 
-const PublicProfile = () => {
+const PublicProfile = ({ isModal = false, onClose }) => {
   const { profileId } = useParams()
+  const dialogTitleId = useId()
+  const { user } = useAuth()
+  const { openAuthModal } = useAuthModal()
+  const follow = useFollow(profileId, Boolean(profileId))
   const [profile, setProfile] = useState(null)
   const [posts, setPosts] = useState([])
   const [products, setProducts] = useState([])
@@ -13,6 +22,22 @@ const PublicProfile = () => {
   const [error, setError] = useState("")
   const [storeError, setStoreError] = useState("")
   const loading = loadedProfileId !== profileId
+
+  useEffect(() => {
+    if (!isModal) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose?.()
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isModal, onClose])
 
   useEffect(() => {
     let cancelled = false
@@ -57,9 +82,7 @@ const PublicProfile = () => {
     }
   }, [profileId])
 
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-[900px] bg-white px-4 pb-10 pt-5 text-zinc-900">
-      {loading ? (
+  const profileContent = loading ? (
         <div role="status" aria-label="Loading profile" className="animate-pulse">
           <div className="mx-auto size-28 rounded-full bg-zinc-200" />
           <div className="mx-auto mt-4 h-6 w-40 rounded bg-zinc-200" />
@@ -84,7 +107,29 @@ const PublicProfile = () => {
               <h2 className="text-2xl font-semibold">
                 {profile.display_name || profile.username || "Profile"}
               </h2>
-              {profile.username && <p className="mt-1 text-sm text-zinc-500">@{profile.username}</p>}
+              
+              {profile.username && <p className="mt-1 text-sm text-zinc-500"><AtSign className="inline-block size-4" />{profile.username}</p>}
+              
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <MessageButton userId={profileId} />
+                {!follow.isOwn && (
+                  <button
+                    type="button"
+                    aria-label={`${follow.following ? "Unfollow" : "Follow"} ${profile.display_name || profile.username || "user"}`}
+                    aria-pressed={follow.following}
+                    onClick={() =>
+                      user ? follow.toggle() : openAuthModal("login")
+                    }
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                      follow.following
+                        ? "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+                        : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                    }`}
+                  >
+                    {follow.following ? "Following" : "Follow"}
+                  </button>
+                )}
+              </div>
               {profile.bio && <p className="mt-3 text-sm text-zinc-700">{profile.bio}</p>}
               <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 py-3">
                 <ProfileStat value={profile.followers_count ?? 0} label="Followers" />
@@ -116,7 +161,7 @@ const PublicProfile = () => {
                   }`}
                 >
                   <Icon size={22} aria-hidden="true" />
-                  {isSelected && <span className="absolute bottom-0 h-[3px] w-7 rounded-full bg-rose-500" />}
+                  {isSelected && <span className="absolute bottom-0 h-[3px] w-7 rounded-full bg-black" />}
                 </button>
               )
             })}
@@ -145,7 +190,42 @@ const PublicProfile = () => {
             ))}
           </section>
         </>
-      )}
+      )
+
+  if (isModal) {
+    return (
+      <div
+        className="fixed inset-0 z-[12000] flex items-center justify-center bg-black/50 p-3 sm:p-6"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose?.()
+        }}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dialogTitleId}
+          className="relative w-full max-w-[900px] overflow-hidden rounded-xl bg-white shadow-2xl"
+        >
+          <h2 id={dialogTitleId} className="sr-only">Profile view</h2>
+          <button
+            type="button"
+            aria-label="Close profile view"
+            onClick={onClose}
+            className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-zinc-700 shadow hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-900"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+          <div className="max-h-[92vh] overflow-y-auto px-4 pb-10 pt-5 text-zinc-900">
+            {profileContent}
+          </div>
+        </section>
+      </div>
+    )
+  }
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-[900px] bg-white px-4 pb-10 pt-5 text-zinc-900">
+      {profileContent}
     </main>
   )
 }
@@ -172,12 +252,9 @@ const PublicPost = ({ post }) => {
       {isImage ? (
         <img src={mediaUrl} alt={title} className="size-full object-cover" />
       ) : (
-        <video
+        <VideoThumbnail
           src={mediaUrl}
           poster={post.cover_url || undefined}
-          muted
-          playsInline
-          preload="metadata"
           className="size-full object-cover"
         />
       )}

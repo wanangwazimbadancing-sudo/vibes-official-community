@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Bot, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, Gift, Heart, MessageCircle, Play, Share, Volume2, VolumeX } from 'lucide-react'
 import { useLike } from '../../../lib/useLike'
 import { useShare } from '../../../lib/useShare'
@@ -7,7 +7,9 @@ import { useFollow } from '../../../lib/useFollow'
 import CardCreatorActions from '../../Pagecomponents/CardCreatorActions'
 import VibesGogglesModal from '../../Pagecomponents/VibesGogglesModal'
 import DeletePostButton from './DeletePostButton'
+import MessageButton from '../../MessageButton'
 import { useAuth } from '../../../lib/AuthContext'
+import { useAuthModal } from '../../../lib/AuthModalContext'
 const formatMediaTime = (time) => {
   if (!Number.isFinite(time) || time < 0) return '0:00'
 
@@ -27,7 +29,7 @@ const LiveTradePlayer = ({
   isProfilePost = false,
 }) => {
   const { user } = useAuth()
-  const navigate = useNavigate()
+  const { openAuthModal } = useAuthModal()
   const [playbackError, setPlaybackError] = useState('')
   const [shareStatus, setShareStatus] = useState('')
   const [isFollowing, setIsFollowing] = useState(false)
@@ -47,6 +49,7 @@ const LiveTradePlayer = ({
   const [isGogglesModalOpen, setIsGogglesModalOpen] = useState(false)
   const [isVideoPlaying, setIsVideoPlaying] = useState(isActive)
   const [isVideoMuted, setIsVideoMuted] = useState(false)
+  const [isVideoLoading, setIsVideoLoading] = useState(isActive && !liveTrade.images?.length)
   const [currentTime, setCurrentTime] = useState(0)
   const [videoDuration, setVideoDuration] = useState(0)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
@@ -56,7 +59,7 @@ const LiveTradePlayer = ({
   const likeCount = liveTrade.isPost ? postLike.count : 1_000_000 + (isLiked ? 1 : 0)
   const commentCount = liveTrade.comments ?? liveTrade.viewers
   const shareCount = liveTrade.isPost ? postShare.count : liveTrade.shares ?? 2_000
-  const requireLogin = () => navigate('/login')
+  const requireLogin = () => openAuthModal('login')
 
   const formatCount = (count) => {
     if (count >= 1_000_000) return `${Math.floor(count / 1_000_000)}M`
@@ -312,6 +315,17 @@ const shareLiveTrade = async () => {
   loop
   playsInline
   preload={isActive ? 'auto' : 'none'}
+      onLoadStart={() => {
+        setIsVideoLoading(true)
+        setPlaybackError('')
+      }}
+      onWaiting={() => setIsVideoLoading(true)}
+      onCanPlay={() => setIsVideoLoading(false)}
+      onPlaying={() => setIsVideoLoading(false)}
+      onError={() => {
+        setIsVideoLoading(false)
+        setPlaybackError('Video could not be loaded.')
+      }}
         onPlay={() => setIsVideoPlaying(true)}
         onPause={() => setIsVideoPlaying(false)}
         onVolumeChange={(event) => setIsVideoMuted(event.currentTarget.muted)}
@@ -322,6 +336,12 @@ const shareLiveTrade = async () => {
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         className="absolute inset-0 size-full object-cover"
       />
+      )}
+
+      {isActive && !liveTrade.images?.length && isVideoLoading && (
+        <div role="status" aria-label="Loading video" className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+          <span aria-hidden="true" className="size-10 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+        </div>
       )}
 
       {isActive && !liveTrade.images?.length && (
@@ -418,6 +438,7 @@ const shareLiveTrade = async () => {
                   {following ? 'Following' : 'Follow'}
                 </button>
               )}
+              <MessageButton userId={liveTrade.ownerId} className="pointer-events-auto ml-auto shrink-0" />
             </div>
       </div>
 
@@ -492,32 +513,38 @@ const shareLiveTrade = async () => {
           </div>
           {liveTrade.isPost ? (
             !hideFollow && (
-              <CardCreatorActions
-                creatorName={liveTrade.host}
-                isFollowing={following}
-                isSubscribed={isSubscribed}
-                onToggleFollow={toggleFollow}
-                onSubscribe={() => setIsSubscribed(true)}
-                onRequireLogin={requireLogin}
-                menuPlacement="top"
-                hideSubscribe
-                postId={liveTrade.id}
-              />
+              <div className="flex shrink-0 items-center gap-2">
+                <CardCreatorActions
+                  creatorName={liveTrade.host}
+                  isFollowing={following}
+                  isSubscribed={isSubscribed}
+                  onToggleFollow={toggleFollow}
+                  onSubscribe={() => setIsSubscribed(true)}
+                  onRequireLogin={requireLogin}
+                  menuPlacement="top"
+                  hideSubscribe
+                  postId={liveTrade.id}
+                />
+                <MessageButton userId={liveTrade.ownerId} />
+              </div>
             )
           ) : (
-            <button
-              type="button"
-              aria-pressed={following}
-              onClick={toggleFollow}
-              hidden={hideFollow}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-                following
-                  ? 'bg-zinc-200 text-zinc-600'
-                  : 'bg-black text-white hover:bg-black/80'
-              }`}
-            >
-              {following ? 'Following' : 'Follow'}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={following}
+                onClick={toggleFollow}
+                hidden={hideFollow}
+                className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                  following
+                    ? 'bg-zinc-200 text-zinc-600'
+                    : 'bg-black text-white hover:bg-black/80'
+                }`}
+              >
+                {following ? 'Following' : 'Follow'}
+              </button>
+              <MessageButton userId={liveTrade.ownerId} />
+            </div>
           )}
         </div>
       </aside>

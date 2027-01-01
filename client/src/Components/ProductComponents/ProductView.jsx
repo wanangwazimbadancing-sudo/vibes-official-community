@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase"
 import PageLoader from "../Loaders/PageLoader"
 import PagenotFound from "../AlertComponents/PagenotFound"
 import FailureAlert from "../AlertComponents/FailureAlert"
+import MessageButton from "../MessageButton"
 
 const visibleProductTabs = productTabs.filter((tab) => tab.id !== "discussion")
 
@@ -160,6 +161,7 @@ const ProductDetails = ({ product }) => {
               </h1>
               <p className="mt-1 text-[15px] text-[#8b8b8b]">{product.category}</p>
               <p className="mt-4 text-[24px] font-semibold leading-tight text-[#111]">{productPrice}</p>
+              <MessageButton userId={product.stores?.owner_id} className="mt-3" />
               <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#333]">
                 {product.description}
               </p>

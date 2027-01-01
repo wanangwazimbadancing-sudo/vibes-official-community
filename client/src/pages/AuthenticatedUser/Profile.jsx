@@ -8,6 +8,7 @@ import ViewProfile from "./ViewProfile"
 import PageLoader from "../../Components/Loaders/PageLoader"
 import CardGridSkeleton from "../../Components/Loaders/CardGridSkeleton"
 import DeletePostButton from "../../Components/LiveTradeComponents/LiveTradeViewer/DeletePostButton"
+import VideoThumbnail from "../../Components/VideoThumbnail"
 
 const profileTabs = [
   { id: "videos", label: "Videos", Icon: Video },
@@ -26,7 +27,8 @@ const toggleSetValue = (setValues, value) => {
 
 const Profile = () => {
   const { user } = useAuth()
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
   const [loadedUserId, setLoadedUserId] = useState(null)
@@ -434,7 +436,7 @@ const Profile = () => {
                     </p>
                     <button
                       type="button"
-                      onClick={() => navigate("/upload")}
+                      onClick={() => navigate("/upload", { state: { backgroundLocation: location } })}
                       className="mt-8 rounded-xl bg-black px-5 py-3 text-base font-medium text-white transition hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                     >
                       Upload a Video
@@ -481,7 +483,9 @@ const Profile = () => {
                     </p>
                     <button
                       type="button"
-                      onClick={() => navigate("/upload", { state: { postType: "product" } })}
+                      onClick={() => navigate("/upload", {
+                        state: { postType: "product", backgroundLocation: location },
+                      })}
                       className="mt-8 rounded-xl bg-black px-5 py-3 text-base font-medium text-white transition hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
                     >
                       Add a Product
@@ -621,12 +625,9 @@ const ProfileVideoCard = ({ item, isFavorite, onToggleFavorite, showDelete = fal
           {isImage ? (
             <img src={mediaUrl} alt={title} className="size-full object-cover" />
           ) : (
-            <video
+            <VideoThumbnail
               src={mediaUrl}
-              muted
-              loop
-              playsInline
-              preload="metadata"
+              poster={item.cover_url || undefined}
               className="size-full object-cover"
             />
           )}

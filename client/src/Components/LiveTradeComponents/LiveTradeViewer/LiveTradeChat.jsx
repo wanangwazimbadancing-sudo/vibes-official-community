@@ -4,11 +4,13 @@ import { Bot, Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 import gogglesGifts from '../../../data/gogglesGifts'
 import { useAuth } from '../../../lib/AuthContext'
+import { useAuthModal } from '../../../lib/AuthModalContext'
 
 const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const requireLogin = () => navigate('/login')
+  const { openAuthModal } = useAuthModal()
+  const requireLogin = () => openAuthModal('login')
   const [messages, setMessages] = useState(liveTrade.messages ?? initialMessages)
   const [messageText, setMessageText] = useState('')
   const [likedMessageIds, setLikedMessageIds] = useState(() => new Set())

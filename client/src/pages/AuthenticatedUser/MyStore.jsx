@@ -1,5 +1,5 @@
 import {ArrowLeft,Heart,ShoppingBag,SlidersHorizontal,X} from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { supabase } from "../../lib/supabase"
 import { useAuth } from "../../lib/AuthContext"
@@ -19,6 +19,7 @@ const formatPrice = (item) => `K ${Number(item.price).toLocaleString()}`
 const MyStore = ({ showNavigation = true, profileView = false }) => {
 
   const { user } = useAuth()
+  const location = useLocation()
 const [products, setProducts] = useState([])
 const [loadedProductsUserId, setLoadedProductsUserId] = useState(null)
 const [productsError, setProductsError] = useState("")
@@ -140,7 +141,7 @@ useEffect(() => {
         {!profileView && (
           <Link
             to="/upload"
-            state={{ postType: "product" }}
+            state={{ postType: "product", backgroundLocation: location }}
             className="my-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-black px-4 text-sm font-semibold text-white transition hover:bg-zinc-800"
           >
             Add a product

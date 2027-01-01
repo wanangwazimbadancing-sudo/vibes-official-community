@@ -1,16 +1,14 @@
 import { signInWithGoogle } from "../../lib/auth";
-import { Link, useNavigate } from "react-router-dom"
-import Logo from "../NavBars/Logo"
-import AuthVideoPanel from "./AuthVideoPanel"
+import AuthModal from "./AuthModal"
 import { signUp } from "../../lib/auth"
 import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import FailureAlert from "../AlertComponents/FailureAlert";
 import SuccessAlert from "../AlertComponents/SuccessAlert";
-import ButtonSpinnerLoader from "../Loaders/ButtonSpinnerLoader";
+import { useAuthModal } from "../../lib/AuthModalContext"
 
 const SignUp = () => {
- const navigate = useNavigate()
+const { closeAuthModal } = useAuthModal()
 const [name, setName] = useState("")
 const [email, setEmail] = useState("")
 const [password, setPassword] = useState("")
@@ -28,7 +26,7 @@ const handleSubmit = async (event) => {
   try {
     const data = await signUp(name.trim(), email.trim(), password)
     if (data.session) {
-  navigate("/")
+  closeAuthModal()
 } else {
   setMessage("We've sent a link to your email. Click it to confirm your account.")
 }
@@ -52,14 +50,11 @@ const handleGoogleSignUp = async () => {
 }
 
   return (
-<div className="relative flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
-  <main className="flex w-full flex-col items-center justify-center px-4 py-8 lg:px-8">
-
-    <Logo />
-  <legend className="text-2xl font-bold mb-6">Create Account</legend>
+<AuthModal title="Create Account">
+  <main className="flex w-full flex-col items-center pt-2">
 
 
-            <form onSubmit={handleSubmit} className="text-zinc-300 max-w-[340px] mx-4 p-6 text-left text-sm">
+            <form onSubmit={handleSubmit} className="w-full max-w-[440px] text-left text-sm text-zinc-700">
 
 
               <fieldset>
@@ -68,7 +63,7 @@ const handleGoogleSignUp = async () => {
             <input id="username" value={name} onChange={(event) => {
               setName(event.target.value)
               if (error) setError("")
-            }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="text" placeholder="Enter Name" required />
+            }} className="mb-4 mt-1.5 w-full rounded border border-zinc-300 bg-zinc-100 px-3 py-3 text-zinc-900 placeholder:text-zinc-500 outline-none focus:border-indigo-500" type="text" placeholder="Enter Name" required />
             
 
             {/* ------------- email input field ---------------- */}
@@ -76,7 +71,7 @@ const handleGoogleSignUp = async () => {
             <input id="email" value={email} onChange={(event) => {
               setEmail(event.target.value)
               if (error) setError("")
-            }} className="w-full border mt-1.5 mb-4 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 px-3 focus:border-indigo-500" type="email" placeholder="Enter email" required />
+            }} className="mb-4 mt-1.5 w-full rounded border border-zinc-300 bg-zinc-100 px-3 py-3 text-zinc-900 placeholder:text-zinc-500 outline-none focus:border-indigo-500" type="email" placeholder="Enter email" required />
             
             {error && <FailureAlert message={error} />}
             {message && <SuccessAlert message={message} />}
@@ -89,13 +84,13 @@ const handleGoogleSignUp = async () => {
                  if (error) setError("")
                }}
              minLength={6}
-              className="w-full border border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 outline-none rounded py-2.5 pl-3 pr-10 focus:border-indigo-500" placeholder="Enter password" required />
+              className="w-full rounded border border-zinc-300 bg-zinc-100 py-3 pl-3 pr-10 text-zinc-900 placeholder:text-zinc-500 outline-none focus:border-indigo-500" placeholder="Enter password" required />
                <button
                  type="button"
                  onClick={() => setShowPassword((visible) => !visible)}
                  aria-label={showPassword ? "Hide password" : "Show password"}
                  aria-pressed={showPassword}
-                 className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 hover:text-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+                 className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-600 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
                >
                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                </button>
@@ -104,7 +99,7 @@ const handleGoogleSignUp = async () => {
 
             <div className="w-full flex justify-center items-center "> 
             
-            <button disabled={loading} aria-busy={loading} type="submit" className="my-3 w-full inline-flex items-center justify-center gap-2 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded font-medium disabled:cursor-wait disabled:opacity-70">
+            <button disabled={loading} aria-busy={loading} type="submit" className="my-3 inline-flex w-full items-center justify-center gap-2 rounded bg-black px-5 py-3 font-medium text-white disabled:cursor-wait disabled:opacity-70">
               {loading && <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-current border-r-transparent animate-spin" />}
               {loading ? "Creating account..." : "Register"}
             </button>
@@ -114,9 +109,6 @@ const handleGoogleSignUp = async () => {
             </div>
               </fieldset>
 
-have an account ?<Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]/60 text-blue-500 underline"> login</Link>
-
-
         </form>
 
         <button
@@ -124,7 +116,7 @@ have an account ?<Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]
           type="button"
           disabled={googleLoading}
           aria-busy={googleLoading}
-          className="mx-4 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
+          className="mt-5 flex w-full max-w-[420px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-4 font-medium text-gray-500 transition-colors hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
           aria-label="Sign up with Google"
         >
           {googleLoading ? (
@@ -140,21 +132,8 @@ have an account ?<Link to="/login" className="text-[#000]/60 dark:text-[#c1c1c1]
           {googleLoading ? "Loading..." : "Sign up with Google"}
         </button>
 
-        <button
-          type="button"
-          className="mx-4 my-2 flex w-full max-w-[280px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-3 font-medium text-gray-500 transition-colors hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
-          aria-label="Sign up with facebook"
-        >
-          <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
-            <path fill="#1877F2" d="M24 4C12.95 4 4 12.95 4 24c0 9.93 7.16 18.13 16.5 19.8v-14h-5v-6.8h5v-5c0-5 3-7.8 7.6-7.8 2.2 0 4.5.4 4.5.4v5h-2.6c-2.6 0-3.4 1.6-3.4 3.2v3.8h6l-.8 6.8h-5v14C36.84 42.13 44 33.93 44 24c0-11.05-8.95-20-20-20z" />
-          </svg>
-          Sign up with facebook
-        </button>
-
   </main>
-  <AuthVideoPanel />
-        
-</div>
+  </AuthModal>
   )
 }
 

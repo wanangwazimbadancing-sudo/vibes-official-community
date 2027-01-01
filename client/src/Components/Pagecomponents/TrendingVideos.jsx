@@ -1,10 +1,11 @@
 import { usePosts } from '../../lib/usePosts'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import CardGridSkeleton from '../Loaders/CardGridSkeleton'
 import { Bot, Flame, Heart } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useFollow } from '../../lib/useFollow'
 import CardCreatorActions from './CardCreatorActions'
+import VideoThumbnail from '../VideoThumbnail'
 import { supabase } from '../../lib/supabase'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -12,6 +13,8 @@ const LIKE_PAGE_SIZE = 1000
 
 const PostCard = ({ post, likeCount }) => {
   const [isSubscribed, setIsSubscribed] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
   const follow = useFollow(post.owner_id, true)
   const name = post.owner?.display_name || post.owner?.username || 'Vibes member'
 
@@ -23,7 +26,7 @@ const PostCard = ({ post, likeCount }) => {
     <img src={post.video_url} alt={post.caption || 'Photo'} loading="lazy"
       className="h-full w-full object-cover" />
   ) : (
-    <video src={post.video_url} muted playsInline preload="metadata"
+    <VideoThumbnail src={post.video_url} poster={post.cover_url}
       className="h-full w-full bg-black object-cover" />
   )}
 </Link>
@@ -45,7 +48,27 @@ const PostCard = ({ post, likeCount }) => {
         )}
       </div>
       <div className="mt-3 flex min-w-0 items-center gap-3">
-        {post.owner?.avatar_url ? (
+        {post.owner_id ? (
+          <button
+            type="button"
+            onClick={() =>
+              navigate(`/profile/user/${encodeURIComponent(post.owner_id)}`, {
+                state: { backgroundLocation: location },
+              })
+            }
+            aria-label={`View ${name}'s profile`}
+            aria-haspopup="dialog"
+            className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+          >
+            {post.owner?.avatar_url ? (
+              <img src={post.owner.avatar_url} alt="" className="size-9 rounded-full object-cover" />
+            ) : (
+              <span className="grid size-9 place-items-center rounded-full bg-zinc-200 text-sm font-semibold">
+                {name[0].toUpperCase()}
+              </span>
+            )}
+          </button>
+        ) : post.owner?.avatar_url ? (
           <img src={post.owner.avatar_url} alt="" className="size-9 rounded-full object-cover" />
         ) : (
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold">
@@ -54,7 +77,17 @@ const PostCard = ({ post, likeCount }) => {
         )}
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{post.caption || post.category}</h3>
-          <p className="truncate text-sm text-zinc-500">{name}</p>
+          {post.owner_id ? (
+            <Link
+              to={`/profile/user/${encodeURIComponent(post.owner_id)}`}
+              aria-label={`View ${name}'s profile`}
+              className="block truncate text-sm text-zinc-500 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-zinc-900"
+            >
+              {name}
+            </Link>
+          ) : (
+            <p className="truncate text-sm text-zinc-500">{name}</p>
+          )}
         </div>
         {!follow.isOwn && (
           <CardCreatorActions
@@ -146,7 +179,7 @@ const PostCategories = () => {
       <section id="TrendingPosts" className="py-6" aria-labelledby="trending-posts-heading">
         <h2 id="trending-posts-heading" className="mb-5 flex items-center gap-2 text-xl font-semibold text-zinc-900">
           Trending
-          <Flame size={20} className="text-orange-500" aria-hidden="true" />
+          <Flame size={20} fill='#a4a4a4' stroke='#a4a4a4' aria-hidden="true" />
         </h2>
         {trendingFetchError && <p className="text-sm text-red-500">{trendingFetchError}</p>}
         {trendingLoading ? (

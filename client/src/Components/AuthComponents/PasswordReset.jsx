@@ -1,7 +1,7 @@
 import { sendResetEmail } from "../../lib/auth";
-import { Link } from "react-router-dom"
 import Logo from "../NavBars/Logo"
 import { useState } from "react";
+import { useAuthModal } from "../../lib/AuthModalContext"
 
 
 const PasswordReset = () => {
@@ -10,6 +10,7 @@ const PasswordReset = () => {
   const [error, setError] = useState("");
 
 const [message, setMessage] = useState("");
+const { openAuthModal } = useAuthModal()
 
 const handleSubmit = async (event) => {
   event.preventDefault();
@@ -37,7 +38,7 @@ const handleSubmit = async (event) => {
             {error && <p className="mt-2 text-red-400" role="alert">{error}</p>}
             {message && <p className="mt-2 text-green-500">{message}</p>}
             <button type="submit" className="w-full my-3 bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] py-2 px-5 rounded font-medium">Send Email</button>
-            <p className="text-center mt-4">Don’t have an account? <Link to="/join" className="text-[#000]/60 dark:text-[#c1c1c1]/60">Signup Now</Link></p>
+            <p className="text-center mt-4">Don’t have an account? <button type="button" onClick={() => openAuthModal("signup")} className="text-blue-500 underline">Signup Now</button></p>
         </form>
 
 </div>

@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {Menu, X} from "lucide-react"
 import videoClipImage from "../../assets/Photos/VideoClip.svg";
+import { useAuthModal } from "../../lib/AuthModalContext"
 
 const HeroSection = () => {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const { openAuthModal } = useAuthModal()
 
     return (
         <>
@@ -29,9 +31,9 @@ const HeroSection = () => {
                                 <X />
                             </button>
                         </div>
-                        <Link to="/join" className="hidden md:flex items-center gap-2 rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-[#ffffff] transition hover:bg-[#27272a] cursor-pointer group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
+                        <button type="button" onClick={() => openAuthModal("signup")} className="hidden md:flex items-center gap-2 rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-[#ffffff] transition hover:bg-[#27272a] cursor-pointer group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
                             Get Started
-                        </Link>
+                        </button>
                         <button id="open-menu" onClick={() => setMobileOpen(true)} className="md:hidden  p-2  transition   dark:text-white  aspect-square font-medium">
                             <Menu />
                         </button>
@@ -54,7 +56,7 @@ const HeroSection = () => {
                 </p>
 
                 <div className='flex gap-4 mt-8'>
-                    <Link to="/join" className="cursor-pointer rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-white transition hover:bg-[#27272a] group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
+                    <button type="button" onClick={() => openAuthModal("signup")} className="cursor-pointer rounded-sm bg-[#18181b] px-6 py-2.5 text-sm text-white transition hover:bg-[#27272a] group dark:bg-[#f4f4f5] dark:text-[#18181b] dark:hover:bg-[#e4e4e7]">
                          <div className="relative overflow-hidden">
                             <span className="block transition-transform duration-200 group-hover:-translate-y-full">
                                 Join Vibes
@@ -63,7 +65,7 @@ const HeroSection = () => {
                                 Join Vibes
                             </span>
                         </div>
-                    </Link>
+                    </button>
                     <a href="#About" className="cursor-pointer rounded-sm border border-[#d4d4d8] px-6 py-2.5 text-sm text-[#18181b] transition duration-300 hover:scale-105 active:scale-100 dark:border-[#52525b] dark:text-[#f4f4f5]">
                         Explore features
                     </a>

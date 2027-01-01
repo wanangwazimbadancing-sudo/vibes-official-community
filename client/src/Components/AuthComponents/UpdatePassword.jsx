@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Logo from '../NavBars/Logo'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import AuthVideoPanel from './AuthVideoPanel'
 import { updatePassword, signOut } from '../../lib/auth'
 
 
@@ -54,8 +53,8 @@ if (done) {
 
 
   return (
-    <div className="relative flex min-h-screen w-full bg-white lg:grid lg:grid-cols-2 lg:gap-6 lg:p-6">
-      <main className="flex w-full flex-col items-center justify-center px-4 py-8 lg:px-8">
+    <div className="flex min-h-screen w-full items-center justify-center bg-white px-4 py-8">
+      <main className="flex w-full flex-col items-center">
         <Logo />
         <h2 className="text-2xl font-bold mb-6">Update Password</h2>
 
@@ -81,7 +80,6 @@ if (done) {
           </button>
         </form>
       </main>
-      <AuthVideoPanel />
     </div>
   )
 }

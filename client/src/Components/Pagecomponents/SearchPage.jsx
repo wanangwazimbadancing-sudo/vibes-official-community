@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { supabase } from "../../lib/supabase"
+import VideoThumbnail from "../VideoThumbnail"
 
 const categories = ["All", "Posts"]
 const POST_FIELDS = "*, products(id, title, price, image_url)"
@@ -272,13 +273,9 @@ const SearchPage = ({ isOpen, onClose }) => {
                         className="size-10 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <video
+                      <VideoThumbnail
                         src={item.video_url}
-                        poster={item.cover_url || undefined}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        aria-hidden="true"
+                        poster={item.cover_url}
                         className="size-10 shrink-0 rounded-lg bg-zinc-200 object-cover"
                       />
                     )}

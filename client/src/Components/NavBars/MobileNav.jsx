@@ -36,7 +36,6 @@ const MobileNav = ({ onOpenSearch}) => {
     >
       {mobileNavigationItems.map(({ label, icon: Icon, to }) => {
         const active = Boolean(to) && location.pathname === to
-        const isCreate = label === "New"
         const isProfile = label === "Profile"
         const className = `flex min-w-0 flex-col items-center gap-1 text-[11px] leading-none transition-colors ${
           active ? "font-semibold text-black" : "text-zinc-400"
@@ -44,11 +43,7 @@ const MobileNav = ({ onOpenSearch}) => {
         const contents = (
           <>
             <span
-              className={
-                isCreate
-                  ? "grid size-10 place-items-center translate-y-1.5 rounded-md bg-[#171717] text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
-                  : "grid size-9 place-items-center"
-              }
+              className="grid size-9 place-items-center"
             >
               {isProfile && avatarUrl ? (
                 <img
@@ -59,16 +54,13 @@ const MobileNav = ({ onOpenSearch}) => {
               ) : (
                 <Icon
                   onClick={() => scrollTo(0, 0)}
-                  size={isCreate ? 26 : 22}
-                  strokeWidth={isCreate ? 1.8 : active ? 2.3 : 1.5}
-                  fill={active && !isCreate ? "currentColor" : "none"}
+                  size={22}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               )}
             </span>
-            {!isCreate && (
-              <span className={`truncate ${active ? "font-black text-[14px]" : ""}`}>{label}</span>
-            )}
+<span className={`truncate ${active ? "font-black text-[14px]" : ""}`}>{label}</span>
           </>
         )
 
@@ -76,6 +68,9 @@ const MobileNav = ({ onOpenSearch}) => {
           <Link
             key={label}
             to={to}
+            state={to === "/upload" && location.pathname !== "/upload"
+              ? { backgroundLocation: location }
+              : undefined}
             aria-current={active ? "page" : undefined}
             className={className}
           >

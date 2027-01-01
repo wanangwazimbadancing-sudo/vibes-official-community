@@ -9,7 +9,7 @@ const AuthenticatedUser = () => {
   const { pathname } = useLocation()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const showTopNav = pathname === "/"
-  const showMobileNav = !pathname.startsWith("/live/")
+  const showMobileNav = !pathname.startsWith("/live/") && pathname !== "/message"
   const openSearch = useCallback(() => setIsSearchOpen(true), [])
   const closeSearch = useCallback(() => setIsSearchOpen(false), [])
 

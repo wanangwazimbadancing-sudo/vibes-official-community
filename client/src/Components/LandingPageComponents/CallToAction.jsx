@@ -1,6 +1,7 @@
-import { Link } from "react-router-dom"
+import { useAuthModal } from "../../lib/AuthModalContext"
 
 const CallToAction = () => {
+const { openAuthModal } = useAuthModal()
 
 return (
   <div className="md:w-[70vw] lg:w-[70vw] mx-2 md:mx-auto p-px  bg-zinc-800 my-12 md:my-16">
@@ -12,10 +13,8 @@ return (
                      
                 </h2>
                 <p className="text-zinc-400 mt-2 max-w-lg max-md:text-sm">Achieve your goals fast, safe automated tools</p>
-                <button type="button" className="bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] text-sm px-5 py-2.5 font-medium mt-4 hover:bg-indigo-500 hover:scale-105 active:scale-95 transition-all duration-300">
-                    <Link to="/join" className="flex items-center gap-2">
-                        Join Now
-                    </Link>
+                <button type="button" onClick={() => openAuthModal("signup")} className="bg-[#000] text-[#fff] dark:bg-[#fff] dark:text-[#000] text-sm px-5 py-2.5 font-medium mt-4 hover:bg-indigo-500 hover:scale-105 active:scale-95 transition-all duration-300">
+                    Join Now
                 </button>
             </div>
         </div>

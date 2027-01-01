@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, MoreVertical } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/AuthContext'
+import { useAuthModal } from '../../lib/AuthModalContext'
 
 const REPORT_REASONS = ['Spam', 'Scam or fake product', 'Nudity', 'Violence', 'Hate or harassment', 'Other']
 
@@ -19,7 +19,7 @@ const CardCreatorActions = ({
   onRequireLogin,
 }) => {
   const { user } = useAuth()
-  const navigate = useNavigate()
+  const { openAuthModal } = useAuthModal()
   const [isSubscribeModalOpen, setIsSubscribeModalOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
@@ -28,7 +28,7 @@ const CardCreatorActions = ({
   const menuRef = useRef(null)
   const requireLogin = () => {
     if (onRequireLogin) onRequireLogin()
-    else navigate('/login')
+    else openAuthModal('login')
   }
 
   useEffect(() => {

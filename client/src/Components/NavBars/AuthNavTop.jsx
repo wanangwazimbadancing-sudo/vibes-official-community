@@ -1,8 +1,9 @@
 import {Hand, Inbox, RectangleGoggles} from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from "../../lib/AuthContext"
+import { useAuthModal } from "../../lib/AuthModalContext"
 import { signOut } from "../../lib/auth"
 import { getInboxActivityCount, markInboxActivityRead } from "../../lib/inboxActivity"
 import { supabase } from "../../lib/supabase"
@@ -13,13 +14,13 @@ import VibesGogglesModal from '../Pagecomponents/VibesGogglesModal'
 const AuthNavTop = () => {
 
   const { user } = useAuth()
+  const { openAuthModal } = useAuthModal()
   const userId = user?.id
   const [avatar, setAvatar] = useState(null)
   const [loadedAvatarUserId, setLoadedAvatarUserId] = useState(null)
   const avatarUrl = user?.id && avatar?.userId === user.id ? avatar?.url || "" : ""
   const avatarLoading = Boolean(user?.id && loadedAvatarUserId !== user.id)
   const location = useLocation()
-  const navigate = useNavigate()
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -82,7 +83,7 @@ const AuthNavTop = () => {
     try {
       await signOut()
       setLogoutDialogOpen(false)
-      navigate("/login")
+      openAuthModal("login")
     } catch {
       setLogoutError("Unable to log out. Please try again.")
     } finally {
@@ -98,7 +99,7 @@ const AuthNavTop = () => {
 
   const openInbox = () => {
     if (!user?.id) {
-      navigate("/login")
+      openAuthModal("login")
       return
     }
 
@@ -125,7 +126,7 @@ const AuthNavTop = () => {
 
                     <button
                       type="button"
-                      onClick={() => user ? setGogglesModalOpen(true) : navigate("/login")}
+                      onClick={() => user ? setGogglesModalOpen(true) : openAuthModal("login")}
                       aria-label="Buy Vibes Goggles"
                       className="grid size-8 place-items-center rounded-full transition hover:bg-zinc-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
                     >
@@ -210,13 +211,14 @@ const AuthNavTop = () => {
           )}
         </div>
       ) : (
-        <Link
-          to="/login"
+        <button
+          type="button"
+          onClick={() => openAuthModal("login")}
           title="Login"
           className="hidden lg:flex h-10 items-center rounded-sm bg-black px-4 py-2 text-sm text-white transition active:scale-95"
         >
           Login
-        </Link>
+        </button>
       )}
 
       {logoutDialogOpen && createPortal(
