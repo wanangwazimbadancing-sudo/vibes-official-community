@@ -1,9 +1,8 @@
 import { createPortal } from "react-dom"
-import { useLocation, useNavigate } from "react-router-dom"
+import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { useState } from "react"
 import {AlignRight,ArrowLeft} from "lucide-react"
 import { deleteAccount } from "../../lib/auth"
-import ProfileMessages from "../../Components/ProfileComponents/ProfileMessages"
 import { tabContent, tabHeadings, tabs, tabRoutes } from "./ViewProfileDummydata/ViewProfileDummydata"
 
 
@@ -19,7 +18,7 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [deletingAccount, setDeletingAccount] = useState(false)
   const [deleteError, setDeleteError] = useState("")
-  const ActiveTab = tabContent[activeTab] || ProfileMessages
+  const ActiveTab = tabContent[activeTab]
   const [heading, description] = tabHeadings[activeTab] || ["Settings", "Manage your account settings."]
 
   const handleDeleteAccount = async () => {
@@ -158,7 +157,11 @@ const ViewProfile = ({ profile, onSaved, onCancel }) => {
               </button>
             )}
           </div>
-          <ActiveTab profile={profile} onSaved={onSaved} onCancel={onCancel} />
+          {ActiveTab ? (
+            <ActiveTab profile={profile} onSaved={onSaved} onCancel={onCancel} />
+          ) : (
+            <Navigate to="/profile/edit" replace />
+          )}
         </section>
       </div>
 

@@ -42,10 +42,21 @@ const toTrade = (post) => {
 const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext, isProfilePost }) => {
   const { user } = useAuth()
   const { comments, send, remove } = useComments(post.id, isActive)
-  const messages = comments.map((c) => ({
-    ...c,
-    canDelete: Boolean(user) && (c.userId === user.id || post.owner_id === user.id),
-  }))
+  const canDelete = (comment) => (
+    Boolean(user) && (comment.userId === user.id || post.owner_id === user.id)
+  )
+  const commentsById = new Map(comments.map((comment) => [
+    comment.id,
+    { ...comment, canDelete: canDelete(comment), replies: [] },
+  ]))
+  const messages = []
+  commentsById.forEach((comment) => {
+    if (comment.parentId && commentsById.has(comment.parentId)) {
+      commentsById.get(comment.parentId).replies.push(comment)
+    } else {
+      messages.push(comment)
+    }
+  })
   const trade = { ...toTrade(post), comments: comments.length, messages, onSend: send, onDelete: remove }
 
   return (

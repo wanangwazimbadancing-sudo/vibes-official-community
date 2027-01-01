@@ -77,7 +77,6 @@ export default function Security() {
 
   return (
     <main className="mx-auto w-full max-w-md space-y-8 p-6">
-      <h1 className="text-2xl font-bold">Security</h1>
       {message && <p role="status" className="text-sm text-zinc-600">{message}</p>}
 
       <section className="space-y-3">

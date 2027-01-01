@@ -13,13 +13,16 @@ export function useComments(postId, enabled) {
 
     const ids = [...new Set(data.map((c) => c.user_id))]
     const { data: people } = await supabase.from('public_profiles')
-      .select('id, username, display_name').in('id', ids)
+      .select('id, username, display_name, avatar_url').in('id', ids)
 
     setComments(data.map((c) => {
       const person = people?.find((p) => p.id === c.user_id)
       return {
         id: c.id,
         userId: c.user_id,
+        parentId: c.parent_id ?? null,
+        username: person?.username || '',
+        avatarUrl: person?.avatar_url || '',
         author: person?.display_name || person?.username || 'Vibes member',
         text: c.body,
         time: new Date(c.created_at).toLocaleDateString(),
@@ -31,9 +34,9 @@ export function useComments(postId, enabled) {
     if (enabled) load()
   }, [enabled, load])
 
-  const send = async (body) => {
+  const send = async (body, parentId = null) => {
     const { error } = await supabase.from('comments')
-      .insert({ post_id: postId, user_id: user.id, body })
+      .insert({ post_id: postId, user_id: user.id, body, parent_id: parentId })
     if (error) {
       alert(error.message)
       return false

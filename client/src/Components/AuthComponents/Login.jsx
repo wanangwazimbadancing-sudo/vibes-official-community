@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import AuthModal from "./AuthModal"
 import { useState } from "react"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, Fingerprint } from "lucide-react"
 import { signIn, signInWithGoogle } from "../../lib/auth";
 import { useAuthModal } from "../../lib/AuthModalContext"
 import { supabase } from "../../lib/supabase"
@@ -128,8 +128,9 @@ const handlePasskeySignIn = async () => {
           type="button"
           disabled={passkeyLoading}
           aria-busy={passkeyLoading}
-          className="mt-3 w-full max-w-[420px] rounded-full border border-zinc-300 px-4 py-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70"
+          className="mt-5 flex w-full max-w-[420px] items-center justify-center gap-3 rounded-full bg-gray-100 px-4 py-4 font-medium text-gray-500 transition-colors hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-wait disabled:opacity-70"
         >
+          <Fingerprint className="h-5 w-5" />
           {passkeyLoading ? "Connecting..." : "Sign in with a passkey"}
         </button>
 

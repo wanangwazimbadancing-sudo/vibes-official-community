@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bot, Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
+import { Bot, ChevronDown, ChevronUp, Heart, Pin, SendHorizonal, Smile, X } from 'lucide-react'
 import { initialMessages } from '../../../assets/LiveTradeData'
 import gogglesGifts from '../../../data/gogglesGifts'
 import { useAuth } from '../../../lib/AuthContext'
@@ -13,6 +13,10 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const requireLogin = () => openAuthModal('login')
   const [messages, setMessages] = useState(liveTrade.messages ?? initialMessages)
   const [messageText, setMessageText] = useState('')
+  const [replyTarget, setReplyTarget] = useState(null)
+  const [replyText, setReplyText] = useState('')
+  const [replySending, setReplySending] = useState(false)
+  const [expandedThreadIds, setExpandedThreadIds] = useState(() => new Set())
   const [likedMessageIds, setLikedMessageIds] = useState(() => new Set())
   const [isOrderOpen, setIsOrderOpen] = useState(false)
   const [orderConfirmed, setOrderConfirmed] = useState(false)
@@ -23,6 +27,10 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
   const reactionIdRef = useRef(0)
   const chatMessagesRef = useRef(null)
   const dragStartRef = useRef(null)
+  const messageCount = list.reduce(
+    (count, message) => count + 1 + (message.replies?.length ?? 0),
+    0,
+  )
 
   useEffect(() => {
     const chatMessages = chatMessagesRef.current
@@ -32,7 +40,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
         behavior: 'smooth',
       })
     }
-  }, [list.length])
+  }, [messageCount])
 
   const sendMessage = async (event) => {
     event.preventDefault()
@@ -52,6 +60,55 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
       { id: Date.now(), author: 'You', text, },
     ])
     setMessageText('')
+  }
+
+  const startReply = (thread, target = thread) => {
+    if (!user) return requireLogin()
+    if (!liveTrade.isPost) {
+      setMessageText((current) => `${current}${current ? ' ' : ''}@${target.author} `)
+      return
+    }
+
+    setReplyTarget({
+      parentId: thread.id,
+      author: target.author,
+      username: target.username,
+    })
+    setExpandedThreadIds((current) => new Set(current).add(thread.id))
+    setReplyText('')
+  }
+
+  const toggleReplies = (commentId) => {
+    setExpandedThreadIds((current) => {
+      const next = new Set(current)
+      if (next.has(commentId)) next.delete(commentId)
+      else next.add(commentId)
+      return next
+    })
+    if (replyTarget?.parentId === commentId) {
+      setReplyTarget(null)
+      setReplyText('')
+    }
+  }
+
+  const sendReply = async (event) => {
+    event.preventDefault()
+    if (!user) return requireLogin()
+    const text = replyText.trim()
+    if (!text || !replyTarget) return
+
+    setReplySending(true)
+    try {
+      const mention = replyTarget.username || replyTarget.author.replace(/\s+/g, '')
+      if (await liveTrade.onSend(`@${mention} ${text}`, replyTarget.parentId)) {
+        setReplyTarget(null)
+        setReplyText('')
+      }
+    } catch (error) {
+      alert(error.message || 'Unable to send your reply.')
+    } finally {
+      setReplySending(false)
+    }
   }
 
   const sendHeartReaction = () => {
@@ -153,7 +210,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
         className="relative flex h-16 shrink-0 touch-none cursor-grab items-center justify-center border-b border-zinc-100 px-12 active:cursor-grabbing lg:touch-auto lg:cursor-default"
       >
         <span aria-hidden="true" className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-zinc-300 lg:hidden" />
-        <span className="absolute left-4 hidden text-xs text-zinc-500 lg:block">
+        <span className="absolute left-4 text-xs text-zinc-500">
           {liveTrade.comments?.toLocaleString() ?? liveTrade.viewers.toLocaleString()}
         </span>
         <div className="flex min-w-0 items-center gap-2">
@@ -229,10 +286,24 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
           <p className="text-sm text-zinc-500">No comments yet</p>
         ) : list.map((message, index) => {
           const isLiked = likedMessageIds.has(message.id)
+          const replyCount = message.replies?.length ?? 0
+          const isThreadExpanded = expandedThreadIds.has(message.id)
+          const isReplyingToThread = replyTarget?.parentId === message.id
           return (
-          <article key={message.id} className="flex items-start gap-2.5">
-            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
-              {message.author.slice(0, 1).toUpperCase()}
+          <div key={message.id} className="relative">
+          {liveTrade.isPost && (replyCount > 0 || isReplyingToThread) && (
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-4 top-8 w-px bg-zinc-300"
+            />
+          )}
+          <article className="flex items-start gap-2.5">
+            <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
+              {message.avatarUrl ? (
+                <img src={message.avatarUrl} alt="" className="size-full object-cover" />
+              ) : (
+                message.author.slice(0, 1).toUpperCase()
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <p className="break-words text-xs leading-5 text-zinc-800">
@@ -254,9 +325,7 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
                 <span>{message.time ?? '1m'}</span>
                 <button
                   type="button"
-                  onClick={() => user
-                    ? setMessageText((current) => `${current}${current ? ' ' : ''}@${message.author} `)
-                    : requireLogin()}
+                  onClick={() => startReply(message)}
                   className="hover:text-zinc-700"
                 >
                   Reply
@@ -289,6 +358,122 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
               {isLiked && <span className="text-[9px]">1</span>}
             </button>
           </article>
+          {liveTrade.isPost && replyCount > 0 && (
+            <button
+              type="button"
+              aria-expanded={isThreadExpanded}
+              onClick={() => toggleReplies(message.id)}
+              className="relative ml-[42px] mt-2 inline-flex min-h-8 items-center gap-2 pl-1 text-xs font-semibold text-sky-700 before:absolute before:-left-[26px] before:-top-4 before:h-6 before:w-6 before:rounded-bl-2xl before:border-b before:border-l before:border-zinc-300"
+            >
+              <span>{replyCount} {replyCount === 1 ? 'reply' : 'replies'}</span>
+              {isThreadExpanded
+                ? <ChevronUp size={16} aria-hidden="true" />
+                : <ChevronDown size={16} aria-hidden="true" />}
+            </button>
+          )}
+          {liveTrade.isPost && (
+            ((isThreadExpanded && replyCount > 0) || isReplyingToThread) && (
+              <div className="relative ml-[42px] -mt-2 space-y-3 pl-3 pt-2">
+                {message.replies?.map((reply) => (
+                  <article
+                    key={reply.id}
+                    className="relative flex items-start gap-2.5 before:absolute before:-left-[38px] before:top-4 before:w-[38px] before:border-t before:border-zinc-300"
+                  >
+                    <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-700">
+                      {reply.avatarUrl ? (
+                        <img src={reply.avatarUrl} alt="" className="size-full object-cover" />
+                      ) : (
+                        reply.author.slice(0, 1).toUpperCase()
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-xs leading-5 text-zinc-800">
+                        <span className="mr-1 font-semibold text-zinc-700">{reply.author}</span>
+                        {reply.text}
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-3 text-[10px] text-zinc-400">
+                        <span>{reply.time}</span>
+                        <button
+                          type="button"
+                          onClick={() => startReply(message, reply)}
+                          className="hover:text-zinc-700"
+                        >
+                          Reply
+                        </button>
+                        {reply.canDelete && (
+                          <button type="button" onClick={() => liveTrade.onDelete(reply.id)} className="hover:text-red-600">
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`${likedMessageIds.has(reply.id) ? 'Unlike' : 'Like'} ${reply.author}'s reply`}
+                      aria-pressed={likedMessageIds.has(reply.id)}
+                      onClick={() => {
+                        if (!user) return requireLogin()
+                        setLikedMessageIds((current) => {
+                          const next = new Set(current)
+                          if (next.has(reply.id)) next.delete(reply.id)
+                          else next.add(reply.id)
+                          return next
+                        })
+                      }}
+                      className={`flex shrink-0 flex-col items-center text-zinc-400 ${
+                        likedMessageIds.has(reply.id) ? 'text-rose-500' : 'hover:text-zinc-700'
+                      }`}
+                    >
+                      <Heart
+                        size={15}
+                        fill={likedMessageIds.has(reply.id) ? 'currentColor' : 'none'}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </article>
+                ))}
+
+                {isReplyingToThread && (
+                  <form
+                    onSubmit={sendReply}
+                    className="relative pl-3 before:absolute before:-left-3 before:top-4 before:w-3 before:border-t before:border-zinc-200"
+                  >
+                    <p className="text-[11px] text-zinc-500">Replying to {replyTarget.author}</p>
+                    <textarea
+                      autoFocus
+                      rows={3}
+                      value={replyText}
+                      onChange={(event) => setReplyText(event.target.value)}
+                      placeholder="Write your reply..."
+                      aria-label={`Reply to ${replyTarget.author}`}
+                      className="mt-2 w-full resize-none rounded-lg border border-zinc-200 px-3 py-2 text-xs text-zinc-800 outline-none focus:border-zinc-400"
+                    />
+                    <div className="flex justify-end gap-3 text-xs">
+                      <button
+                        type="button"
+                        disabled={replySending}
+                        onClick={() => {
+                          setReplyTarget(null)
+                          setReplyText('')
+                        }}
+                        className="text-zinc-500 hover:text-zinc-800 disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={!replyText.trim() || replySending}
+                        className="font-semibold text-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {replySending ? 'Replying...' : 'Reply'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            )
+          )}
+          </div>
           )
         })}
       </div>
