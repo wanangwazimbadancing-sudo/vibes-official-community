@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
+import { useAuth } from '../../lib/AuthContext'
 import { usePosts } from '../../lib/usePosts'
 import LiveTradeChat from './LiveTradeViewer/LiveTradeChat'
 import LiveTradePlayer from './LiveTradeViewer/LiveTradePlayer'
@@ -39,8 +40,13 @@ const toTrade = (post) => {
 }
 
 const PostSlide = ({ post, isActive, chatOpen, onToggleChat, onClose, onPrevious, onNext, isProfilePost }) => {
-  const { comments, send } = useComments(post.id, isActive)
-  const trade = { ...toTrade(post), comments: comments.length, messages: comments, onSend: send }
+  const { user } = useAuth()
+  const { comments, send, remove } = useComments(post.id, isActive)
+  const messages = comments.map((c) => ({
+    ...c,
+    canDelete: Boolean(user) && (c.userId === user.id || post.owner_id === user.id),
+  }))
+  const trade = { ...toTrade(post), comments: comments.length, messages, onSend: send, onDelete: remove }
 
   return (
     <section data-id={post.id}

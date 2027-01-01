@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { signIn, signInWithGoogle } from "../../lib/auth";
 import { useAuthModal } from "../../lib/AuthModalContext"
+import { supabase } from "../../lib/supabase"
 
 const Login = () => {
   const [email, setEmail] = useState("")
@@ -14,6 +15,7 @@ const [password, setPassword] = useState("")
 const [showPassword, setShowPassword] = useState(false)
 const [loading, setLoading] = useState(false)
 const [googleLoading, setGoogleLoading] = useState(false)
+const [passkeyLoading, setPasskeyLoading] = useState(false)
 
 const handleSubmit = async (event) => {
   event.preventDefault()
@@ -39,6 +41,20 @@ const handleGoogleSignIn = async () => {
     setError(err.message)
   } finally {
     setGoogleLoading(false)
+  }
+}
+
+const handlePasskeySignIn = async () => {
+  setError("")
+  setPasskeyLoading(true)
+  try {
+    const { error: passkeyError } = await supabase.auth.signInWithPasskey()
+    if (passkeyError) throw passkeyError
+    closeAuthModal()
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setPasskeyLoading(false)
   }
 }
 
@@ -105,6 +121,16 @@ const handleGoogleSignIn = async () => {
             </svg>
           )}
           {googleLoading ? "Connecting..." : "login with Google"}
+        </button>
+
+        <button
+          onClick={handlePasskeySignIn}
+          type="button"
+          disabled={passkeyLoading}
+          aria-busy={passkeyLoading}
+          className="mt-3 w-full max-w-[420px] rounded-full border border-zinc-300 px-4 py-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-wait disabled:opacity-70"
+        >
+          {passkeyLoading ? "Connecting..." : "Sign in with a passkey"}
         </button>
 
   </main>

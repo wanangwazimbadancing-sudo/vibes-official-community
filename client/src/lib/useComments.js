@@ -19,6 +19,7 @@ export function useComments(postId, enabled) {
       const person = people?.find((p) => p.id === c.user_id)
       return {
         id: c.id,
+        userId: c.user_id,
         author: person?.display_name || person?.username || 'Vibes member',
         text: c.body,
         time: new Date(c.created_at).toLocaleDateString(),
@@ -41,5 +42,12 @@ export function useComments(postId, enabled) {
     return true
   }
 
-  return { comments, send }
+  const remove = async (id) => {
+    if (!window.confirm('Delete this comment?')) return
+    const { error } = await supabase.from('comments').delete().eq('id', id)
+    if (error) return alert(error.message)
+    await load()
+  }
+
+  return { comments, send, remove }
 }

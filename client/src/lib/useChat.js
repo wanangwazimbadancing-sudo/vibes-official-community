@@ -51,8 +51,7 @@ export function useChat(query, selectedId) {
   useEffect(() => {
     Promise.resolve().then(load)
     const channel = supabase.channel(`messages-${crypto.randomUUID()}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, load)
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, load)
       .subscribe()
     return () => { supabase.removeChannel(channel) }
   }, [load])
@@ -123,6 +122,7 @@ export function useChat(query, selectedId) {
           sender: m.sender_id === me ? 'me' : 'them',
           text: m.body,
           imagePath: m.image_path,
+          edited: Boolean(m.edited_at),
           time: formatTime(m.created_at),
         })),
       }

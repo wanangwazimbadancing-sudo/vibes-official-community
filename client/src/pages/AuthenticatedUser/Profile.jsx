@@ -260,6 +260,14 @@ const Profile = () => {
       >
         Settings
       </button>
+      <Link
+        to="/security"
+        role="menuitem"
+        onClick={() => setProfileMenuOpen(false)}
+        className="block rounded-md px-3 py-2 text-sm text-zinc-800 hover:bg-zinc-100"
+      >
+        Security
+      </Link>
     </div>
   )
 

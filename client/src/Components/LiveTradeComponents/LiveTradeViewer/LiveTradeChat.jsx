@@ -261,6 +261,11 @@ const LiveTradeChat = ({ liveTrade, isChatOpen, onClose }) => {
                 >
                   Reply
                 </button>
+                {message.canDelete && (
+                  <button type="button" onClick={() => liveTrade.onDelete(message.id)} className="hover:text-red-600">
+                    Delete
+                  </button>
+                )}
               </div>
             </div>
             <button

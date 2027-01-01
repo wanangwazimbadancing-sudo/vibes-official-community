@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useChat } from '../../lib/useChat'
 import { useAuth } from '../../lib/AuthContext'
 import { supabase } from '../../lib/supabase'
-import { ArrowLeft, Flag, ImagePlus, MessagesCircleIcon, MoreVertical, Search, SendHorizonal, Smile, Trash2, UserPlus, X } from 'lucide-react'
+import { ArrowLeft, Flag, ImagePlus, MessagesCircleIcon, MoreVertical, Pencil, Search, SendHorizonal, Smile, Trash2, UserPlus, X } from 'lucide-react'
 
 const filters = ['All', 'Unread', 'New']
 const getConversationPreview = (conversation) => {
@@ -87,11 +87,15 @@ export default function Messages() {
   const [query, setQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState('All')
   const [draft, setDraft] = useState('')
+  const [editingMessage, setEditingMessage] = useState(null)
   const [isEmojiPickerVisible, setIsEmojiPickerVisible] = useState(false)
   const [shareFeedback, setShareFeedback] = useState('')
   const [isConversationMenuOpen, setIsConversationMenuOpen] = useState(false)
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false)
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false)
+  const [messageToDelete, setMessageToDelete] = useState(null)
+  const [isDeletingMessage, setIsDeletingMessage] = useState(false)
+  const [deleteMessageError, setDeleteMessageError] = useState('')
   const [isChatActionBusy, setIsChatActionBusy] = useState(false)
   const [chatActionError, setChatActionError] = useState('')
   const [chatActionFeedback, setChatActionFeedback] = useState('')
@@ -157,10 +161,12 @@ export default function Messages() {
   const openConversation = (conversationId) => {
     setParams({ to: conversationId })
     setDraft('')
+    setEditingMessage(null)
     setPhotoError('')
     setIsConversationMenuOpen(false)
     setIsClearDialogOpen(false)
     setIsReportDialogOpen(false)
+    setMessageToDelete(null)
     setChatActionError('')
     setChatActionFeedback('')
   }
@@ -220,9 +226,58 @@ export default function Messages() {
     const text = draft.trim()
     if (!text || !selectedConversation) return
 
+    if (editingMessage) {
+      setIsEmojiPickerVisible(false)
+      if (text !== editingMessage.text) {
+        const { error } = await supabase.rpc('edit_message', {
+          message_id: editingMessage.id,
+          new_body: text,
+        })
+        if (error) return alert(error.message)
+        setChatActionFeedback('Message updated.')
+      }
+      setDraft('')
+      setEditingMessage(null)
+      return
+    }
+
     setDraft('')
     setIsEmojiPickerVisible(false)
     if (!(await send(selectedConversation.id, text))) setDraft(text)
+  }
+
+  const deleteMessage = async (message) => {
+    setMessageToDelete(message)
+    setDeleteMessageError('')
+  }
+
+  const editMessage = (message) => {
+    setEditingMessage(message)
+    setDraft(message.text)
+    setIsEmojiPickerVisible(false)
+  }
+
+  const confirmDeleteMessage = async () => {
+    if (!messageToDelete) return
+    setIsDeletingMessage(true)
+    setDeleteMessageError('')
+    try {
+      const { error } = await supabase.from('messages')
+        .delete().eq('id', messageToDelete.id)
+      if (error) throw error
+      if (messageToDelete.imagePath) {
+        const { error: storageError } = await supabase.storage
+          .from('chat-images').remove([messageToDelete.imagePath])
+        if (storageError) throw storageError
+      }
+      setMessageToDelete(null)
+      setChatActionFeedback('Message deleted.')
+    } catch (error) {
+      console.error('Failed to delete chat message', error)
+      setDeleteMessageError(error.message || 'Unable to delete this message.')
+    } finally {
+      setIsDeletingMessage(false)
+    }
   }
 
   const sendPhoto = async (event) => {
@@ -416,10 +471,12 @@ export default function Messages() {
                   onClick={() => {
                     setParams({})
                     setDraft('')
+                    setEditingMessage(null)
                     setIsEmojiPickerVisible(false)
                     setIsConversationMenuOpen(false)
                     setIsClearDialogOpen(false)
                     setIsReportDialogOpen(false)
+                    setMessageToDelete(null)
                     setChatActionError('')
                     setChatActionFeedback('')
                   }}
@@ -537,13 +594,50 @@ export default function Messages() {
                           {message.text}
                         </p>
                       )}
-                      <time className="mt-1 text-[10px] text-zinc-500">{message.time}</time>
+                      <div className="mt-1 flex items-center gap-2 text-[10px] text-zinc-500">
+                        <time>{message.time}{message.edited && ' · edited'}</time>
+                        {isOutgoing && message.text && (
+                          <button
+                            type="button"
+                            onClick={() => editMessage(message)}
+                            aria-label="Edit message"
+                          >
+                            <Pencil size={12} />
+                          </button>
+                        )}
+                        {isOutgoing && (
+                          <button
+                            type="button"
+                            onClick={() => deleteMessage(message)}
+                            aria-label="Delete message"
+                            className="grid w-5 h-5 shrink-0 place-items-center rounded-full text-zinc-500 bg-white "
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        )}
+                      </div>
                     </article>
                   )
                 })}
               </div>
 
               <footer className="shrink-0 border-t border-zinc-200 bg-zinc-50 px-3 pb-3 pt-2 sm:px-5">
+                {editingMessage && (
+                  <div className="mb-2 flex items-center justify-between px-3 text-xs text-zinc-600">
+                    <span>Editing message</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft('')
+                        setEditingMessage(null)
+                      }}
+                      className="inline-flex items-center gap-1 rounded px-2 py-1 hover:bg-zinc-200"
+                    >
+                      <X size={13} aria-hidden="true" />
+                      Cancel edit
+                    </button>
+                  </div>
+                )}
                 {isEmojiPickerVisible && (
                   <div id="message-emoji-picker" className="mb-2 flex gap-2 overflow-x-auto rounded-xl bg-white p-2 shadow-sm">
                     {emojiReactions.map(([emoji, label]) => (
@@ -599,16 +693,16 @@ export default function Messages() {
                   </button>
                   <input
                     type="text"
-                    aria-label="Write a message"
+                    aria-label={editingMessage ? 'Edit message' : 'Write a message'}
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     onFocus={() => setIsEmojiPickerVisible(false)}
-                    placeholder="Enter text"
+                    placeholder={editingMessage ? 'Edit message' : 'Enter text'}
                     className="min-w-0 flex-1 bg-transparent py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-500"
                   />
                   <button
                     type="submit"
-                    aria-label="Send message"
+                    aria-label={editingMessage ? 'Save edited message' : 'Send message'}
                     disabled={!draft.trim()}
                     className="grid size-9 shrink-0 place-items-center rounded-full text-zinc-600 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -673,6 +767,58 @@ export default function Messages() {
                 className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isChatActionBusy ? 'Clearing…' : 'Clear chat'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {messageToDelete && (
+        <div
+          className="fixed inset-0 z-[12000] flex items-center justify-center bg-black/50 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !isDeletingMessage) {
+              setMessageToDelete(null)
+              setDeleteMessageError('')
+            }
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-message-title"
+            aria-describedby="delete-message-description"
+            className="flex min-h-[150px] w-full max-w-[400px] flex-col rounded-2xl bg-white px-8 py-7 text-zinc-900 shadow-xl"
+          >
+            <h2 id="delete-message-title" className="text-2xl font-medium">
+              Delete message?
+            </h2>
+            <p id="delete-message-description" className="sr-only">
+              This permanently deletes the selected message.
+            </p>
+            {deleteMessageError && (
+              <p role="alert" className="mt-4 text-sm text-red-600">
+                {deleteMessageError}
+              </p>
+            )}
+            <div className="mt-auto flex justify-end gap-5 pt-10">
+              <button
+                type="button"
+                disabled={isDeletingMessage}
+                onClick={() => {
+                  setMessageToDelete(null)
+                  setDeleteMessageError('')
+                }}
+                className="rounded-full bg-gray-100 px-8 py-3 text-base font-semibold text-gray-700 transition  disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingMessage}
+                onClick={confirmDeleteMessage}
+                className="rounded-full bg-black px-9 py-3 text-base font-semibold text-white transition hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isDeletingMessage ? 'Deleting…' : 'Delete'}
               </button>
             </div>
           </section>

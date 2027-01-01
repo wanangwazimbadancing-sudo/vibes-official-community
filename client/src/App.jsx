@@ -30,6 +30,7 @@ import PostView from "./Components/LiveTradeComponents/PostView";
 import StoreGate from "./pages/AuthenticatedUser/StoreGate";
 import Cart from "./pages/AuthenticatedUser/Cart";
 import Messages from "./pages/AuthenticatedUser/Messages"
+import Security from "./pages/AuthenticatedUser/Security"
 
 const App = () => {
   const location = useLocation()
@@ -119,6 +120,7 @@ const App = () => {
     <Route path="message" element={<Messages />} />
     <Route path="upload" element={<UploadVideo />} />
     <Route path="profile/*" element={<Profile />} />
+    <Route path="security" element={<Security />} />
     <Route path="admin" element={<AdminPage />} />
   </Route>
 </Route>
