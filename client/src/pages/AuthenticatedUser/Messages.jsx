@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
 import { useChat } from '../../lib/useChat'
 import { useAuth } from '../../lib/AuthContext'
@@ -43,7 +44,7 @@ function Avatar({ conversation, size = 'size-11' }) {
   )
 }
 
-function ChatImage({ imagePath }) {
+function ChatImage({ imagePath, onOpen }) {
   const [imageResult, setImageResult] = useState(null)
 
   useEffect(() => {
@@ -77,7 +78,16 @@ function ChatImage({ imagePath }) {
   if (!imageUrl) {
     return <div role="status" className="p-3 text-sm text-zinc-500">Loading photo…</div>
   }
-  return <img src={imageUrl} alt="Shared photo" className="block max-h-80 max-w-full object-contain" />
+  return (
+    <button
+      type="button"
+      aria-label="View shared photo"
+      onClick={() => onOpen(imageUrl)}
+      className="block max-w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400"
+    >
+      <img src={imageUrl} alt="Shared photo" className="block max-h-80 max-w-full object-contain" />
+    </button>
+  )
 }
 
 export default function Messages() {
@@ -107,6 +117,7 @@ export default function Messages() {
   const conversationMenuRef = useRef(null)
   const [isPhotoSending, setIsPhotoSending] = useState(false)
   const [photoError, setPhotoError] = useState('')
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('')
   const { conversations, send, sendImage, markRead, clearConversation } = useChat(query, selectedConversationId)
 
   const selectedConversation = conversations.find(
@@ -153,6 +164,16 @@ export default function Messages() {
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [isConversationMenuOpen])
+
+  useEffect(() => {
+    if (!imagePreviewUrl) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setImagePreviewUrl('')
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [imagePreviewUrl])
 
   useEffect(() => {
     if (selectedConversationId && unread > 0) markRead(selectedConversationId)
@@ -353,6 +374,7 @@ export default function Messages() {
   }
 
   return (
+    <>
     <main className="h-dvh bg-white text-zinc-900 md:p-4">
       <div className="flex h-full min-w-0 overflow-hidden border-zinc-200 bg-white md:rounded-lg md:border md:shadow-sm">
         <section
@@ -575,10 +597,10 @@ export default function Messages() {
                       {message.imagePath ? (
                         <div className={`max-w-[84%] overflow-hidden rounded-2xl shadow-sm ${
                           isOutgoing
-                            ? 'rounded-br-md bg-blue-500'
+                            ? 'rounded-br-md bg-gray-100'
                             : 'rounded-bl-md bg-white'
                         }`}>
-                          <ChatImage imagePath={message.imagePath} />
+                          <ChatImage imagePath={message.imagePath} onOpen={setImagePreviewUrl} />
                           {message.text && (
                             <p className={`whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-5 ${
                               isOutgoing ? 'text-white' : 'text-zinc-900'
@@ -588,7 +610,7 @@ export default function Messages() {
                       ) : (
                         <p className={`max-w-[84%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-5 shadow-sm ${
                           isOutgoing
-                            ? 'rounded-br-md bg-blue-500 text-white'
+                            ? 'rounded-br-md bg-black text-white'
                             : 'rounded-bl-md bg-white text-zinc-900'
                         }`}>
                           {message.text}
@@ -925,5 +947,37 @@ export default function Messages() {
         </div>
       )}
     </main>
+    {imagePreviewUrl && createPortal(
+      <div
+        className="fixed inset-0 z-[13000] grid place-items-center bg-black/85 p-4"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setImagePreviewUrl('')
+        }}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-label="Shared photo preview"
+          className="relative flex max-h-[calc(100dvh-2rem)] max-w-[min(96vw,1200px)] items-center justify-center"
+        >
+          <button
+            type="button"
+            aria-label="Close photo preview"
+            autoFocus
+            onClick={() => setImagePreviewUrl('')}
+            className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-zinc-800 text-zinc-100 shadow-lg transition hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+          <img
+            src={imagePreviewUrl}
+            alt="Expanded shared photo"
+            className="max-h-[calc(100dvh-2rem)] max-w-full rounded-lg object-contain"
+          />
+        </section>
+      </div>,
+      document.body,
+    )}
+    </>
   )
 }
